@@ -37,6 +37,8 @@ export const FORMATS = {
   typemap: "typemap",
   // The settings of rudof (rudof.toml)
   toml: "toml",
+  // RDF data in HTML: Microdata, RDFa and JSON-LD (in its scripts)
+  html: "html",
 };
 
 const stream = (parser) => new LanguageSupport(StreamLanguage.define(parser));
@@ -48,6 +50,7 @@ const LOADERS = {
   sparql: async () => stream((await import("@codemirror/legacy-modes/mode/sparql")).sparql),
   xml: async () => (await import("@codemirror/lang-xml")).xml(),
   json: async () => (await import("@codemirror/lang-json")).json(),
+  html: async () => (await import("@codemirror/lang-html")).html(),
   toml: async () => stream((await import("@codemirror/legacy-modes/mode/toml")).toml),
   // Lezer grammars, in their own folders
   dctap: async () => stream((await import("./dctap/index.js")).dctap),

@@ -193,6 +193,14 @@ describe("parseManifest, with actions", () => {
     expect(one("- data: ''\n  action: data\n").formats.data).toBeUndefined();
   });
 
+  it("reads RDF data in HTML, by its format or its extension", () => {
+    expect(one("- data: ''\n  dataFormat: HTML\n  action: data\n").formats.data).toBe("html");
+    expect(one("- dataURL: people.html\n  action: data\n").formats.data).toBe("html");
+    expect(one("- dataURL: people.htm\n  action: data\n").formats.data).toBe("html");
+    // Not for the schemas
+    expect(one("- schema: ''\n  schemaFormat: html\n  validationEngine: shacl\n  data: ''\n").unsupported).toMatch(/schemaFormat "html"/);
+  });
+
   it("reads the schema formats as the validation engine does", () => {
     const shex = one("- schema: ''\n  schemaFormat: json\n  data: ''\n  queryMap: ''\n");
     expect([shex.target, shex.formats.schema]).toEqual(["shex", "shexj"]);
@@ -415,7 +423,7 @@ describe("why an example can't be run", () => {
 
     const format = one("- data: ''\n  dataFormat: trix\n  action: data\n");
     expect(format.unsupported).toBe('has a dataFormat "trix" that RDF data can\'t use');
-    expect(format).toMatchObject({ hint: "The dataFormat of RDF data can be turtle, ntriples, rdfxml, jsonld, trig, n3, nquads.", help: "keys" });
+    expect(format).toMatchObject({ hint: "The dataFormat of RDF data can be turtle, ntriples, rdfxml, jsonld, trig, n3, nquads, html.", help: "keys" });
 
     const shacl = one("- schema: ''\n  schemaFormat: shex\n  validationEngine: shacl\n  data: ''\n");
     expect(shacl.hint).toBe("The schemaFormat of SHACL can be an RDF format (turtle, ntriples, rdfxml, jsonld, trig, n3, nquads).");

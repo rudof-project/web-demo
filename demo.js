@@ -24,7 +24,8 @@ import { startLog, loggingFetch, logSummary, logTime, limitsText, renderQueries,
 import { LANGUAGES, TARGETS, DEFAULT_TARGET, canConvert, readSchema as readAnySchema, readShexSchema, hasShexImports, hasRelativeImports, convertSchema, sourceLabel, targetLabel, asSource } from "./schema-convert.js";
 import { DATA_MODES, DATA_KINDS, SCHEMA_LANGUAGES, SHEX_FORMATS, dataVerdict, differencesView, compactTerm, shapeIri } from "./compare.js";
 import { GENERATE_LANGUAGES, GENERATE_TARGETS, GENERATE_MANIFEST, generateCatalog, generateData, validateWith, serializeGenerated, generatedFile } from "./generate.js";
-import { INPUT_KINDS, inputsOf, visualOf, exampleText } from "./inputs.js";
+import { INPUT_KINDS, inputsOf, visualOf, exampleText, extractionOf } from "./inputs.js";
+import { rdfInput, isHtml, extractionLabel } from "./html-data.js";
 import { devDependencies } from "./package.json";
 
 // The exact version of package.json (the one the tests use), so that updating
@@ -231,7 +232,10 @@ function permalinkURL() {
   const pairs = stateParams(panel, inputValue, url.searchParams).map(([name, value]) => (isUrlSource(ids[name]) ? [`${name}-url`, urlOf(ids[name])] : [name, value]));
   // The RDF data added to the tab: data-2, data-2-format…
   if (DATA_TABS.includes(panel)) {
-    extraData(panel).forEach(({ text, format }, i) => pairs.push([`data-${i + 2}`, text], [`data-${i + 2}-format`, format]));
+    extraData(panel).forEach(({ text, format, extraction }, i) => {
+      pairs.push([`data-${i + 2}`, text], [`data-${i + 2}-format`, format]);
+      if (isHtml(format)) pairs.push([`data-${i + 2}-extraction`, extraction]);
+    });
   }
   url.search = permalinkQuery(pairs);
   url.hash = `${section}/${tab}`;
@@ -284,7 +288,10 @@ function restoreInputs() {
   if (DATA_TABS.includes(panel)) {
     clearExtraData(panel);
     const numbers = [...params.keys()].map((name) => name.match(/^data-(\d+)$/)?.[1]).filter(Boolean).map(Number).sort((a, b) => a - b);
-    for (const n of numbers) addData(document, panel, { text: params.get(`data-${n}`), format: params.get(`data-${n}-format`) ?? undefined, onChange: updatePermalink });
+    for (const n of numbers) {
+      const [format, extraction] = [params.get(`data-${n}-format`) ?? undefined, params.get(`data-${n}-extraction`) ?? undefined];
+      addData(document, panel, { text: params.get(`data-${n}`), format, extraction, onChange: updatePermalink });
+    }
   }
 }
 
@@ -764,7 +771,7 @@ async function setVisual(id, visual) {
     if (VISUAL_INPUTS[id] === "rdf") {
       const tab = id.match(/^(\w+)-data$/)?.[1];
       if (DATA_TABS.includes(tab)) readTabData(rudof, tab);
-      else rudof.readData($(id).value, $(`${id}-format`).value);
+      else rudof.readData(...dataInput(id));
       source = rudof.serializeData("plantuml");
     } else {
       const schema = $(id).value;
@@ -1126,12 +1133,22 @@ function endpointLimitsOf(endpoint) {
   };
 }
 
+// An input of RDF data as rudof reads it: [text, format]. rudof extracts the
+// RDF data of HTML first, in a session of its own, with the base IRI and the
+// settings of the page (html-data.js).
+function rdfInputOf(text, format, extraction) {
+  return rdfInput(rudofModule, text, format, { extraction, config: configWithSettings(BASE_CONFIG, settings) });
+}
+
+// The RDF data of an input of the page (its id), as rudof reads it
+const dataInput = (id) => rdfInputOf($(id).value, $(`${id}-format`).value, extractionOf(document, id));
+
 // Reads the RDF data of a tab in a session: its data, and the data added to
 // it (extra-data.js), merged. With merge, merged with the data the session
 // has (the data of an endpoint).
 function readTabData(rudof, prefix, merge = false) {
-  rudof.readData($(`${prefix}-data`).value, $(`${prefix}-data-format`).value, undefined, undefined, merge);
-  for (const { text, format } of extraData(prefix)) rudof.readData(text, format, undefined, undefined, true);
+  rudof.readData(...dataInput(`${prefix}-data`), undefined, undefined, merge);
+  for (const { text, format, extraction } of extraData(prefix)) rudof.readData(...rdfInputOf(text, format, extraction), undefined, undefined, true);
 }
 
 // The session of a tab with its data: the RDF data of the tab, or its
@@ -1461,7 +1478,7 @@ function readShaclShapes(rudof) {
   if (shapesOfData()) readTabData(graph, "shacl");
   else graph.readData($("shacl-shapes").value, $("shacl-shapes-format").value);
   try {
-    graph.readData($("shacl-targets").value, $("shacl-targets-format").value, undefined, undefined, true);
+    graph.readData(...dataInput("shacl-targets"), undefined, undefined, true);
   } catch (e) {
     throw new Error(`The target declarations can't be read: ${e.message ?? e}`, { cause: e });
   }
@@ -1559,10 +1576,17 @@ function serializePgschema() {
 
 const label = (id) => $(id).selectedOptions[0].text;
 
+// The name of the format of an input of RDF data. For HTML, it also says
+// what is extracted: HTML (RDFa).
+function dataFormatLabel(id) {
+  const format = label(`${id}-format`);
+  return isHtml($(`${id}-format`).value) ? `${format} (${extractionLabel(extractionOf(document, id))})` : format;
+}
+
 function rdfVerdict(triples) {
   const to = label("rdf-result-format").replace(" (PlantUML)", "");
   const more = extraData("rdf").length;
-  const from = more ? `${label("rdf-data-format")} and ${count(more, "more RDF data", "more RDF data")}` : label("rdf-data-format");
+  const from = more ? `${dataFormatLabel("rdf-data")} and ${count(more, "more RDF data", "more RDF data")}` : dataFormatLabel("rdf-data");
   return `${count(triples, "triple")}, ${from} → ${to}`;
 }
 
@@ -1866,8 +1890,9 @@ function setupCompare() {
   setOptions($("compare-data-mode"), DATA_MODES.map(([value, text, title]) => Object.assign(option(value, text), { title })));
   setOptions($("compare-schemas-language"), SCHEMA_LANGUAGES.map(([value, text, enabled]) => option(value, text, enabled)));
   for (const n of [1, 2]) setOptions($(`compare-schemas-${n}-format`), SHEX_FORMATS.map(([value, text, enabled]) => option(value, text, enabled)));
-  // Swap the two inputs, their formats, where they come from and the shapes
-  for (const [prefix, ids] of [["compare-data", ["", "-format"]], ["compare-schemas", ["", "-format", "-label"]]]) {
+  // Swap the two inputs, their formats (and the extraction of HTML), where
+  // they come from and the shapes
+  for (const [prefix, ids] of [["compare-data", ["", "-format", "-extraction"]], ["compare-schemas", ["", "-format", "-label"]]]) {
     $(`${prefix}-swap`).addEventListener("click", () => {
       const state = (n) => ({ url: isUrlSource(`${prefix}-${n}`) ? urlOf(`${prefix}-${n}`) : undefined, values: ids.map((id) => $(`${prefix}-${n}${id}`).value) });
       const [first, second] = [state(1), state(2)];
@@ -1894,7 +1919,13 @@ const ORDINALS = { 1: "first", 2: "second" };
 function compareRdfData() {
   const start = performance.now();
   const rudof = session("compare-data");
-  const input = (n) => [$(`compare-data-${n}`).value, $(`compare-data-${n}-format`).value];
+  const input = (n) => {
+    try {
+      return dataInput(`compare-data-${n}`);
+    } catch (e) {
+      throw new Error(`The ${ORDINALS[n]} RDF data can't be read: ${e.message ?? e}`, { cause: e });
+    }
+  };
   const [[data1, format1], [data2, format2]] = [input(1), input(2)];
   let diff;
   try {

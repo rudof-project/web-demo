@@ -28,7 +28,7 @@ export const PANELS = {
   },
   rdf: {
     section: "data",
-    params: { data: "rdf-data", "data-format": "rdf-data-format", "result-format": "rdf-result-format" },
+    params: { data: "rdf-data", "data-format": "rdf-data-format", "data-extraction": "rdf-data-extraction", "result-format": "rdf-result-format" },
   },
   pg: {
     section: "data",
@@ -44,6 +44,7 @@ export const PANELS = {
       "endpoint-data": "shex-endpoint-data",
       "schema-format": "shex-schema-format",
       "data-format": "shex-data-format",
+      "data-extraction": "shex-data-extraction",
       "result-format": "shex-result-format",
       "read-triples": "shex-read-triples",
       "read-triples-format": "shex-read-triples-format",
@@ -60,7 +61,9 @@ export const PANELS = {
       "shapes-format": "shacl-shapes-format",
       targets: "shacl-targets",
       "targets-format": "shacl-targets-format",
+      "targets-extraction": "shacl-targets-extraction",
       "data-format": "shacl-data-format",
+      "data-extraction": "shacl-data-extraction",
       mode: "shacl-mode",
       recursion: "shacl-recursion",
       errors: "shacl-errors",
@@ -83,6 +86,7 @@ export const PANELS = {
       "endpoint-data": "dctap-endpoint-data",
       "shape-map": "dctap-shapemap",
       "data-format": "dctap-data-format",
+      "data-extraction": "dctap-data-extraction",
       engine: "dctap-engine",
       "result-format": "dctap-result-format",
       "schema-result-format": "dctap-schema-result-format",
@@ -108,6 +112,7 @@ export const PANELS = {
     params: {
       data: "sparql-data",
       "data-format": "sparql-data-format",
+      "data-extraction": "sparql-data-extraction",
       query: "sparql-query",
       endpoint: "sparql-endpoint",
       "endpoint-data": "sparql-endpoint-data",
@@ -120,8 +125,10 @@ export const PANELS = {
       kind: "compare-data-kind",
       data: "compare-data-1",
       "data-format": "compare-data-1-format",
+      "data-extraction": "compare-data-1-extraction",
       data2: "compare-data-2",
       "data2-format": "compare-data-2-format",
+      "data2-extraction": "compare-data-2-extraction",
       mode: "compare-data-mode",
       "result-format": "compare-data-result-format",
     },
@@ -205,8 +212,18 @@ export function panelOfParams(params) {
 
 // The parameters of a tab, as [name, value] pairs, with the values read by
 // `read(id)`, followed by the kept parameters of `current`.
+// The RDF data to extract from an input in HTML (data-extraction) is written
+// only when the format of the input (data-format) is HTML. Thus the
+// permalinks of the other formats do not change.
+const EXTRACTION = /^(.+)-extraction$/;
+
 export function stateParams(panel, read, current = new URLSearchParams()) {
-  const pairs = Object.entries(PANELS[panel].params).map(([name, id]) => [name, read(id)]);
+  const { params } = PANELS[panel];
+  const used = (name) => {
+    const input = name.match(EXTRACTION)?.[1];
+    return !input || !params[`${input}-format`] || read(params[`${input}-format`]) === "html";
+  };
+  const pairs = Object.entries(params).filter(([name]) => used(name)).map(([name, id]) => [name, read(id)]);
   for (const name of KEPT_PARAMS) if (current.has(name)) pairs.push([name, current.get(name)]);
   return pairs;
 }

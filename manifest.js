@@ -103,7 +103,13 @@ const shexOf = (text) => (/^\s*\{/.test(text) ? "shexj" : "shexc");
 // give another one
 const RDF_NAMES = "turtle, ntriples, rdfxml, jsonld, trig, n3, nquads";
 
-const rdfData = (textarea, formatSelect) => ({ name: "data", key: "dataFormat", textarea, formatSelect, formats: RDF_FORMATS, names: RDF_NAMES, extensions: RDF_EXTENSIONS, inline: rdfOf });
+// RDF data can also be in HTML (html-data.js): rudof extracts all its RDF
+// data (Any). Schemas cannot.
+const DATA_FORMATS = { ...RDF_FORMATS, html: "html" };
+const DATA_EXTENSIONS = { ...RDF_EXTENSIONS, html: "html", htm: "html", xhtml: "html" };
+const DATA_NAMES = `${RDF_NAMES}, html`;
+
+const rdfData = (textarea, formatSelect) => ({ name: "data", key: "dataFormat", textarea, formatSelect, formats: DATA_FORMATS, names: DATA_NAMES, extensions: DATA_EXTENSIONS, inline: rdfOf });
 // The endpoint that a validation or a query runs on, instead of the data
 const endpointInput = (textarea) => ({ name: "endpoint", textarea, optional: true });
 const pgData = (textarea) => ({ name: "data", key: "dataFormat", textarea, formats: PG_FORMATS, names: "yars-pg", extensions: PG_EXTENSIONS });
@@ -153,7 +159,7 @@ export const TARGETS = {
     inputs: [
       // Optional: without shapes, SHACL takes them from the data
       { name: "schema", aliases: ["shapes"], key: "schemaFormat", textarea: "shacl-shapes", formatSelect: "shacl-shapes-format", formats: SHACL_FORMATS, names: `an RDF format (${RDF_NAMES})`, extensions: SHACL_EXTENSIONS, inline: rdfOf, optional: true },
-      { name: "targets", key: "targetsFormat", textarea: "shacl-targets", formatSelect: "shacl-targets-format", formats: RDF_FORMATS, names: RDF_NAMES, extensions: RDF_EXTENSIONS, inline: rdfOf, optional: true },
+      { name: "targets", key: "targetsFormat", textarea: "shacl-targets", formatSelect: "shacl-targets-format", formats: DATA_FORMATS, names: DATA_NAMES, extensions: DATA_EXTENSIONS, inline: rdfOf, optional: true },
       rdfData("shacl-data", "shacl-data-format"),
       endpointInput("shacl-endpoint"),
     ],

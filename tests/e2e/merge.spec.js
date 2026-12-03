@@ -15,7 +15,7 @@ test("the RDF tab converts its data merged with more RDF data", async ({ page })
   await expect(more.locator("label")).toHaveText("RDF data 2");
   const id = await more.locator("textarea").getAttribute("id");
   await setInput(page, id, DAVE);
-  await more.locator("select").selectOption("ntriples");
+  await more.locator("select[id$=-format]").selectOption("ntriples");
   await page.locator("#rdf-validate").click();
   await expect(page.locator("#rdf-result .verdict")).toHaveText(`${before + 1} triples, Turtle and 1 more RDF data → N-Triples`);
   await expect(page.locator("#rdf-output")).toContainText("<http://example.org/dave>");

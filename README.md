@@ -49,11 +49,13 @@ head of each input. The head has the label, the elements of the field with
 only format. Then each input gets **Text | URL** (see below). The RDF data and
 the ShEx schemas also get **Visualize**, which draws them.
 
-- `data-input="rdf"`: RDF data, in the RDF formats (`RDF_FORMATS` of
-  [`schema-convert.js`](schema-convert.js)). These inputs are the RDF data of
-  the RDF, ShEx, SHACL, DCTAP and SPARQL tabs and the target declarations of
+- `data-input="rdf"`: RDF data, in the RDF formats or in HTML (`DATA_FORMATS`
+  of [`html-data.js`](html-data.js)). These inputs are the RDF data of the
+  RDF, ShEx, SHACL, DCTAP and SPARQL tabs and the target declarations of
   SHACL. The two inputs of Compare and the RDF data added to a tab (**+ Add
-  RDF data**) are also RDF inputs.
+  RDF data**) are also RDF inputs. Each one also has the menu of the RDF data
+  to extract from HTML (`<id>-extraction`, see
+  [RDF data in HTML](#rdf-data-in-html)).
 - `data-input="schema"`: a schema, in the formats of its language.
   `data-language` is `shex`, `shacl`, `dctap` or `pgschema` (`LANGUAGES` of
   `schema-convert.js`). These inputs are the schemas of the Validate tabs.
@@ -84,6 +86,42 @@ All the schemas give the same result. Alice and Carol conform. Bob does not
 conform, because he has two names and a birth date that is not a date. The
 Generate tab uses these schemas as its first example. The build publishes
 `examples/person/` with the page.
+
+## RDF data in HTML
+
+rudof (0.3.43 or later) extracts the RDF data of an HTML page. Each input of
+RDF data has the format **HTML**. When you choose it, a second menu shows. It
+selects the RDF data that rudof extracts:
+
+| Extraction | RDF data |
+|------------|----------|
+| Any (default) | All the RDF data of the page: Microdata, RDFa and JSON-LD |
+| Microdata | The items of the page (`itemscope`, `itemtype`, `itemprop`…) |
+| RDFa | The RDFa attributes (`vocab`, `prefix`, `typeof`, `property`…) |
+| JSON-LD | The scripts of type `application/ld+json` |
+
+[`html-data.js`](html-data.js) does the extraction. rudof reads the
+extraction in its configuration (`html_extraction` of `[rdf]`), which applies
+to a whole session. Thus a session of its own extracts the RDF data of each
+HTML input, with the base IRI and the settings of the page. It gives the data
+as TriG. The other sessions read the TriG as any other RDF data. Thus the
+page converts, validates, queries, compares and draws (**Visualize**) the RDF
+data of HTML, and merges it with other RDF data.
+
+The RDF data that rudof extracts has no prefixes. The TriG starts with the
+prefixes that the HTML declares: the `vocab` of RDFa (the empty prefix), else
+the `@vocab` of JSON-LD, else the namespace of the first `itemtype` of
+Microdata; and the `prefix` and `xmlns:` of RDFa and the namespaces of the
+contexts of JSON-LD. Thus shape maps and queries can use these prefixes
+(`:alice@:Person`).
+
+The editor highlights HTML (`@codemirror/lang-html`), with the JSON of its
+scripts. A URL that ends in `.html`, `.htm` or `.xhtml` is in HTML. Permalinks
+have the extraction of an input in HTML (`data-extraction`, `data2-extraction`,
+`targets-extraction`, `data-2-extraction`…), and only for an input in HTML.
+[`examples/html/person.html`](examples/html/person.html) has Alice in
+Microdata, Bob in RDFa and Carol in JSON-LD: each extraction gives a
+different person.
 
 ## Inputs from URLs
 
@@ -149,8 +187,8 @@ The inputs of the demo are [CodeMirror 6](https://codemirror.net/) editors.
 - [`languages/index.js`](languages/index.js) has the language of each format.
   The page loads a language when it needs it for the first time. Turtle (also
   TriG, N-Triples, N-Quads and N3), ShExC and shape maps have their own
-  parsers in [`languages/`](languages/). RDF/XML, JSON-LD, ShExJ and SPARQL
-  use the CodeMirror packages.
+  parsers in [`languages/`](languages/). RDF/XML, JSON-LD, ShExJ, SPARQL and
+  HTML use the CodeMirror packages.
 - Property graphs, their schemas and type maps have
   [Lezer](https://lezer.codemirror.net/) grammars, each language in its own
   folder:
@@ -581,7 +619,8 @@ SPARQL tabs. It adds one more editor of RDF data, with its own format
 ([`extra-data.js`](extra-data.js)). rudof merges all the data (`readData` with
 `merge`) before it converts, validates or queries it. This is also true with
 the data of an endpoint. **Remove** removes an editor. Permalinks have the
-data as `data-2`, `data-2-format`, `data-3`… An example of a manifest and
+data as `data-2`, `data-2-format`, `data-3`… (and `data-2-extraction` for data
+in HTML). An example of a manifest and
 **Use as input** of the RDF tab replace these editors.
 
 ## Results
@@ -773,7 +812,7 @@ runs a tab and waits for its result.
 ## Examples
 
 [`examples/`](examples/) has examples of all the input formats (RDF/XML,
-Turtle, TriG, N-Triples, N-Quads, N3, JSON-LD, SPARQL, ShExC and ShExJ). You
+Turtle, TriG, N-Triples, N-Quads, N3, JSON-LD, HTML, SPARQL, ShExC and ShExJ). You
 can use them to try the editors. The tests make sure that rudof accepts all of
 them.
 
@@ -840,7 +879,7 @@ ShEx validation, as in the manifests of shex.js:
 | Key | Values | Default |
 |-----|--------|---------|
 | `action` | `data` (load the data in the Data tab), `validate` (validate it in the Validate tab), `query` (run a query on it in the Query tab), `schema` (show the schema in the Schema tab, to convert it) | `validate` |
-| `dataFormat` | an RDF format (`turtle`, `ntriples`, `rdfxml`, `jsonld`, `trig`, `n3`, `nquads`), or `yars-pg` for property graphs | `turtle` |
+| `dataFormat` | an RDF format (`turtle`, `ntriples`, `rdfxml`, `jsonld`, `trig`, `n3`, `nquads`), `html` (rudof extracts all its RDF data), or `yars-pg` for property graphs | `turtle` |
 | `schemaFormat` | `shex` (ShExC), `shexj` or `json` (ShExJ), an RDF format (ShExR, or SHACL shapes; `json` is JSON-LD for SHACL), `pgschema`, or `csv` (DCTAP) | `shex` |
 | `validationEngine` | `shex`, `shacl` or `pgschema` | `pgschema` for property graphs or `pgschema` schemas, otherwise `shex` |
 | `query`, `queryURL` | the query, for `action: query` | |
@@ -920,7 +959,7 @@ has the parameters of each tab:
 | Tab      | Parameters |
 |----------|------------|
 | Convert (Schema) | `schema-language`, `schema-format`, `schema`, `prefixes`, `picklist`, `to`, `to-format` |
-| RDF      | `data`, `data-format`, `result-format` |
+| RDF      | `data`, `data-format`, `data-extraction`, `result-format` |
 | Property graph | `data`, `result-format` |
 | ShEx     | `schema`, `data`, `shape-map`, `endpoint`, `endpoint-data`, `schema-format`, `data-format`, `result-format`, `schema-result-format` |
 | SHACL    | `shapes`, `data`, `endpoint`, `endpoint-data`, `shapes-format`, `data-format`, `mode`, `recursion`, `errors`, `evidences`, `evidences-shapes`, `result-format`, `schema-result-format` |
@@ -928,7 +967,10 @@ has the parameters of each tab:
 | PGSchema | `schema`, `data`, `type-map`, `result-format` |
 | SPARQL   | `data`, `data-format`, `query`, `endpoint`, `endpoint-data`, `result-format` |
 
-The parameters of the RDF data added to a tab are `data-2`, `data-2-format`…
+The extraction of an input in HTML (`data-extraction`, `data2-extraction`,
+`targets-extraction`) is in the permalink only when the input is in HTML (see
+[RDF data in HTML](#rdf-data-in-html)). The parameters of the RDF data added
+to a tab are `data-2`, `data-2-format`…
 (see [More RDF data](#more-rdf-data)). Checkboxes (such as `errors` of SHACL)
 are `true` or `false`. The page keeps `manifestURL` and `example`. A URL
 without a fragment opens the tab of its parameters (ShEx for `shape-map` or

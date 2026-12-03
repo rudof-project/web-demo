@@ -6,7 +6,8 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { describe, it, expect, afterEach } from "vitest";
-import { language, StringStream } from "@codemirror/language";
+import { language, StringStream, ensureSyntaxTree } from "@codemirror/language";
+import { EditorState } from "@codemirror/state";
 import { FORMATS, languageOf, loadLanguage } from "../../languages/index.js";
 import { turtle } from "../../languages/turtle.js";
 import { shexc, shapemap } from "../../languages/shexc.js";
@@ -69,6 +70,8 @@ describe("formats and languages", () => {
     ["pgschema", "pgschema"],
     ["typemap", "typemap"],
     ["csv", "csv"],
+    // RDF data in HTML (Microdata, RDFa or JSON-LD)
+    ["html", "html"],
   ])("%s is written in %s", (format, name) => {
     expect(languageOf(format)).toBe(name);
   });
@@ -79,7 +82,7 @@ describe("formats and languages", () => {
 });
 
 describe("loadLanguage", () => {
-  it.each(["turtle", "rdfxml", "jsonld", "shexc", "shapemap", "sparql", "yarspg", "pgschema", "typemap"])("loads the language of %s", async (format) => {
+  it.each(["turtle", "rdfxml", "jsonld", "shexc", "shapemap", "sparql", "yarspg", "pgschema", "typemap", "html"])("loads the language of %s", async (format) => {
     const support = await loadLanguage(format);
     expect(support.language.name).toBe(languageOf(format));
   });
@@ -91,6 +94,22 @@ describe("loadLanguage", () => {
 
   it("loads each language once", async () => {
     expect(await loadLanguage("turtle")).toBe(await loadLanguage("trig"));
+  });
+});
+
+describe("HTML", () => {
+  it("highlights the tags, the attributes and the JSON-LD scripts", async () => {
+    const support = await loadLanguage("html");
+    const html = '<div itemscope itemtype="http://schema.org/Person"><script type="application/ld+json">{"name": "Alice"}</script></div>';
+    const state = EditorState.create({ doc: html, extensions: [support] });
+    const tree = ensureSyntaxTree(state, state.doc.length, 5000);
+    const names = new Set();
+    tree.iterate({ enter: (node) => void names.add(node.name) });
+    expect([...names]).toEqual(expect.arrayContaining(["TagName", "AttributeName", "AttributeValue"]));
+    // The script of JSON-LD is parsed as JSON, not left as plain text
+    const inner = tree.resolveInner(html.indexOf('"name"') + 1, 1);
+    expect(inner.type.name).toBe("String");
+    expect(tree.resolveInner(html.indexOf('"Alice"') + 1, 1).type.name).toBe("String");
   });
 });
 

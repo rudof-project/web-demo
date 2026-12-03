@@ -5,7 +5,7 @@
 
 import { elementIn as el } from "./dom.js";
 import { setupEditors, editorFor } from "./codemirror-setup.js";
-import { expandInput } from "./inputs.js";
+import { expandInput, extractionOf } from "./inputs.js";
 
 export const DATA_TABS = ["rdf", "shex", "shacl", "dctap", "sparql"];
 
@@ -21,10 +21,11 @@ function renumber(prefix) {
   });
 }
 
-// Adds an editor of more RDF data to a tab, with its text and format. The
-// default format is the format of the RDF data of the tab. onChange runs after
-// the page adds or removes the editor.
-export function addData(doc, prefix, { text = "", format, onChange } = {}) {
+// Adds an editor of more RDF data to a tab, with its text and format, and the
+// RDF data to extract when the format is HTML (html-data.js). The default
+// format is the format of the RDF data of the tab. onChange runs after the
+// page adds or removes the editor.
+export function addData(doc, prefix, { text = "", format, extraction, onChange } = {}) {
   const main = doc.getElementById(`${prefix}-data-format`);
   added += 1;
   const id = `${prefix}-data-more${added}`;
@@ -39,6 +40,10 @@ export function addData(doc, prefix, { text = "", format, onChange } = {}) {
   expandInput(textarea);
   const select = doc.getElementById(`${id}-format`);
   select.value = format && [...select.options].some((o) => o.value === format) ? format : main.value;
+  const extractionSelect = doc.getElementById(`${id}-extraction`);
+  if (extraction && [...extractionSelect.options].some((o) => o.value === extraction)) extractionSelect.value = extraction;
+  // The menu of the extraction shows for HTML
+  select.dispatchEvent(new doc.defaultView.Event("change"));
   const entry = { block, textarea, select };
   extras.get(prefix).push(entry);
   setupEditors(block);
@@ -53,9 +58,9 @@ export function addData(doc, prefix, { text = "", format, onChange } = {}) {
   return entry;
 }
 
-// The RDF data added to a tab: [{ text, format }]
+// The RDF data added to a tab: [{ text, format, extraction }]
 export function extraData(prefix) {
-  return (extras.get(prefix) ?? []).map(({ textarea, select }) => ({ text: textarea.value, format: select.value }));
+  return (extras.get(prefix) ?? []).map(({ textarea, select }) => ({ text: textarea.value, format: select.value, extraction: extractionOf(textarea.ownerDocument, textarea.id) }));
 }
 
 // Removes the RDF data added to a tab

@@ -14,7 +14,10 @@
 // demo.js adds the source of each input (Text | URL, input-source.js). It also
 // adds Visualize to the inputs that it can draw (visualOf).
 //
-// - data-input="rdf": RDF data, in the formats of RDF_FORMATS.
+// - data-input="rdf": RDF data, in the formats of DATA_FORMATS (the RDF
+//   formats and HTML). After the menu of the formats, a second menu (the
+//   select ${id}-extraction) chooses the RDF data to extract from HTML
+//   (html-data.js). This menu shows only when the format is HTML.
 // - data-input="schema": a schema. data-language says its language (shex,
 //   shacl, dctap or pgschema), with the formats of LANGUAGES. Without
 //   data-language, the page sets the language. The menu is empty and the page
@@ -37,6 +40,7 @@
 
 import { elementIn as el } from "./dom.js";
 import { LANGUAGES, RDF_FORMATS } from "./schema-convert.js";
+import { DATA_FORMATS, HTML_EXTRACTIONS, DEFAULT_EXTRACTION, isHtml } from "./html-data.js";
 
 // The examples of the inputs, by their path in examples/
 const EXAMPLE_FILES = import.meta.glob("./examples/person/*", { query: "?raw", import: "default", eager: true });
@@ -66,7 +70,7 @@ export const QUERY_LANGUAGES = { sparql: { label: "SPARQL", formats: [["sparql",
 // chooses them
 function formatsOf(textarea) {
   const { input, language } = textarea.dataset;
-  if (input === "rdf") return RDF_FORMATS;
+  if (input === "rdf") return DATA_FORMATS;
   if (input === "schema") return language ? LANGUAGES[language]?.formats : undefined;
   if (input === "query") return QUERY_LANGUAGES[language ?? "sparql"]?.formats;
   return undefined;
@@ -77,6 +81,25 @@ export function formatSelect(doc, id, label, formats = RDF_FORMATS) {
   const select = el(doc, "select", { id: `${id}-format` }, ...formats.map(([value, text]) => el(doc, "option", { value }, text)));
   select.setAttribute("aria-label", `${label} format`);
   return select;
+}
+
+// The menu of the RDF data to extract from an input in HTML. It shows only
+// when the menu of the formats (`format`) is HTML.
+function extractionSelect(doc, id, label, format) {
+  const select = el(doc, "select", { id: `${id}-extraction`, className: "html-extraction" }, ...HTML_EXTRACTIONS.map(([value, text]) => el(doc, "option", { value }, text)));
+  select.setAttribute("aria-label", `${label}: RDF data to extract from the HTML`);
+  select.title = "The RDF data to extract from the HTML: all (Any), or only its Microdata, its RDFa or its JSON-LD";
+  select.value = DEFAULT_EXTRACTION;
+  const show = () => (select.hidden = !isHtml(format.value));
+  format.addEventListener("change", show);
+  show();
+  return select;
+}
+
+// The RDF data to extract from an input of RDF data in HTML: the value of its
+// menu, or Any
+export function extractionOf(doc, id) {
+  return doc.getElementById(`${id}-extraction`)?.value || DEFAULT_EXTRACTION;
 }
 
 // The head and the editor of an input: `textarea` has its kind and its label,
@@ -103,6 +126,7 @@ export function expandInput(textarea) {
   } else if (formats) {
     const select = formatSelect(doc, id, label, formats);
     head.append(select);
+    if (formats === DATA_FORMATS) head.append(extractionSelect(doc, id, label, select));
     textarea.dataset.formatSelect = select.id;
     delete textarea.dataset.language;
   } else if (!textarea.dataset.formatSelect) {

@@ -19,7 +19,7 @@
   "devDependencies": {
     "@lezer/generator": "^1.8.1",
     "@playwright/test": "^1.63.0",
-    "@rudof/rudof": "0.3.42",
+    "@rudof/rudof": "0.3.43",
     "jsdom": "^29.1.1",
     "vite": "^8.3.2",
     "vitest": "^5.0.3"
@@ -27,6 +27,7 @@
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.3",
     "@codemirror/commands": "^6.11.1",
+    "@codemirror/lang-html": "^6.4.12",
     "@codemirror/lang-json": "^6.0.2",
     "@codemirror/lang-xml": "^6.1.0",
     "@codemirror/language": "^6.12.4",

@@ -2,8 +2,9 @@
 
 import { describe, it, expect } from "vitest";
 import { JSDOM } from "jsdom";
-import { expandInput, expandInputs, inputsOf, visualOf, INPUT_KINDS } from "../../inputs.js";
+import { expandInput, expandInputs, inputsOf, visualOf, extractionOf, INPUT_KINDS } from "../../inputs.js";
 import { RDF_FORMATS, LANGUAGES } from "../../schema-convert.js";
+import { DATA_FORMATS, HTML_EXTRACTIONS } from "../../html-data.js";
 
 // A page with these fields
 function page(fields) {
@@ -13,16 +14,16 @@ const head = (doc, id) => doc.getElementById(id).previousElementSibling;
 const optionsOf = (select) => [...select.options].map((o) => [o.value, o.textContent]);
 
 describe("an input of RDF data", () => {
-  it("has its label, the elements of its head, and the menu of the RDF formats", () => {
+  it("has its label, the elements of its head, and the menu of the formats of RDF data", () => {
     const doc = page(['<span class="hint" id="x-unused" data-head hidden>Not used</span><textarea id="x-data" data-input="rdf" data-label="RDF data">:a :b :c .</textarea>']);
     expandInputs(doc);
     const textarea = doc.getElementById("x-data");
     expect(head(doc, "x-data").className).toBe("field-head");
-    expect([...head(doc, "x-data").children].map((e) => e.id || e.tagName)).toEqual(["LABEL", "x-unused", "x-data-format"]);
+    expect([...head(doc, "x-data").children].map((e) => e.id || e.tagName)).toEqual(["LABEL", "x-unused", "x-data-format", "x-data-extraction"]);
     expect(doc.querySelector("label").htmlFor).toBe("x-data");
     expect(doc.querySelector("label").textContent).toBe("RDF data");
     const select = doc.getElementById("x-data-format");
-    expect(optionsOf(select)).toEqual(RDF_FORMATS);
+    expect(optionsOf(select)).toEqual(DATA_FORMATS);
     expect(select.getAttribute("aria-label")).toBe("RDF data format");
     // The textarea becomes an editor, in the format of the menu
     expect(textarea.dataset.editor).toBe("");
@@ -38,6 +39,57 @@ describe("an input of RDF data", () => {
     expandInputs(doc);
     expect(doc.querySelectorAll(".field-head")).toHaveLength(1);
     expect(doc.querySelector("label").title).toBe("Optional");
+  });
+});
+
+describe("an input of RDF data in HTML", () => {
+  const html = () => {
+    const doc = page(['<textarea id="x-data" data-input="rdf" data-label="RDF data"></textarea>']);
+    expandInputs(doc);
+    return { doc, format: doc.getElementById("x-data-format"), extraction: doc.getElementById("x-data-extraction") };
+  };
+  const choose = (select, value) => {
+    select.value = value;
+    select.dispatchEvent(new select.ownerDocument.defaultView.Event("change"));
+  };
+
+  it("has HTML in the menu of its formats", () => {
+    const { format } = html();
+    expect(optionsOf(format).map(([value]) => value)).toContain("html");
+  });
+
+  it("has a menu of the ways to extract its RDF data, Any first", () => {
+    const { extraction } = html();
+    expect(extraction.tagName).toBe("SELECT");
+    expect(optionsOf(extraction)).toEqual(HTML_EXTRACTIONS);
+    expect(extraction.value).toBe("any");
+    expect(extraction.getAttribute("aria-label")).toBe("RDF data: RDF data to extract from the HTML");
+  });
+
+  it("shows the menu of the extraction only when the format is HTML", () => {
+    const { format, extraction } = html();
+    expect(extraction.hidden).toBe(true);
+    choose(format, "html");
+    expect(extraction.hidden).toBe(false);
+    choose(format, "turtle");
+    expect(extraction.hidden).toBe(true);
+  });
+
+  it("gives the extraction chosen, or Any", () => {
+    const { doc, format, extraction } = html();
+    expect(extractionOf(doc, "x-data")).toBe("any");
+    choose(format, "html");
+    choose(extraction, "rdfa");
+    expect(extractionOf(doc, "x-data")).toBe("rdfa");
+    // An input without the menu
+    expect(extractionOf(doc, "none")).toBe("any");
+  });
+
+  it("is not in the inputs of schemas, even SHACL in RDF", () => {
+    const doc = page(['<textarea id="sh" data-input="schema" data-language="shacl" data-label="Shapes graph"></textarea>']);
+    expandInputs(doc);
+    expect(optionsOf(doc.getElementById("sh-format")).map(([value]) => value)).not.toContain("html");
+    expect(doc.getElementById("sh-extraction")).toBeNull();
   });
 });
 

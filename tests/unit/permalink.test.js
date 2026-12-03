@@ -53,19 +53,49 @@ describe("PANELS", () => {
 describe("stateParams", () => {
   const read = (id) => `value of ${id}`;
 
+  // The extractions of HTML are written only for data in HTML
+  const notExtractions = (params) => Object.keys(params).filter((name) => !name.endsWith("-extraction"));
+
   it("reads every parameter of the tab", () => {
     expect(stateParams("shex", read).slice(0, 3)).toEqual([
       ["schema", "value of shex-schema"],
       ["data", "value of shex-data"],
       ["shape-map", "value of shex-shapemap"],
     ]);
-    expect(stateParams("shex", read).map(([name]) => name)).toEqual(Object.keys(PANELS.shex.params));
+    expect(stateParams("shex", read).map(([name]) => name)).toEqual(notExtractions(PANELS.shex.params));
   });
 
   it("keeps the manifest and the example, and nothing else", () => {
     const current = new URLSearchParams("query=old&manifestURL=https://example.org/m.yaml&example=2&interface=human");
     const names = stateParams("rdf", read, current).map(([name]) => name);
-    expect(names).toEqual([...Object.keys(PANELS.rdf.params), ...KEPT_PARAMS]);
+    expect(names).toEqual([...notExtractions(PANELS.rdf.params), ...KEPT_PARAMS]);
+  });
+});
+
+describe("RDF data in HTML", () => {
+  const DATA_INPUTS = { rdf: ["data"], shex: ["data"], shacl: ["data", "targets"], dctap: ["data"], sparql: ["data"], "compare-data": ["data", "data2"] };
+
+  it.each(Object.entries(DATA_INPUTS))("%s: has the extraction of each input of RDF data", (panel, names) => {
+    for (const name of names) {
+      const id = PANELS[panel].params[name];
+      expect(PANELS[panel].params[`${name}-extraction`], `${panel} ${name}`).toBe(`${id}-extraction`);
+    }
+  });
+
+  it("writes the extraction only when the data is in HTML", () => {
+    const values = { "rdf-data-format": "turtle", "rdf-data-extraction": "rdfa" };
+    const read = (id) => values[id] ?? "x";
+    expect(stateParams("rdf", read).map(([name]) => name)).not.toContain("data-extraction");
+    values["rdf-data-format"] = "html";
+    expect(stateParams("rdf", read)).toContainEqual(["data-extraction", "rdfa"]);
+  });
+
+  it("reads the extraction", () => {
+    expect(inputsOfParams("rdf", new URLSearchParams("data=x&data-format=html&data-extraction=microdata"))).toEqual([
+      ["rdf-data", "x"],
+      ["rdf-data-format", "html"],
+      ["rdf-data-extraction", "microdata"],
+    ]);
   });
 });
 

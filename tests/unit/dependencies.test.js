@@ -16,6 +16,7 @@ const PACKAGES = {
   "@codemirror/autocomplete": ["closeBrackets", "closeBracketsKeymap"],
   "@codemirror/lang-xml": ["xml"],
   "@codemirror/lang-json": ["json"],
+  "@codemirror/lang-html": ["html"],
   "@codemirror/legacy-modes/mode/sparql": ["sparql"],
   "@lezer/highlight": ["tags"],
 };

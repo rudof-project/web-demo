@@ -16,7 +16,7 @@ import { elementIn as el } from "./dom.js";
 // The format of a file by its extension, for the format menus that have it
 const EXTENSIONS = {
   ttl: "turtle", turtle: "turtle", nt: "ntriples", rdf: "rdfxml", owl: "rdfxml", xml: "rdfxml",
-  jsonld: "jsonld", trig: "trig", n3: "n3", nq: "nquads", shex: "shexc", shexc: "shexc", shexj: "shexj",
+  jsonld: "jsonld", trig: "trig", n3: "n3", nq: "nquads", html: "html", htm: "html", xhtml: "html", shex: "shexc", shexc: "shexc", shexj: "shexj",
 };
 
 // The inputs given by a URL, by the id of their textarea: { url, text } (the

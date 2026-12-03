@@ -5,7 +5,8 @@
 
 import { readFileSync, existsSync } from "node:fs";
 import { describe, it, expect } from "vitest";
-import { Rudof } from "@rudof/rudof";
+import { Rudof, RudofConfig } from "@rudof/rudof";
+import { BASE_CONFIG } from "../../dctap.js";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -28,6 +29,8 @@ const RDF = {
   "examples/nquads/basic.nq": "nquads",
   "examples/n3/basic.n3": "n3",
   "examples/jsonld/basic.jsonld": "jsonld",
+  // RDF data in HTML (rudof 0.3.43 or later): Microdata, RDFa and JSON-LD
+  "examples/html/person.html": "html",
 };
 
 const SPARQL_QUERIES = [
@@ -57,7 +60,8 @@ describe("examples folder", () => {
 
 describe("RDF examples are valid", () => {
   it.each(Object.entries(RDF))("%s is read as %s", (path, format) => {
-    const rudof = new Rudof();
+    // rudof needs a base IRI to extract RDF from HTML
+    const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
     rudof.readData(read(path), format);
     const triples = rudof.serializeData("nquads").split("\n").filter((l) => l.trim());
     expect(triples.length).toBeGreaterThan(0);

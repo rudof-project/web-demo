@@ -18,6 +18,10 @@ describe("the URL of an input", () => {
 
   it("says the format of its file, by its extension", () => {
     expect(formatOfUrl("https://example.org/data.nt")).toBe("ntriples");
+    // RDF data in HTML
+    expect(formatOfUrl("https://example.org/people.html")).toBe("html");
+    expect(formatOfUrl("https://example.org/people.htm")).toBe("html");
+    expect(formatOfUrl("https://example.org/people.xhtml")).toBe("html");
     expect(formatOfUrl("https://example.org/schema.shex?v=2")).toBe("shexc");
     expect(formatOfUrl("https://www.wikidata.org/wiki/Special:EntitySchemaText/E371")).toBeUndefined();
     expect(formatOfUrl("es:E371")).toBeUndefined();
