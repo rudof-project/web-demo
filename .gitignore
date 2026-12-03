@@ -1,3 +1,13 @@
+# Claude Code: everything under .claude/ is personal unless it is listed below.
+# The shared configuration (instructions, rules, skills, hooks, settings) is versioned.
+# Personal files (settings.local.json, CLAUDE.local.md, agent memory) stay out.
+.claude/*
+!.claude/CLAUDE.md
+!.claude/settings.json
+!.claude/rules/
+!.claude/skills/
+!.claude/hooks/
+
 # Logs
 logs
 *.log
