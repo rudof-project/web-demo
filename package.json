@@ -17,9 +17,12 @@
     "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@joint/core": "4.0.4",
     "@lezer/generator": "^1.8.1",
     "@playwright/test": "^1.63.0",
-    "@rudof/rudof": "0.3.43",
+    "@rudof/rudof": "0.3.44",
+    "cytoscape": "3.30.2",
+    "d3": "7.9.0",
     "jsdom": "^29.1.1",
     "vite": "^8.3.2",
     "vitest": "^5.0.3"

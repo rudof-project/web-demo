@@ -8,6 +8,8 @@
 // schema that it read in a different format. What rudof cannot do yet is in
 // CONVERSIONS, marked as not available, so that the page can show it.
 
+import { shexDiagram } from "./diagram-engine.js";
+
 // The formats of RDF data: [value, label]
 export const RDF_FORMATS = [
   ["turtle", "Turtle"],
@@ -162,9 +164,9 @@ function toShexj(rudof, { language, format, text }) {
   throw new Error(`rudof can't convert ${LANGUAGES[language].label} to ShEx yet`);
 }
 
-// Converts the schema in rudof (readSchema). The result is text, or { plantuml
-// } for a diagram. shexSession is a second rudof session. It has the ShEx
-// schema for the conversions to ShEx, UML and SPARQL.
+// Converts the schema in rudof (readSchema). The result is text, or a diagram
+// (diagram-engine.js) for UML. shexSession is a second rudof session. It has
+// the ShEx schema for the conversions to ShEx, UML and SPARQL.
 export function convertSchema(rudof, shexSession, source, { to, format }) {
   if (!canConvert(source.language, to, format)) {
     throw new Error(`rudof can't convert ${sourceLabel(source)} to ${targetLabel({ to, format })} yet`);
@@ -173,14 +175,14 @@ export function convertSchema(rudof, shexSession, source, { to, format }) {
   if (to === "dctap") return rudof.serializeDctap(format === "dctap-json" ? "json" : "internal");
   if (to === "pgschema") return rudof.serializePgschema("compact");
   // A ShEx schema to ShEx or UML: from the schema read (with its imports)
-  if (source.language === "shex" && to === "uml") return { plantuml: rudof.serializeCurrentShex("plantuml") };
+  if (source.language === "shex" && to === "uml") return shexDiagram(rudof);
   if (source.language === "shex" && to === "shex") return rudof.serializeCurrentShex(format);
   // ShEx, and what rudof makes from ShEx
   const shexj = toShexj(rudof, source);
   if (to === "sparql") return shexSession.convertSchemas(shexj, "shex", "sparql", "shexj", "internal");
   shexSession.resetAll();
   shexSession.readShex(shexj, "shexj");
-  if (to === "uml") return { plantuml: shexSession.serializeCurrentShex("plantuml") };
+  if (to === "uml") return shexDiagram(shexSession);
   return shexSession.serializeCurrentShex(format);
 }
 

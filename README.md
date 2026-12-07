@@ -13,7 +13,9 @@ The demo runs in the browser. It can do these operations:
 
 When the page runs, it loads rudof
 ([`@rudof/rudof`](https://www.npmjs.com/package/@rudof/rudof)) and PlantUML
-from jsDelivr. The build makes all the other parts from this repository.
+from jsDelivr. The interactive diagrams load D3, Cytoscape.js or JointJS from
+jsDelivr (see [Diagrams](#diagrams)). The build makes all the other parts from
+this repository.
 
 ## Build the page
 
@@ -159,19 +161,50 @@ queries](#the-inputs-of-rdf-data-schemas-and-queries)).
 - The ShEx schemas: the schema of the ShEx tab and the two schemas of Compare.
 
 **Visualize** shows a diagram of the input instead of its editor. rudof writes
-the diagram in PlantUML (`serializeData` and `serializeCurrentShex`), and
-PlantUML draws it, as for the UML diagrams of the results. Then the button
-changes to **Edit**, which shows the editor again.
+the diagram (`serializeData` and `serializeCurrentShex`), and the engine that
+you choose draws it, as for the UML diagrams of the results (see
+[Diagrams](#diagrams)). Then the button changes to **Edit**, which shows the
+editor again.
 
 - The diagram of the RDF data of a tab also shows the RDF data added to the
   tab. The diagrams of the other inputs of RDF data (Compare, the target
   declarations) show only that input. For an input from a URL, the page reads
   the URL first. The page also reads the relative imports of a ShEx schema.
-- **Show PlantUML source** shows the source of the diagram, and **Download
-  SVG** saves the diagram.
+- **Show PlantUML source** (or **Show HTML source**) shows the source of the
+  diagram, and **Download SVG** (or **Download HTML**) saves the diagram.
 - When the input has an error, the box shows the error.
 - An example, a result used as input, or **Swap** in Compare, shows the
   editor again.
+
+## Diagrams
+
+The page draws diagrams in four places: **Visualize** of the inputs (above),
+**Visualize** of the subgraph that a validation read (see
+[Read triples](#read-triples)), the **Diagram** format of the RDF tab, and the
+**UML diagram** of a schema (the Schema tab, and the schemas of the ShEx,
+SHACL and DCTAP tabs). The menu **Draw with**, in the tools of each diagram,
+selects the engine that draws it
+([`diagram-engine.js`](diagram-engine.js)):
+
+| Engine | The diagram |
+|--------|-------------|
+| PlantUML (default) | rudof writes the diagram in PlantUML, and PlantUML draws it as an SVG image. **Download SVG** saves the image. |
+| D3 | An interactive diagram, drawn with [D3](https://d3js.org/) |
+| Cytoscape | An interactive diagram, drawn with [Cytoscape.js](https://js.cytoscape.org/) |
+| JointJS | An interactive diagram, drawn with [JointJS](https://www.jointjs.com/) |
+
+For D3, Cytoscape and JointJS, rudof (0.3.44 or later) writes an HTML page
+that draws the diagram (`serializeData("html", engine)` and
+`serializeCurrentShex("html", shape, engine)`). The page loads its library
+from jsDelivr. You can drag the boxes, zoom and pan, and double-click a box to
+open its IRI. The page shows in a frame with the `sandbox` attribute: its
+scripts run, and it can open links, but it has no access to the demo.
+**Show HTML source** shows the page, and **Download HTML** saves it.
+
+The engine is the same for all the diagrams. When you choose another one, the
+page draws again the diagrams that it shows. A diagram has the source of each
+engine, thus the page does not run the operation again. The browser keeps the
+engine.
 
 ## Editors
 
@@ -745,8 +778,8 @@ while the tab runs, after an error and without the option.
 
 **Visualize**, next to its format menu, shows a diagram of the subgraph
 instead of its text, as for the inputs of RDF data. rudof writes the subgraph
-in PlantUML (`serializeData("plantuml")`) with the prefixes of the tab.
-PlantUML draws it, with **Show PlantUML source** and **Download SVG**. Then
+with the prefixes of the tab. The engine that you choose draws it (see
+[Diagrams](#diagrams)), with its source and **Download**. Then
 the button changes to **Text**, which shows the text again. While the diagram
 is visible, each new validation draws its subgraph. The two buttons change the
 diagram to the valid or the invalid subgraph.
@@ -1000,8 +1033,10 @@ npm run test:e2e    # the built page in Chromium (Playwright)
 ```
 
 The browser tests build the page and serve it with `npm run preview`. The
-tests give rudof to the page from `node_modules`, thus they do not need the
-network. Before the first run, install Chromium with:
+tests give rudof, D3, Cytoscape.js and JointJS to the page from
+`node_modules`, thus they do not need the network. The libraries are
+`devDependencies` at the versions that the pages of rudof load. A unit test
+fails when rudof loads other versions. Before the first run, install Chromium with:
 
 ```sh
 npx playwright install --with-deps chromium

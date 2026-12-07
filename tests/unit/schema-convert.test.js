@@ -6,6 +6,7 @@ import { describe, it, expect } from "vitest";
 import { Rudof, RudofConfig } from "@rudof/rudof";
 import { LANGUAGES, TARGETS, CONVERSIONS, DEFAULT_TARGET, canConvert, readSchema, convertSchema, sourceLabel, targetLabel, asSource, hasShexImports, hasRelativeImports, readShexSchema, IMPORTS_NEED_ENDPOINTS } from "../../schema-convert.js";
 import { dctapConfig } from "../../dctap.js";
+import { isDiagram, diagramSource } from "../../diagram-engine.js";
 import { textarea } from "./page.js";
 
 
@@ -65,6 +66,12 @@ describe("the conversions rudof can do", () => {
     expect(text.trim().length).toBeGreaterThan(0);
     if (to === "uml") expect(text).toMatch(/^@startuml/);
     if (to === "sparql") expect(text).toMatch(/SELECT/);
+  });
+
+  it.each(available.filter(([, to]) => to === "uml"))("%s → UML is a diagram for each engine", (language) => {
+    const diagram = convert(language, "uml", "plantuml");
+    expect(isDiagram(diagram)).toBe(true);
+    for (const engine of ["d3", "cytoscape", "jointjs"]) expect(diagramSource(diagram, engine), engine).toMatch(/^<!DOCTYPE html>/);
   });
 
   it("the ShEx of a SHACL schema and of a DCTAP profile has their shapes", () => {

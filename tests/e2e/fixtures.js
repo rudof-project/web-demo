@@ -11,6 +11,9 @@
 // cannot load rudof with endpoints. Tests can ask for web/ with test.use({
 // rudofEndpoints: false }).
 //
+// The interactive diagrams (D3, Cytoscape.js and JointJS) load their library
+// from jsDelivr. The tests serve it from its package (see package.json).
+//
 // The page reads the descriptions of the endpoints that rudof knows from
 // jsDelivr (rudof_rdf/endpoints in the repository of rudof). rudof-endpoints/
 // has copies of some of these descriptions. The tests do not find the other
@@ -29,6 +32,8 @@ const RUDOF_ENDPOINTS = [process.env.RUDOF_ENDPOINTS_DIR, join(RUDOF_PACKAGE, "e
   (dir) => dir && existsSync(join(dir, "rudof_wasm.js")),
 );
 
+// d3 does not export its package.json: the packages are found from rudof
+const NODE_MODULES = dirname(dirname(RUDOF_PACKAGE));
 const RUDOF_ENDPOINT_FILES = join(dirname(new URL(import.meta.url).pathname), "rudof-endpoints");
 
 // Whether the tests have rudof with endpoints
@@ -57,6 +62,14 @@ export const test = base.extend({
       const file = join(RUDOF_ENDPOINT_FILES, new URL(route.request().url()).pathname.split("/").pop());
       if (!existsSync(file)) return route.fulfill({ status: 404, body: "Not found" });
       await route.fulfill({ body: await readFile(file), contentType: "text/plain" });
+    });
+    // The libraries of the interactive diagrams of rudof (D3, Cytoscape.js,
+    // JointJS), from the packages of package.json (the versions that rudof
+    // loads, see diagram-engine.test.js)
+    await page.route(/^https:\/\/cdn\.jsdelivr\.net\/npm\/(d3|cytoscape|@joint\/core)@[^/]+\/(.+)$/, async (route) => {
+      const [, name, file] = new URL(route.request().url()).pathname.match(/^\/npm\/(d3|cytoscape|@joint\/core)@[^/]+\/(.+)$/);
+      const body = await readFile(join(NODE_MODULES, name, file));
+      await route.fulfill({ body, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" } });
     });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e));

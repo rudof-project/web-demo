@@ -26,6 +26,7 @@ import { DATA_MODES, DATA_KINDS, SCHEMA_LANGUAGES, SHEX_FORMATS, dataVerdict, di
 import { GENERATE_LANGUAGES, GENERATE_TARGETS, GENERATE_MANIFEST, generateCatalog, generateData, validateWith, serializeGenerated, generatedFile } from "./generate.js";
 import { INPUT_KINDS, inputsOf, visualOf, exampleText, extractionOf } from "./inputs.js";
 import { rdfInput, isHtml, extractionLabel } from "./html-data.js";
+import { ENGINES, readEngine, storeEngine, engineLabel, isInteractive, dataDiagram, shexDiagram, isDiagram, diagramSource, diagramFile } from "./diagram-engine.js";
 import { devDependencies } from "./package.json";
 
 // The exact version of package.json (the one the tests use), so that updating
@@ -62,6 +63,12 @@ const ENDPOINT_TABS = ["shex", "shacl", "dctap", "sparql"];
 // also have Visualize, which draws them.
 const URL_INPUTS = inputsOf(document, ...INPUT_KINDS);
 const VISUAL_INPUTS = Object.fromEntries(URL_INPUTS.map((id) => [id, visualOf($(id))]).filter(([, kind]) => kind));
+
+// The engine that draws the diagrams (diagram-engine.js): the same for all
+// of them. The browser keeps it.
+let diagramEngine = readEngine(storageOrNone());
+// The diagram shown in each box, to draw it again with another engine
+const shownDiagrams = new Map();
 
 // The prefixes of the prefixed names of the URL of an input: common ones,
 // and those of the endpoint of its tab, which win
@@ -458,6 +465,7 @@ refreshKnownEndpoints();
 setupExtraData(document, { onChange: updatePermalink });
 setupInputSources(document, URL_INPUTS, { prefixesOf: urlPrefixes, onChange: updatePermalink });
 setupVisualInputs();
+setupDiagramEngines();
 // The menus of the Compare tab, which the inputs of a permalink choose in
 setupCompare();
 setupGenerate();
@@ -488,8 +496,8 @@ $("permalink").addEventListener("click", async (e) => {
 // ---------------------------------------------------------------------------
 // Results
 
-// `output` is text, an element (a table built from a report), or
-// `{ plantuml }`: the source of a diagram, which is drawn.
+// `output` is text, an element (a table built from a report), or a diagram
+// (diagram-engine.js), which is drawn with the engine chosen.
 function showResult(prefix, { verdict, kind, output, millis, readTriples }) {
   const box = $(`${prefix}-result`);
   box.hidden = false;
@@ -501,19 +509,18 @@ function showResult(prefix, { verdict, kind, output, millis, readTriples }) {
   const table = box.querySelector(".table-output");
   const diagram = box.querySelector(".diagram");
   const isElement = output instanceof Element;
-  const isDiagram = typeof output === "object" && output !== null && "plantuml" in output;
+  const drawn = isDiagram(output);
   if (table) {
     table.hidden = !isElement;
     table.replaceChildren(...(isElement ? [output] : []));
   }
-  if (diagram) diagram.hidden = !isDiagram;
-  if (isDiagram) {
-    pre.textContent = output.plantuml;
+  if (diagram) diagram.hidden = !drawn;
+  if (drawn) {
     pre.hidden = !diagram.classList.contains("show-source");
-    drawDiagram(box, output.plantuml);
+    drawDiagram(box, output);
     return;
   }
-  diagrams.set(box, null); // a diagram still being drawn is not shown
+  forgetDiagram(box); // a diagram still being drawn is not shown
   pre.hidden = isElement;
   if (!isElement) pre.textContent = plain(output);
   showCsvView(box, prefix, kind !== "error" && kind !== "running" && !isElement);
@@ -577,10 +584,10 @@ function diagramNote(image, text, className = "diagram-status") {
   image.replaceChildren(el("p", { className, textContent: text }));
 }
 
-// Visualize: PlantUML draws the subgraph as a diagram, which replaces the
-// viewer, as for the inputs of RDF data (setVisual). Text shows the viewer
-// again. If the diagram of the same subgraph is already there, the page does
-// not draw it again.
+// Visualize: the subgraph as a diagram, drawn with the engine chosen, which
+// replaces the viewer, as for the inputs of RDF data (setVisual). Text shows
+// the viewer again. If the diagram of the same subgraph is already there, the
+// page does not draw it again.
 async function setSubgraphVisual(prefix, visual, triples = last[prefix]?.readTriples) {
   const block = $(`${prefix}-result`).querySelector(".read-triples");
   const box = $(`${prefix}-read-triples-visual`);
@@ -591,7 +598,7 @@ async function setSubgraphVisual(prefix, visual, triples = last[prefix]?.readTri
   button.title = visual ? "Show the subgraph as text again" : "Show the subgraph as a diagram";
   button.setAttribute("aria-pressed", String(visual));
   if (!visual || !triples) {
-    diagrams.set(box, null); // a diagram still being drawn is not shown
+    forgetDiagram(box); // a diagram still being drawn is not shown
     return;
   }
   const image = box.querySelector(".diagram-image");
@@ -600,10 +607,12 @@ async function setSubgraphVisual(prefix, visual, triples = last[prefix]?.readTri
     // With the prefixes of the tab (rudof writes the subgraph without them),
     // so that the diagram has prefixed names, as that of the RDF data
     const declarations = [...new Map(tabPrefixes(prefix))].map(([alias, iri]) => `PREFIX ${alias}: <${iri}>\n`).join("");
-    const source = convertSubgraph(prefix, declarations + shownSubgraph(prefix, triples).text, "plantuml");
-    if (sourcePre.textContent === source && image.querySelector("img")) return;
-    sourcePre.textContent = source;
-    await drawDiagram(box, source);
+    const rudof = session(`${prefix}-read-triples`);
+    rudof.resetAll();
+    rudof.readData(declarations + shownSubgraph(prefix, triples).text, "turtle");
+    const diagram = dataDiagram(rudof);
+    if (shownDiagrams.get(box)?.plantuml === diagram.plantuml && image.querySelector("img, iframe")) return;
+    await drawDiagram(box, diagram);
   } catch (e) {
     sourcePre.textContent = "";
     diagramNote(image, `Could not visualize it: ${e.message ?? e}`, "diagram-status error");
@@ -620,13 +629,7 @@ for (const prefix of ["shex", "shacl"]) {
   }
   const visualize = $(`${prefix}-read-triples-visualize`);
   visualize.addEventListener("click", () => setSubgraphVisual(prefix, visualize.getAttribute("aria-pressed") !== "true"));
-  const box = $(`${prefix}-read-triples-visual`);
-  const sourceButton = box.querySelector('[data-action="source"]');
-  sourceButton.addEventListener("click", () => {
-    const pre = box.querySelector(".visual-source");
-    pre.hidden = !pre.hidden;
-    sourceButton.textContent = pre.hidden ? "Show PlantUML source" : "Hide PlantUML source";
-  });
+  toggleVisualSource($(`${prefix}-read-triples-visual`));
 }
 
 // CSV results, as text (in the viewer of the result) or as a table. The switch
@@ -705,7 +708,7 @@ const diagrams = new WeakMap();
 
 // Inputs as diagrams: Visualize, next to the RDF data and the ShEx schema,
 // shows a diagram of the input instead of its editor. rudof writes the input
-// in PlantUML (serializeData and serializeCurrentShex), and PlantUML draws it.
+// (serializeData and serializeCurrentShex), and the engine chosen draws it.
 // Edit shows the editor again. The diagram of the RDF data of a tab also shows
 // the RDF data added to the tab. The diagrams of the other RDF inputs
 // (Compare, the target declarations of SHACL) show only that input. An input
@@ -730,12 +733,7 @@ function setupVisualInputs() {
     box.id = `${id}-visual`;
     box.hidden = true;
     box.innerHTML = `<div class="diagram-tools"><button type="button" class="link" data-action="source">Show PlantUML source</button><a class="link" data-action="download" download="${id}.svg">Download SVG</a></div><pre class="visual-source" hidden></pre><div class="diagram-image"></div>`;
-    const sourceButton = box.querySelector('[data-action="source"]');
-    sourceButton.addEventListener("click", () => {
-      const pre = box.querySelector(".visual-source");
-      pre.hidden = !pre.hidden;
-      sourceButton.textContent = pre.hidden ? "Show PlantUML source" : "Hide PlantUML source";
-    });
+    toggleVisualSource(box);
     head.after(box);
     // Text or URL: the input, to edit
     $(`${id}-source`)?.addEventListener("click", () => setVisual(id, false));
@@ -754,66 +752,147 @@ async function setVisual(id, visual) {
   button.title = visual ? "Edit the input again" : VISUAL_INPUTS[id] === "rdf" ? "Show the RDF data as a diagram" : "Show the ShEx schema as a UML diagram";
   button.setAttribute("aria-pressed", String(visual));
   if (!visual) {
-    diagrams.set(box, null); // a diagram still being drawn is not shown
+    forgetDiagram(box); // a diagram still being drawn is not shown
     return;
   }
   const image = box.querySelector(".diagram-image");
   const note = (text, className) => diagramNote(image, text, className);
   const token = {};
   diagrams.set(box, token);
+  shownDiagrams.delete(box);
   box.querySelector(".visual-source").textContent = "";
   try {
     note("Reading the input…");
     if (isUrlSource(id)) await readUrlInput(document, id);
     const rudof = session(`${id}-visual`);
     rudof.resetAll();
-    let source;
+    let diagram;
     if (VISUAL_INPUTS[id] === "rdf") {
       const tab = id.match(/^(\w+)-data$/)?.[1];
       if (DATA_TABS.includes(tab)) readTabData(rudof, tab);
       else rudof.readData(...dataInput(id));
-      source = rudof.serializeData("plantuml");
+      diagram = dataDiagram(rudof);
     } else {
       const schema = $(id).value;
       // The relative imports of a schema given by a URL are relative to it
       const base = id === "shex-schema" ? importBase("shex", schema) : hasRelativeImports(schema) && isUrlSource(id) ? resolvedUrlOf(id) : undefined;
       await readShexSchema(rudof, schema, $(`${id}-format`).value, base);
-      source = rudof.serializeCurrentShex("plantuml");
+      diagram = shexDiagram(rudof);
     }
     if (diagrams.get(box) !== token) return;
-    box.querySelector(".visual-source").textContent = source;
-    await drawDiagram(box, source);
+    await drawDiagram(box, diagram);
   } catch (e) {
     if (diagrams.get(box) === token) note(`Could not visualize it: ${e.message ?? e}`, "diagram-status error");
   }
 }
 
-async function drawDiagram(box, source) {
+// A box does not show its diagram any more: a diagram still being drawn is
+// not shown, and another engine does not draw it again
+function forgetDiagram(box) {
+  diagrams.set(box, null);
+  shownDiagrams.delete(box);
+}
+
+// The element that shows the source of a diagram: the <pre> of the result,
+// or the source of a diagram of an input or of a subgraph
+function sourceOf(box) {
+  return box.classList.contains("result") ? box.querySelector(":scope > .output") : box.querySelector(".visual-source");
+}
+
+function sourceShown(button) {
+  const diagram = button.closest(".diagram");
+  return diagram ? diagram.classList.contains("show-source") : !button.closest(".input-visual").querySelector(".visual-source").hidden;
+}
+
+// The text of the buttons that show the source: PlantUML or HTML
+function labelSourceButtons() {
+  const language = isInteractive(diagramEngine) ? "HTML" : "PlantUML";
+  for (const button of document.querySelectorAll('.diagram-tools [data-action="source"]')) {
+    button.textContent = `${sourceShown(button) ? "Hide" : "Show"} ${language} source`;
+  }
+}
+
+// Show source of a diagram of an input or of a subgraph
+function toggleVisualSource(box) {
+  box.querySelector('[data-action="source"]').addEventListener("click", () => {
+    const pre = box.querySelector(".visual-source");
+    pre.hidden = !pre.hidden;
+    labelSourceButtons();
+  });
+}
+
+// Draws a diagram in a box with the engine chosen. PlantUML draws an image.
+// The other engines draw in the page that rudof writes, in a frame that can
+// run its scripts and open links, and has no access to this page.
+async function drawDiagram(box, diagram) {
+  const engine = diagramEngine;
   const image = box.querySelector(".diagram-image");
   const download = box.querySelector('[data-action="download"]');
   const token = {};
   diagrams.set(box, token);
+  shownDiagrams.set(box, diagram);
+  const source = diagramSource(diagram, engine);
+  sourceOf(box).textContent = source;
+  labelSourceButtons();
+  // The name of the file, from the download attribute of index.html
+  box.dataset.diagramName ??= (download.getAttribute("download") ?? "diagram").replace(/\.svg$/, "");
+  const file = diagramFile(box.dataset.diagramName, engine);
+  download.download = file.name;
+  download.textContent = isInteractive(engine) ? "Download HTML" : "Download SVG";
+  download.removeAttribute("href");
+  if (box.dataset.file) URL.revokeObjectURL(box.dataset.file);
+  delete box.dataset.file;
+  const offer = (content) => {
+    box.dataset.file = URL.createObjectURL(new Blob([content], { type: file.type }));
+    download.href = box.dataset.file;
+    return box.dataset.file;
+  };
+  if (isInteractive(engine)) {
+    const frame = el("iframe", { className: "diagram-page", title: `Diagram (${engineLabel(engine)})`, srcdoc: source });
+    frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+    image.replaceChildren(frame);
+    offer(source);
+    return;
+  }
   const note = (text, className) => diagramNote(image, text, className);
   note(plantuml ? "Drawing the diagram…" : "Loading PlantUML (about 2 MB, only the first time)…");
-  download.removeAttribute("href");
   try {
     const svg = await plantumlSvg(source);
     if (diagrams.get(box) !== token) return;
     // As an image, so that nothing in the SVG runs in the page
-    if (box.dataset.svg) URL.revokeObjectURL(box.dataset.svg);
-    box.dataset.svg = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
-    image.replaceChildren(Object.assign(new Image(), { src: box.dataset.svg, alt: "Diagram" }));
-    download.href = box.dataset.svg;
+    image.replaceChildren(Object.assign(new Image(), { src: offer(svg), alt: "Diagram" }));
   } catch (e) {
     if (diagrams.get(box) === token) note(`Could not draw the diagram: ${e.message ?? e}`, "diagram-status error");
   }
 }
 
+// Draws the diagrams shown again with another engine
+function setDiagramEngine(engine) {
+  diagramEngine = engine;
+  storeEngine(storageOrNone(), engine);
+  for (const select of document.querySelectorAll("select.diagram-engine")) select.value = engine;
+  for (const [box, diagram] of shownDiagrams) drawDiagram(box, diagram);
+  labelSourceButtons();
+}
+
+// The menu "Draw with" in the tools of each diagram
+function setupDiagramEngines() {
+  for (const tools of document.querySelectorAll(".diagram-tools")) {
+    const select = el("select", { className: "diagram-engine" }, ...ENGINES.map(([value, text]) => new Option(text, value)));
+    select.setAttribute("aria-label", "Draw with");
+    select.title = "PlantUML draws an image. D3, Cytoscape and JointJS draw an interactive diagram: drag the boxes, zoom and pan.";
+    select.value = diagramEngine;
+    select.addEventListener("change", () => setDiagramEngine(select.value));
+    tools.prepend(el("label", { className: "diagram-engine-label" }, "Draw with ", select));
+  }
+  labelSourceButtons();
+}
+
 for (const diagram of document.querySelectorAll(".diagram")) {
-  diagram.querySelector('[data-action="source"]').addEventListener("click", (e) => {
+  diagram.querySelector('[data-action="source"]').addEventListener("click", () => {
     const shown = diagram.classList.toggle("show-source");
     diagram.closest(".result").querySelector(".output").hidden = !shown;
-    e.currentTarget.textContent = shown ? "Hide PlantUML source" : "Show PlantUML source";
+    labelSourceButtons();
   });
 }
 
@@ -1401,7 +1480,7 @@ function serializeDctapSchema() {
   last["dctap-schema"].verdict = dctapVerdict();
   if (format === "internal") return rudof.serializeDctap("internal");
   if (format === "dctap-json") return rudof.serializeDctap("json");
-  if (format === "plantuml") return { plantuml: rudof.serializeCurrentShex("plantuml") };
+  if (format === "plantuml") return shexDiagram(rudof);
   if (format === "sparql") return rudof.convertSchemas(rudof.serializeCurrentShex("shexj"), "shex", "sparql", "shexj", "internal");
   return rudof.serializeCurrentShex(format);
 }
@@ -1584,7 +1663,7 @@ function dataFormatLabel(id) {
 }
 
 function rdfVerdict(triples) {
-  const to = label("rdf-result-format").replace(" (PlantUML)", "");
+  const to = label("rdf-result-format");
   const more = extraData("rdf").length;
   const from = more ? `${dataFormatLabel("rdf-data")} and ${count(more, "more RDF data", "more RDF data")}` : dataFormatLabel("rdf-data");
   return `${count(triples, "triple")}, ${from} → ${to}`;
@@ -1608,8 +1687,8 @@ function convertRdf() {
 
 function serializeRdf() {
   const format = $("rdf-result-format").value;
-  let output = session("rdf").serializeData(format);
-  if (format === "plantuml") output = { plantuml: output };
+  const rudof = session("rdf");
+  const output = format === "plantuml" ? dataDiagram(rudof) : rudof.serializeData(format);
   // The verdict names the output format, which may have just changed.
   last.rdf.verdict = rdfVerdict(last.rdf.triples);
   return output;
@@ -1863,7 +1942,7 @@ function serializeSchema(language) {
   const format = $(`${language}-schema-result-format`).value;
   last[`${language}-schema`].verdict = schemaVerdict(language);
   if (language === "shex") {
-    if (format === "plantuml") return { plantuml: rudof.serializeCurrentShex("plantuml") };
+    if (format === "plantuml") return shexDiagram(rudof);
     if (format === "sparql") {
       return rudof.convertSchemas(rudof.serializeCurrentShex("shexj"), "shex", "sparql", "shexj", "internal");
     }
@@ -1875,7 +1954,7 @@ function serializeSchema(language) {
     const shex = session("shacl-shex");
     shex.resetAll();
     shex.readShex(shaclToShex("shexj"), "shexj");
-    return { plantuml: shex.serializeCurrentShex("plantuml") };
+    return shexDiagram(shex);
   }
   return rudof.serializeShacl(format);
 }
