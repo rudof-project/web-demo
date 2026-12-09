@@ -122,3 +122,75 @@ test("an interactive diagram of RDF data in HTML", async ({ page }) => {
   await drawWith(page, "#rdf-data-visual", "d3");
   await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":dave" }).first()).toBeVisible();
 });
+
+// The options of the interactive diagrams (rudof 0.3.45 and later, [viz] of the
+// settings): the layout, the edges, the direction, the space between nodes,
+// and the physics of D3. Options, beside "Draw with", opens them in the
+// settings. Saving them draws the diagrams again.
+const options = async (page, box) =>
+  JSON.parse(await page.locator(`${box} .diagram-image iframe`).evaluate((f) => f.srcdoc.match(/<script id="rudof-diagram-options" type="application\/json">([^<]*)<\/script>/)[1]));
+
+test("Options of a diagram opens its settings, and saving them draws the diagrams again", async ({ page }) => {
+  await open(page, "#validate/shex");
+  await page.locator("#shex-schema-visualize").click();
+  await page.locator("#shex-data-visualize").click();
+  await drawWith(page, "#shex-data-visual", "d3");
+  expect(await options(page, "#shex-data-visual")).toMatchObject({ layout: "force", physics: true });
+
+  await page.locator("#shex-data-visual").getByRole("button", { name: "Options" }).click();
+  const dialog = page.locator("#settings");
+  await expect(dialog).toBeVisible();
+  await expect(page.locator("#setting-viz-layout")).toBeFocused();
+  await page.locator("#setting-viz-layout").selectOption("layered");
+  await page.locator("#setting-viz-edges").selectOption("orthogonal");
+  await page.locator("#setting-viz-direction").selectOption("left_to_right");
+  await page.locator("#setting-viz-spacing").fill("80");
+  await page.locator("#setting-viz-d3-physics").uncheck();
+  await expect(dialog.locator(".settings-preview")).toContainText('layout = "layered"');
+  await dialog.getByRole("button", { name: "Save" }).click();
+
+  // Both diagrams are drawn again, with the options
+  for (const box of ["#shex-data-visual", "#shex-schema-visual"]) {
+    await expect.poll(() => options(page, box)).toMatchObject({ layout: "layered", graphvizEngine: "dot", edges: "orthogonal", direction: "LR", spacing: 80, physics: false });
+  }
+  // Graphviz places the nodes
+  await expect(frame(page, "#shex-data-visual").locator("svg text", { hasText: ":alice" }).first()).toBeVisible();
+  await expect(frame(page, "#shex-schema-visual").locator("svg text", { hasText: ":Person" }).first()).toBeVisible();
+  await expect(page.locator("#shex-data-visual .visual-source")).toContainText('"layout":"layered"');
+
+  // The browser keeps them
+  await open(page, "#data/rdf");
+  await page.locator("#rdf-data-visualize").click();
+  await drawWith(page, "#rdf-data-visual", "cytoscape");
+  await expect.poll(() => options(page, "#rdf-data-visual")).toMatchObject({ layout: "layered", edges: "orthogonal" });
+  await expect(frame(page, "#rdf-data-visual").locator("canvas").first()).toBeVisible();
+});
+
+test.describe("each layout", () => {
+  for (const [layout, engine] of [["circular", "jointjs"], ["radial", "cytoscape"], ["force", "d3"]]) {
+    test(`${layout} draws the RDF data of a result with ${engine}`, async ({ page }) => {
+      await open(page, "#data/rdf");
+      await page.locator("#rdf-result-format").selectOption("plantuml");
+      await page.locator("#rdf-validate").click();
+      await drawWith(page, "#rdf-result", engine);
+      await page.locator("#rdf-result").getByRole("button", { name: "Options" }).click();
+      await page.locator("#setting-viz-layout").selectOption(layout);
+      await page.locator("#setting-viz-edges").selectOption("curved");
+      await page.locator("#settings").getByRole("button", { name: "Save" }).click();
+      await expect.poll(() => options(page, "#rdf-result")).toMatchObject({ layout, edges: "curved" });
+      const drawn = engine === "cytoscape" ? "canvas" : "svg text";
+      await expect(frame(page, "#rdf-result").locator(drawn).first()).toBeVisible();
+    });
+  }
+});
+
+test("the options also change the PlantUML source of RDF data", async ({ page }) => {
+  await open(page, "#data/rdf");
+  await page.locator("#rdf-data-visualize").click();
+  await page.locator("#rdf-data-visual").getByRole("button", { name: "Show PlantUML source" }).click();
+  await expect(page.locator("#rdf-data-visual .visual-source")).not.toContainText("left to right direction");
+  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+  await page.locator("#setting-viz-direction").selectOption("left_to_right");
+  await page.locator("#settings").getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("#rdf-data-visual .visual-source")).toContainText("left to right direction");
+});

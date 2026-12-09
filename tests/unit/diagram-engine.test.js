@@ -20,6 +20,7 @@ import {
   diagramSource,
   diagramFile,
   pageLibraries,
+  diagramOptions,
 } from "../../diagram-engine.js";
 import { BASE_CONFIG } from "../../dctap.js";
 
@@ -133,5 +134,59 @@ describe("the libraries of the interactive pages", () => {
     const version = url.match(new RegExp(`/npm/${name.replace("/", "\\/")}@([^/]+)/`))?.[1];
     expect(version, url).toBeDefined();
     expect(pkg.devDependencies[name]).toBe(version);
+  });
+});
+
+// Since rudof 0.3.45, [viz] of the configuration says how the interactive
+// pages place the nodes and draw the edges. The page has these options as
+// JSON (diagramOptions).
+describe("the options of the interactive pages", () => {
+  const withViz = (viz) => {
+    const rudof = new Rudof(RudofConfig.fromToml(`${BASE_CONFIG}\n${viz}`));
+    rudof.readData(read("examples/person/data.ttl"), "turtle");
+    rudof.readShex(read("examples/person/schema.shex"), "shexc");
+    return rudof;
+  };
+
+  it("are the defaults of rudof without [viz]", () => {
+    expect(diagramOptions(diagramSource(dataDiagram(person()), "d3"))).toEqual({
+      layout: "force",
+      graphvizEngine: null,
+      graphvizUrl: null,
+      edges: "straight",
+      direction: "TB",
+      spacing: 40,
+      physics: true,
+    });
+  });
+
+  it("are those of [viz], for data and schemas, with each engine", () => {
+    const rudof = withViz('[viz]\nlayout = "radial"\nedges = "curved"\ndirection = "left_to_right"\nspacing = 90\n[viz.d3]\nphysics = false');
+    for (const diagram of [dataDiagram(rudof), shexDiagram(rudof)]) {
+      for (const engine of ["d3", "cytoscape", "jointjs"]) {
+        expect(diagramOptions(diagramSource(diagram, engine)), engine).toMatchObject({ layout: "radial", graphvizEngine: "twopi", edges: "curved", direction: "LR", spacing: 90 });
+      }
+      // Only D3 has physics
+      expect(diagramOptions(diagramSource(diagram, "d3")).physics).toBe(false);
+      expect(diagramOptions(diagramSource(diagram, "cytoscape"))).not.toHaveProperty("physics");
+    }
+  });
+
+  it.each([
+    ["layered", "dot"],
+    ["circular", "circo"],
+    ["radial", "twopi"],
+  ])("place the nodes with Graphviz for the %s layout (%s)", (layout, engine) => {
+    const options = diagramOptions(diagramSource(dataDiagram(withViz(`[viz]\nlayout = "${layout}"`)), "cytoscape"));
+    expect(options.graphvizEngine).toBe(engine);
+    // The browser tests serve Graphviz from node_modules: its version must be
+    // that of package.json
+    const version = options.graphvizUrl.match(/\/npm\/@hpcc-js\/wasm-graphviz@([^/]+)\//)?.[1];
+    expect(pkg.devDependencies["@hpcc-js/wasm-graphviz"]).toBe(version);
+  });
+
+  it("are none for a PlantUML diagram, or a page without them", () => {
+    expect(diagramOptions(dataDiagram(person()).plantuml)).toBeNull();
+    expect(diagramOptions("<!DOCTYPE html><p>x</p>")).toBeNull();
   });
 });

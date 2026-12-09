@@ -206,6 +206,32 @@ page draws again the diagrams that it shows. A diagram has the source of each
 engine, thus the page does not run the operation again. The browser keeps the
 engine.
 
+### The options of the diagrams
+
+**Options**, beside **Draw with**, opens the section **Interactive diagrams**
+of the [settings](#settings). rudof (0.3.45 or later) reads these options in
+the `[viz]` table of its configuration, and writes them in the page of the
+diagram (`<script id="rudof-diagram-options">`, see `diagramOptions`):
+
+| Option | Values | Key |
+|--------|--------|-----|
+| Layout | **force** (default: the nodes move until they are stable), **layered**, **circular** and **radial** | `viz.layout` |
+| Edges | **straight** (default), **curved**, **spline**, **polyline** and **orthogonal** | `viz.edges` |
+| Direction | **top to bottom** (default) or **left to right**, for the layered layout | `viz.direction` |
+| Space between nodes | pixels (40 when empty) | `viz.spacing` |
+| D3: the nodes move | on (default) or off: without physics, the nodes of D3 stay where the layout puts them. The other engines do not use it. | `viz.d3.physics` |
+
+The layered, circular and radial layouts place the nodes with
+[Graphviz](https://graphviz.org/) (`dot`, `circo` and `twopi`). The page of
+the diagram loads Graphviz in WebAssembly
+([@hpcc-js/wasm-graphviz](https://www.npmjs.com/package/@hpcc-js/wasm-graphviz))
+from jsDelivr. The direction, the orthogonal edges and the space between
+nodes also change the PlantUML diagrams of RDF data.
+
+When you save the settings, the page draws again the diagrams that it shows:
+rudof writes them again with the new options. The browser keeps the options
+with the other settings.
+
 ## Editors
 
 The inputs of the demo are [CodeMirror 6](https://codemirror.net/) editors.
@@ -625,6 +651,7 @@ the behavior of rudof in the browser, in sections:
 | ShEx validation | the maximum number of steps, the negation requirement |
 | UML diagrams | direction, lines, shadows, labels for IRIs and the properties of the labels, colors |
 | RDF diagrams | the colors of IRIs, blank nodes and literals (RDF data converted to a diagram) |
+| Interactive diagrams (D3, Cytoscape, JointJS) | the layout, the edges, the direction, the space between nodes, the physics of D3 ([see above](#the-options-of-the-diagrams)) |
 | SPARQL queries (from ShEx) | the variable of the focus node |
 | SHACL to ShEx | target classes as `rdf:type`, blank-node shapes embedded |
 | DCTAP | delimiter, quote, flexible rows, delimiter of value shapes, base of datatypes |
@@ -1033,7 +1060,7 @@ npm run test:e2e    # the built page in Chromium (Playwright)
 ```
 
 The browser tests build the page and serve it with `npm run preview`. The
-tests give rudof, D3, Cytoscape.js and JointJS to the page from
+tests give rudof, D3, Cytoscape.js, JointJS and Graphviz to the page from
 `node_modules`, thus they do not need the network. The libraries are
 `devDependencies` at the versions that the pages of rudof load. A unit test
 fails when rudof loads other versions. Before the first run, install Chromium with:

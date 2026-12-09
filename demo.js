@@ -611,7 +611,7 @@ async function setSubgraphVisual(prefix, visual, triples = last[prefix]?.readTri
     rudof.resetAll();
     rudof.readData(declarations + shownSubgraph(prefix, triples).text, "turtle");
     const diagram = dataDiagram(rudof);
-    if (shownDiagrams.get(box)?.plantuml === diagram.plantuml && image.querySelector("img, iframe")) return;
+    if (sameDiagram(shownDiagrams.get(box), diagram) && image.querySelector("img, iframe")) return;
     await drawDiagram(box, diagram);
   } catch (e) {
     sourcePre.textContent = "";
@@ -875,7 +875,26 @@ function setDiagramEngine(engine) {
   labelSourceButtons();
 }
 
-// The menu "Draw with" in the tools of each diagram
+// Two diagrams are the same when they have the same sources, for all the
+// engines
+function sameDiagram(a, b) {
+  return Boolean(a && b) && JSON.stringify(a) === JSON.stringify(b);
+}
+
+// Draws a diagram shown again, from its input or its result: rudof writes it
+// again, with the settings of [viz] (the options of the diagrams)
+function redrawDiagram(box) {
+  const id = box.id;
+  const prefix = id.replace(/-result$/, "");
+  if (box.classList.contains("result") && validators[prefix]) return reformat(prefix);
+  const subgraph = id.match(/^(\w+)-read-triples-visual$/)?.[1];
+  if (subgraph) return setSubgraphVisual(subgraph, true);
+  const input = id.replace(/-visual$/, "");
+  if (input in VISUAL_INPUTS) return setVisual(input, true);
+}
+
+// The menu "Draw with" in the tools of each diagram, and Options, which opens
+// the settings of the diagrams ([viz]: layout, edges, direction…)
 function setupDiagramEngines() {
   for (const tools of document.querySelectorAll(".diagram-tools")) {
     const select = el("select", { className: "diagram-engine" }, ...ENGINES.map(([value, text]) => new Option(text, value)));
@@ -883,7 +902,14 @@ function setupDiagramEngines() {
     select.title = "PlantUML draws an image. D3, Cytoscape and JointJS draw an interactive diagram: drag the boxes, zoom and pan.";
     select.value = diagramEngine;
     select.addEventListener("change", () => setDiagramEngine(select.value));
-    tools.prepend(el("label", { className: "diagram-engine-label" }, "Draw with ", select));
+    const options = el("button", {
+      type: "button",
+      className: "link diagram-options",
+      textContent: "Options",
+      title: "How the diagrams place the nodes and draw the edges: the layout, the edges, the direction, the space between nodes",
+    });
+    options.addEventListener("click", () => settingsDialog?.open("diagrams"));
+    tools.prepend(el("label", { className: "diagram-engine-label" }, "Draw with ", select), options);
   }
   labelSourceButtons();
 }
@@ -2880,6 +2906,8 @@ function setupSettings() {
       settingsStamp += 1;
       saveSettings(storageOrNone(), s);
       refreshKnownEndpoints();
+      // The options of the diagrams can have changed
+      for (const box of [...shownDiagrams.keys()]) redrawDiagram(box);
     },
   });
   $("settings-open").disabled = false;

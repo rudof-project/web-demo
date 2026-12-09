@@ -660,8 +660,10 @@ a.link:not([href]) { color: var(--muted); pointer-events: none; }
 .diagram-image img { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 4px; padding: 0.5rem; }
 .diagram-status { margin: 0; color: var(--muted); font-size: 0.9em; }
 /* The engine of the diagrams (diagram-engine.js): "Draw with", first */
-.diagram-engine-label { margin-right: auto; display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); }
+.diagram-engine-label { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--muted); }
 .diagram-engine { font-size: 1em; padding: 0.05rem 0.3rem; }
+/* Options (the settings of the diagrams), after "Draw with", and the other tools at the end */
+.diagram-options { margin-right: auto; }
 .diagram-tools { align-items: center; flex-wrap: wrap; }
 /* An interactive diagram (D3, Cytoscape, JointJS): the page that rudof writes,
    always on white, as rudof draws it */

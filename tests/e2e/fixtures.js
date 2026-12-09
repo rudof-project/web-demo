@@ -12,7 +12,8 @@
 // rudofEndpoints: false }).
 //
 // The interactive diagrams (D3, Cytoscape.js and JointJS) load their library
-// from jsDelivr. The tests serve it from its package (see package.json).
+// from jsDelivr, and Graphviz (@hpcc-js/wasm-graphviz) for the layouts that are
+// not force. The tests serve them from their packages (see package.json).
 //
 // The page reads the descriptions of the endpoints that rudof knows from
 // jsDelivr (rudof_rdf/endpoints in the repository of rudof). rudof-endpoints/
@@ -39,6 +40,9 @@ const RUDOF_ENDPOINT_FILES = join(dirname(new URL(import.meta.url).pathname), "r
 // Whether the tests have rudof with endpoints
 export const hasEndpointsBuild = Boolean(RUDOF_ENDPOINTS);
 
+// A library of the interactive diagrams on jsDelivr: its package and its file
+const LIBRARY_URL = /^https:\/\/cdn\.jsdelivr\.net\/npm\/(d3|cytoscape|@joint\/core|@hpcc-js\/wasm-graphviz)@[^/]+\/(.+)$/;
+
 const TYPES = { js: "text/javascript", wasm: "application/wasm" };
 
 export const test = base.extend({
@@ -64,10 +68,10 @@ export const test = base.extend({
       await route.fulfill({ body: await readFile(file), contentType: "text/plain" });
     });
     // The libraries of the interactive diagrams of rudof (D3, Cytoscape.js,
-    // JointJS), from the packages of package.json (the versions that rudof
-    // loads, see diagram-engine.test.js)
-    await page.route(/^https:\/\/cdn\.jsdelivr\.net\/npm\/(d3|cytoscape|@joint\/core)@[^/]+\/(.+)$/, async (route) => {
-      const [, name, file] = new URL(route.request().url()).pathname.match(/^\/npm\/(d3|cytoscape|@joint\/core)@[^/]+\/(.+)$/);
+    // JointJS, Graphviz), from the packages of package.json (the versions that
+    // rudof loads, see diagram-engine.test.js)
+    await page.route(LIBRARY_URL, async (route) => {
+      const [, name, file] = new URL(route.request().url()).href.match(LIBRARY_URL);
       const body = await readFile(join(NODE_MODULES, name, file));
       await route.fulfill({ body, contentType: "text/javascript", headers: { "access-control-allow-origin": "*" } });
     });

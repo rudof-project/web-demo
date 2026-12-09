@@ -17,6 +17,7 @@
     "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@hpcc-js/wasm-graphviz": "1.30.0",
     "@joint/core": "4.0.4",
     "@lezer/generator": "^1.8.1",
     "@playwright/test": "^1.63.0",

@@ -85,3 +85,16 @@ export function diagramFile(name, engine) {
 export function pageLibraries(page) {
   return [...page.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]);
 }
+
+// The options of an interactive page (since rudof 0.3.45, from [viz] of the
+// configuration): { layout, graphvizEngine, graphvizUrl, edges, direction,
+// spacing, physics }, or null
+export function diagramOptions(page) {
+  const json = String(page ?? "").match(/<script id="rudof-diagram-options" type="application\/json">([^<]*)<\/script>/)?.[1];
+  if (json === undefined) return null;
+  try {
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}

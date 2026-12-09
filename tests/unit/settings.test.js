@@ -190,6 +190,39 @@ describe("the settings of endpoints", () => {
   });
 });
 
+// Since rudof 0.3.45, [viz] says how the interactive diagrams (D3, Cytoscape,
+// JointJS) place the nodes and draw the edges
+describe("the settings of interactive diagrams", () => {
+  const section = SETTINGS.find((s) => s.id === "diagrams");
+
+  it("are a section, with the layout, the edges, the direction, the spacing and the physics of D3", () => {
+    expect(section.settings.map((s) => s.key)).toEqual(["viz.layout", "viz.edges", "viz.direction", "viz.spacing", "viz.d3.physics"]);
+    expect(setting("viz.layout").options.map(([v]) => v)).toEqual(["force", "layered", "circular", "radial"]);
+    expect(setting("viz.edges").options.map(([v]) => v)).toEqual(["straight", "curved", "spline", "polyline", "orthogonal"]);
+    expect(setting("viz.direction").options.map(([v]) => v)).toEqual(["top_to_bottom", "left_to_right"]);
+    expect(setting("viz.layout").default).toBe("force");
+    expect(setting("viz.edges").default).toBe("straight");
+    expect(setting("viz.direction").default).toBe("top_to_bottom");
+    expect(setting("viz.d3.physics").default).toBe(true);
+    expect(() => settingValue(setting("viz.spacing"), "0")).toThrow(/whole number from 1/);
+  });
+
+  it("are in [viz] of the configuration, only when they are not the defaults", () => {
+    expect(settingsConfig({ values: { "viz.layout": "force", "viz.spacing": "", "viz.d3.physics": true } })).toEqual({});
+    const values = { "viz.layout": "layered", "viz.edges": "orthogonal", "viz.direction": "left_to_right", "viz.spacing": 80, "viz.d3.physics": false };
+    expect(settingsConfig({ values }).viz).toEqual({ layout: "layered", edges: "orthogonal", direction: "left_to_right", spacing: 80, d3: { physics: false } });
+  });
+
+  it("change the pages that rudof writes", () => {
+    const values = { "viz.layout": "circular", "viz.edges": "spline", "viz.direction": "left_to_right", "viz.spacing": 70, "viz.d3.physics": false };
+    const rudof = new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values })));
+    rudof.readData("prefix : <http://example.org/>\n:a :p :b .", "turtle");
+    const page = rudof.serializeData("html", "d3");
+    const options = JSON.parse(page.match(/<script id="rudof-diagram-options" type="application\/json">([^<]*)<\/script>/)[1]);
+    expect(options).toMatchObject({ layout: "circular", graphvizEngine: "circo", edges: "spline", direction: "LR", spacing: 70, physics: false });
+  });
+});
+
 describe("the settings that the browser keeps", () => {
   it("keeps only what differs from the defaults, and forgets the rest", () => {
     const storage = memoryStorage();
