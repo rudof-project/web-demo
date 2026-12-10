@@ -21,6 +21,7 @@ import {
   diagramFile,
   pageLibraries,
   diagramOptions,
+  optionSections,
 } from "../../diagram-engine.js";
 import { BASE_CONFIG } from "../../dctap.js";
 
@@ -188,5 +189,36 @@ describe("the options of the interactive pages", () => {
   it("are none for a PlantUML diagram, or a page without them", () => {
     expect(diagramOptions(dataDiagram(person()).plantuml)).toBeNull();
     expect(diagramOptions("<!DOCTYPE html><p>x</p>")).toBeNull();
+  });
+});
+
+// Options, in the tools of a diagram, opens only the settings that change it
+describe("the settings of a diagram", () => {
+  it("know whether it shows RDF data or a schema", () => {
+    expect(dataDiagram(person()).kind).toBe("data");
+    expect(shexDiagram(person()).kind).toBe("schema");
+  });
+
+  it("are the colors of RDF diagrams or the UML settings, and the options of interactive diagrams for their engines", () => {
+    expect(optionSections("data", "plantuml")).toEqual(["rdf-diagrams"]);
+    expect(optionSections("schema", "plantuml")).toEqual(["uml-diagrams"]);
+    for (const engine of ["d3", "cytoscape", "jointjs"]) {
+      expect(optionSections("data", engine)).toEqual(["rdf-diagrams", "diagrams"]);
+      expect(optionSections("schema", engine)).toEqual(["uml-diagrams", "diagrams"]);
+    }
+  });
+
+  it("are those of both kinds before a diagram is drawn", () => {
+    expect(optionSections(undefined, "plantuml")).toEqual(["rdf-diagrams", "uml-diagrams"]);
+    expect(optionSections(undefined, "d3")).toEqual(["rdf-diagrams", "uml-diagrams", "diagrams"]);
+  });
+
+  it("change the interactive pages too: the colors of RDF data and of UML", () => {
+    const toml = `${BASE_CONFIG}\n[rdf.visualization.literal_style]\nline_color = "red"\nline_thickness = 1\nbackground_color = "yellow"\nround_corner = 0\n[shex2uml.class_skin]\nbackground_color = "light_green"\nborder_color = "red"\narrow_color = "blue"\n`;
+    const rudof = new Rudof(RudofConfig.fromToml(toml));
+    rudof.readData('prefix : <http://example.org/>\n:a :p "x" .', "turtle");
+    rudof.readShex("prefix : <http://example.org/>\n:A { :p @:B }\n:B { :q . }", "shexc");
+    expect(diagramSource(dataDiagram(rudof), "d3")).toContain('"fill":"yellow","stroke":"red"');
+    expect(diagramSource(shexDiagram(rudof), "d3")).toContain('"fill":"lightgreen","stroke":"red"');
   });
 });

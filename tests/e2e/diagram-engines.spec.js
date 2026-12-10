@@ -140,7 +140,8 @@ test("Options of a diagram opens its settings, and saving them draws the diagram
   await page.locator("#shex-data-visual").getByRole("button", { name: "Options" }).click();
   const dialog = page.locator("#settings");
   await expect(dialog).toBeVisible();
-  await expect(page.locator("#setting-viz-layout")).toBeFocused();
+  // The first setting of the diagram (the colors of RDF data) has the focus
+  await expect(page.locator("#setting-rdf-visualization-uri_style-background_color")).toBeFocused();
   await page.locator("#setting-viz-layout").selectOption("layered");
   await page.locator("#setting-viz-edges").selectOption("orthogonal");
   await page.locator("#setting-viz-direction").selectOption("left_to_right");
@@ -189,7 +190,8 @@ test("the options also change the PlantUML source of RDF data", async ({ page })
   await page.locator("#rdf-data-visualize").click();
   await page.locator("#rdf-data-visual").getByRole("button", { name: "Show PlantUML source" }).click();
   await expect(page.locator("#rdf-data-visual .visual-source")).not.toContainText("left to right direction");
-  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+  // Options of a PlantUML diagram has only its colors: [viz] is in the gear
+  await page.locator("#settings-open").click();
   await page.locator("#setting-viz-direction").selectOption("left_to_right");
   await page.locator("#settings").getByRole("button", { name: "Save" }).click();
   await expect(page.locator("#rdf-data-visual .visual-source")).toContainText("left to right direction");

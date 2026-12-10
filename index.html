@@ -881,10 +881,6 @@ prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
       </div>
 
       <section id="panel-gen" role="tabpanel" aria-labelledby="tab-gen-shacl" class="panel">
-        <!-- The example of the tab, from its manifest (Examples › Generate examples) -->
-        <p class="hint gen-example-line"><span id="gen-example-name">Loading the examples…</span>
-          <a id="gen-examples-link" href="./?manifestURL=examples%2Fgenerate%2Fmanifest.yml#generate/gen-shacl">Choose
-            another example</a>: they say the same in SHACL, ShEx and PGSchema, and generate the same graph.</p>
         <div class="inputs two">
           <div class="field">
             <select data-head id="gen-language" aria-label="Schema language" hidden>
@@ -958,7 +954,9 @@ prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
         <h2 id="settings-title">Settings of rudof</h2>
         <button value="cancel" class="settings-close" aria-label="Close" formnovalidate>×</button>
       </div>
-      <p class="hint">They apply to all the operations of the page, and this browser keeps them. The recursion and
+      <p class="hint settings-only-hint">They change all the diagrams of this kind, and this browser keeps them. The
+        other settings of rudof are in the gear of the header.</p>
+      <p class="hint settings-all-hint">They apply to all the operations of the page, and this browser keeps them. The recursion and
         the results of SHACL are next to its <strong>Validate</strong> button, and the separator of picklists of
         DCTAP next to its profile.</p>
       <div class="settings-fields"></div>
@@ -971,7 +969,7 @@ prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
           over the ones above. The endpoints of <code>[rdf.endpoints.&lt;name&gt;]</code> are added to the Endpoint menus,
           with their prefixes.</small>
       </fieldset>
-      <details class="settings-section">
+      <details class="settings-section settings-config">
         <summary>The configuration that rudof gets</summary>
         <pre class="settings-preview"></pre>
       </details>

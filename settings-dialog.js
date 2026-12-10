@@ -102,19 +102,45 @@ export function setupSettingsDialog({ dialog, opener, badge, getSettings, onSave
   dialog.addEventListener("change", update);
   toml.addEventListener("input", update);
 
-  // Opens the dialog, at a section (its id) or at the start
-  function open(section) {
+  const title = dialog.querySelector("#settings-title");
+  const allTitle = title.textContent;
+  // The ids of the sections shown, or null (all the settings)
+  let only = null;
+
+  // Shows all the settings, or only some sections (their ids) with a title:
+  // the options of a diagram. Then the other settings, the TOML and the
+  // configuration are not shown.
+  function showSections(ids, heading) {
+    only = ids;
+    dialog.classList.toggle("settings-only", Boolean(ids));
+    title.textContent = ids ? heading : allTitle;
+    for (const fieldset of fields.children) fieldset.hidden = Boolean(ids) && !ids.includes(fieldset.id.replace(/^settings-/, ""));
+  }
+
+  // Opens the dialog, at a section (its id) or at the start. With { only,
+  // title }, it shows only these sections.
+  function open(section, { only: ids = null, title: heading = "Options" } = {}) {
+    showSections(ids, heading);
     show(getSettings());
     dialog.showModal();
-    const fieldset = section && doc.getElementById(`settings-${section}`);
+    const fieldset = (section ?? ids?.[0]) && doc.getElementById(`settings-${section ?? ids[0]}`);
     if (fieldset) {
       fieldset.scrollIntoView?.({ block: "start" });
       fieldset.querySelector("input, select")?.focus();
     }
   }
 
+  // The defaults of the settings shown: all, or those of the sections shown
+  function reset() {
+    if (!only) return show(emptySettings());
+    for (const section of SETTINGS.filter((s) => only.includes(s.id))) {
+      for (const setting of section.settings) writeField(doc, setting, setting.default);
+    }
+    update();
+  }
+
   opener.addEventListener("click", () => open());
-  dialog.querySelector(".settings-reset").addEventListener("click", () => show(emptySettings()));
+  dialog.querySelector(".settings-reset").addEventListener("click", reset);
   dialog.querySelector("form").addEventListener("submit", (e) => {
     if (e.submitter?.value !== "save") return;
     const settings = update();

@@ -19,11 +19,12 @@ async function chooseExample(page, { example = "references", language = "turtle"
   const index = EXAMPLES.indexOf(example) * KINDS.length + KINDS.indexOf(scenario) + 1;
   await page.goto(`./?manifestURL=examples%2Fgenerate%2Fmanifest.yml&example=${index}#generate/gen-shacl`);
   await expect(page.locator("#status")).toHaveClass(/ready/, { timeout: 30_000 });
-  await expect(page.locator("#gen-example-name")).toContainText(`· ${KIND_LABELS[scenario]}`);
+  await expect(editor(page, "gen-config")).toContainText(KIND_CONFIGS[scenario]);
   await page.locator(`#tab-gen-${TABS[language]}`).click();
   await expect(editor(page, "gen-schema")).toHaveAttribute("data-format", language);
 }
-const KIND_LABELS = { valid: "Valid data", errors: "With errors (20%) and their report" };
+// A line of the configuration of each kind of data
+const KIND_CONFIGS = { valid: "version = 2", errors: "[violations]" };
 
 async function generate(page, options) {
   await chooseExample(page, options);
@@ -34,10 +35,12 @@ async function generate(page, options) {
 test("has a tab for each schema language, which loads the example in it", async ({ page }) => {
   await open(page, "#generate/gen-shacl");
   await expect(page.locator("#panel-generate .subtabs > [role=tab]")).toHaveText(["SHACL", "ShEx", "PGSchema"]);
-  // The first example of the manifest: the one of the other tabs
-  await expect(page.locator("#gen-example-name")).toHaveText("Example: Persons (the example of the other tabs) · Valid data.");
-  await expect(page.locator("#gen-examples-link")).toHaveAttribute("href", "./?manifestURL=examples%2Fgenerate%2Fmanifest.yml#generate/gen-shacl");
+  // The first example of the manifest: the one of the other tabs. The
+  // examples are in Examples › Generate examples: the tab does not name them.
   await expect(editor(page, "gen-schema")).toContainText("sh:NodeShape");
+  await expect(editor(page, "gen-schema")).toContainText("Person");
+  await expect(page.locator("#panel-gen")).not.toContainText("Choose another example");
+  await expect(page.locator("#gen-example-name")).toHaveCount(0);
   await expect(editor(page, "gen-config")).toContainText("version = 2");
   await page.locator("#tab-gen-pgschema").click();
   await expect(page).toHaveURL(/#generate\/gen-pgschema$/);
@@ -182,7 +185,6 @@ test("a permalink keeps the language, the schema and the configuration, and find
   await page.goto(url.replace(/&manifestURL=[^&#]*&example=\d+/, ""));
   await expect(page.locator("#status")).toHaveClass(/ready/, { timeout: 30_000 });
   await expect(page.locator("#tab-gen-shex")).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("#gen-example-name")).toHaveText("Example: Keys and values (required, optional, lists, dates) · With errors (20%) and their report.");
   await expect(editor(page, "gen-config")).toContainText("[violations]");
   await expect(editor(page, "gen-schema")).toHaveAttribute("data-format", "shexc");
   // Its other languages too
@@ -202,19 +204,10 @@ test("a permalink of a long schema has its inputs compressed, and opens them", a
   await page.goto(url.href);
   await expect(page.locator("#status")).toHaveClass(/ready/, { timeout: 30_000 });
   await expect(page.locator("#gen-schema")).toHaveValue(schema);
-  await expect(page.locator("#gen-example-name")).toHaveText("Example: LUBM university (12 node types, 35 edge types) · Valid data.");
   await expect(page.locator("#tab-gen-shacl")).toHaveAttribute("aria-selected", "true");
 });
 
 test.describe("the examples, from the manifest of Generate", () => {
-  test("a schema that is not one of an example is your own", async ({ page }) => {
-    await open(page, "#generate/gen-shacl");
-    await expect(page.locator("#gen-example-name")).toContainText("Example: ");
-    await page.goto("./?schema=%23%20mine&schema-format=turtle#generate/gen-shacl");
-    await expect(page.locator("#status")).toHaveClass(/ready/, { timeout: 30_000 });
-    await expect(page.locator("#gen-example-name")).toHaveText("A schema of your own.");
-  });
-
   test("Examples opens the manifest, whose examples go to the Generate tab", async ({ page }) => {
     await open(page);
     await page.locator("header details.menu summary", { hasText: "Examples" }).click();
@@ -225,7 +218,6 @@ test.describe("the examples, from the manifest of Generate", () => {
     const keys = page.locator(".manifest-tree > li > details").nth(2);
     await keys.locator("summary").click();
     await keys.getByRole("button", { name: "With errors (20%) and their report" }).click();
-    await expect(page.locator("#gen-example-name")).toHaveText("Example: Keys and values (required, optional, lists, dates) · With errors (20%) and their report.");
     await expect(editor(page, "gen-config")).toContainText("[violations]");
     await expect(editor(page, "gen-schema")).toContainText("sh:NodeShape");
     await expect(page).toHaveURL(/example=15.*#generate\/gen-shacl$/);
@@ -252,7 +244,6 @@ test.describe("the examples, from the manifest of Generate", () => {
     await expect(page.locator("#status")).toHaveClass(/ready/, { timeout: 30_000 });
     await page.locator("#manifest-examples").selectOption({ label: "A person" });
     await expect(page.locator("#tab-gen-shex")).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator("#gen-example-name")).toHaveText("Example: A person.");
     await expect(page.locator("#gen-schema")).toHaveValue(/:Person \{ :name \. \}/);
     await expect(page.locator("#gen-config")).toHaveValue("version = 2\n");
     await expect(page.locator("#gen-entities")).toHaveValue("5");

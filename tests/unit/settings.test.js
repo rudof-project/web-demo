@@ -192,6 +192,15 @@ describe("the settings of endpoints", () => {
 
 // Since rudof 0.3.45, [viz] says how the interactive diagrams (D3, Cytoscape,
 // JointJS) place the nodes and draw the edges
+describe("the sections of the settings of diagrams", () => {
+  it("have ids, for Options of the diagrams", () => {
+    const ids = Object.fromEntries(SETTINGS.filter((s) => s.id).map((s) => [s.id, s.settings.map((x) => x.key)]));
+    expect(ids["rdf-diagrams"]).toContain("rdf.visualization.literal_style.background_color");
+    expect(ids["uml-diagrams"]).toContain("shex2uml.direction");
+    expect(ids.diagrams).toContain("viz.layout");
+  });
+});
+
 describe("the settings of interactive diagrams", () => {
   const section = SETTINGS.find((s) => s.id === "diagrams");
 

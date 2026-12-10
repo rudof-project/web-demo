@@ -1,0 +1,176 @@
+// The tools of a diagram: Options (only the settings that change the
+// diagram), Full screen, and the files (HTML, SVG and PNG). The interactive
+// pages send their drawing to the demo (diagram-export.js).
+
+import { readFile } from "node:fs/promises";
+import { test, expect, open } from "./fixtures.js";
+
+const frame = (page, box) => page.frameLocator(`${box} .diagram-image iframe`);
+const drawWith = (page, box, engine) => page.locator(`${box} select.diagram-engine`).selectOption(engine);
+const dialog = (page) => page.locator("#settings");
+const shownSections = (page) => dialog(page).locator(".settings-fields > fieldset:visible > legend");
+const INTERACTIVE = "Interactive diagrams (D3, Cytoscape, JointJS)";
+
+// Clicks a button that downloads a file: { name, body }
+async function download(page, button) {
+  const [file] = await Promise.all([page.waitForEvent("download"), button.click()]);
+  return { name: file.suggestedFilename(), body: await readFile(await file.path()) };
+}
+
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+test.describe("Options of a diagram", () => {
+  test("of RDF data shows the colors of RDF diagrams, and the options of interactive diagrams for D3", async ({ page }) => {
+    await open(page, "#data/rdf");
+    await page.locator("#rdf-data-visualize").click();
+    await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+    await expect(dialog(page)).toBeVisible();
+    await expect(dialog(page).locator("#settings-title")).toHaveText("Options of the diagram");
+    await expect(shownSections(page)).toHaveText(["RDF diagrams"]);
+    // Not the other settings of rudof
+    await expect(dialog(page).locator(".settings-more")).toBeHidden();
+    await expect(dialog(page).getByText("The configuration that rudof gets")).toBeHidden();
+    await dialog(page).getByRole("button", { name: "Cancel" }).click();
+
+    await drawWith(page, "#rdf-data-visual", "d3");
+    await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+    await expect(shownSections(page)).toHaveText(["RDF diagrams", INTERACTIVE]);
+    await page.locator("#setting-rdf-visualization-literal_style-background_color").selectOption("yellow");
+    await dialog(page).getByRole("button", { name: "Save" }).click();
+    await expect.poll(() => page.locator("#rdf-data-visual iframe").getAttribute("srcdoc")).toContain('"fill":"yellow"');
+
+    // The gear of the header has all the settings
+    await page.locator("#settings-open").click();
+    await expect(dialog(page).locator("#settings-title")).toHaveText("Settings of rudof");
+    await expect(shownSections(page).first()).toHaveText("General");
+    expect(await shownSections(page).count()).toBeGreaterThan(5);
+    await expect(dialog(page).locator(".settings-more")).toBeVisible();
+  });
+
+  test("of a ShEx schema shows the settings of UML diagrams", async ({ page }) => {
+    await open(page, "#validate/shex");
+    await page.locator("#shex-schema-visualize").click();
+    await page.locator("#shex-schema-visual").getByRole("button", { name: "Options" }).click();
+    await expect(shownSections(page)).toHaveText(["UML diagrams (from ShEx)"]);
+    await dialog(page).getByRole("button", { name: "Cancel" }).click();
+    await drawWith(page, "#shex-schema-visual", "jointjs");
+    await page.locator("#shex-schema-visual").getByRole("button", { name: "Options" }).click();
+    await expect(shownSections(page)).toHaveText(["UML diagrams (from ShEx)", INTERACTIVE]);
+  });
+
+  test("Reset to defaults resets only the options shown", async ({ page }) => {
+    await open(page, "#data/rdf");
+    await page.locator("#settings-open").click();
+    await page.locator("#setting-rdf-pretty_json").uncheck();
+    await page.locator("#setting-rdf-visualization-uri_style-line_color").selectOption("red");
+    await dialog(page).getByRole("button", { name: "Save" }).click();
+
+    await page.locator("#rdf-data-visualize").click();
+    await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+    await expect(page.locator("#setting-rdf-visualization-uri_style-line_color")).toHaveValue("red");
+    await dialog(page).getByRole("button", { name: "Reset to defaults" }).click();
+    await expect(page.locator("#setting-rdf-visualization-uri_style-line_color")).toHaveValue("blue");
+    await dialog(page).getByRole("button", { name: "Save" }).click();
+
+    await page.locator("#settings-open").click();
+    await expect(page.locator("#setting-rdf-pretty_json")).not.toBeChecked();
+    await expect(page.locator("#setting-rdf-visualization-uri_style-line_color")).toHaveValue("blue");
+  });
+});
+
+test.describe("Full screen", () => {
+  test.use({ viewport: { width: 1200, height: 800 } });
+
+  // The height of the drawing of D3 (its nodes and edges) in the frame
+  const drawingHeight = async (page, box) => (await frame(page, box).locator("#diagram svg > g").first().boundingBox()).height;
+
+  test("shows the diagram of an input on the whole window, and the interactive page fits it", async ({ page }) => {
+    await open(page, "#data/rdf");
+    await page.locator("#rdf-data-visualize").click();
+    await drawWith(page, "#rdf-data-visual", "d3");
+    await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":alice" }).first()).toBeVisible();
+    const before = await drawingHeight(page, "#rdf-data-visual");
+
+    await page.locator(":has(> #rdf-data-visual) > .field-head > .maximize").click();
+    const iframe = page.locator("#rdf-data-visual iframe");
+    await expect.poll(async () => (await iframe.boundingBox()).height).toBeGreaterThan(600);
+    // The page fits the drawing to the new size
+    await expect.poll(() => drawingHeight(page, "#rdf-data-visual")).toBeGreaterThan(before * 1.3);
+
+    await page.keyboard.press("Escape");
+    await expect.poll(async () => (await iframe.boundingBox()).height).toBeLessThan(600);
+  });
+
+  test("shows the diagram of a result on the whole window", async ({ page }) => {
+    await open(page, "#data/rdf");
+    await page.locator("#rdf-result-format").selectOption("plantuml");
+    await page.locator("#rdf-validate").click();
+    await drawWith(page, "#rdf-result", "d3");
+    await expect(frame(page, "#rdf-result").locator("svg text", { hasText: ":alice" }).first()).toBeVisible();
+    const before = await drawingHeight(page, "#rdf-result");
+    await page.locator(".field:has(#rdf-result) > .field-head > .maximize").click();
+    await expect.poll(async () => (await page.locator("#rdf-result iframe").boundingBox()).height).toBeGreaterThan(600);
+    await expect.poll(() => drawingHeight(page, "#rdf-result")).toBeGreaterThan(before * 1.3);
+  });
+});
+
+test.describe("the files of a diagram", () => {
+  test("D3: the HTML page, an SVG image and a PNG image of the drawing", async ({ page }) => {
+    await open(page, "#data/rdf");
+    await page.locator("#rdf-data-visualize").click();
+    await drawWith(page, "#rdf-data-visual", "d3");
+    const box = page.locator("#rdf-data-visual");
+    await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":alice" }).first()).toBeVisible();
+
+    const html = await download(page, box.getByRole("link", { name: "Download HTML" }));
+    expect(html.name).toBe("rdf-data-d3.html");
+    // The page of rudof, without the scripts of the demo
+    expect(html.body.toString()).not.toContain("rudof-demo-export");
+
+    const svg = await download(page, box.getByRole("button", { name: "Download SVG" }));
+    expect(svg.name).toBe("rdf-data-d3.svg");
+    const text = svg.body.toString();
+    expect(text).toMatch(/^<svg[^>]* viewBox="/);
+    expect(text).toContain(":alice");
+    // With the styles of the page
+    expect(text).toContain("font-size:");
+
+    const png = await download(page, box.getByRole("button", { name: "Download PNG" }));
+    expect(png.name).toBe("rdf-data-d3.png");
+    expect(png.body.subarray(0, 8)).toEqual(PNG);
+    expect(png.body.length).toBeGreaterThan(5000);
+  });
+
+  test("JointJS: an SVG image of the drawing", async ({ page }) => {
+    await open(page, "#validate/shex");
+    await page.locator("#shex-schema-visualize").click();
+    await drawWith(page, "#shex-schema-visual", "jointjs");
+    await expect(frame(page, "#shex-schema-visual").locator("svg text", { hasText: ":Person" }).first()).toBeVisible();
+    const svg = await download(page, page.locator("#shex-schema-visual").getByRole("button", { name: "Download SVG" }));
+    expect(svg.name).toBe("shex-schema-jointjs.svg");
+    expect(svg.body.toString()).toContain(":Person");
+  });
+
+  test("Cytoscape: a PNG image of the whole graph, and no SVG image", async ({ page }) => {
+    await open(page, "#data/rdf");
+    await page.locator("#rdf-result-format").selectOption("plantuml");
+    await page.locator("#rdf-validate").click();
+    await drawWith(page, "#rdf-result", "cytoscape");
+    await expect(frame(page, "#rdf-result").locator("canvas").first()).toBeVisible();
+    const tools = page.locator("#rdf-result .diagram-tools");
+    await expect(tools.getByRole("button", { name: "Download SVG" })).toBeHidden();
+    const png = await download(page, tools.getByRole("button", { name: "Download PNG" }));
+    expect(png.name).toBe("rdf-cytoscape.png");
+    expect(png.body.subarray(0, 8)).toEqual(PNG);
+  });
+
+  test("PlantUML: Download SVG and Download PNG", async ({ page }) => {
+    await open(page, "#data/rdf");
+    await page.locator("#rdf-data-visualize").click();
+    const tools = page.locator("#rdf-data-visual .diagram-tools");
+    // The link has the SVG image once PlantUML has drawn it (not in the tests)
+    await expect(tools.locator('[data-action="download"]')).toHaveText("Download SVG");
+    await expect(tools.getByRole("button", { name: "Download PNG" })).toBeVisible();
+    await expect(tools.getByRole("button", { name: "Download SVG" })).toBeHidden();
+  });
+});

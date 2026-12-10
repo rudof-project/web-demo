@@ -26,7 +26,8 @@ import { DATA_MODES, DATA_KINDS, SCHEMA_LANGUAGES, SHEX_FORMATS, dataVerdict, di
 import { GENERATE_LANGUAGES, GENERATE_TARGETS, GENERATE_MANIFEST, generateCatalog, generateData, validateWith, serializeGenerated, generatedFile } from "./generate.js";
 import { INPUT_KINDS, inputsOf, visualOf, exampleText, extractionOf } from "./inputs.js";
 import { rdfInput, isHtml, extractionLabel } from "./html-data.js";
-import { ENGINES, readEngine, storeEngine, engineLabel, isInteractive, dataDiagram, shexDiagram, isDiagram, diagramSource, diagramFile } from "./diagram-engine.js";
+import { ENGINES, readEngine, storeEngine, engineLabel, isInteractive, dataDiagram, shexDiagram, isDiagram, diagramSource, diagramFile, optionSections } from "./diagram-engine.js";
+import { exportFormats, exportName, withExport, requestExport, svgToPng, dataUrlBlob } from "./diagram-export.js";
 import { devDependencies } from "./package.json";
 
 // The exact version of package.json (the one the tests use), so that updating
@@ -847,10 +848,14 @@ async function drawDiagram(box, diagram) {
     download.href = box.dataset.file;
     return box.dataset.file;
   };
+  showExportButtons(box, engine);
   if (isInteractive(engine)) {
-    const frame = el("iframe", { className: "diagram-page", title: `Diagram (${engineLabel(engine)})`, srcdoc: source });
+    // The page of rudof, with the scripts that send its drawing (Download SVG
+    // and PNG)
+    const frame = el("iframe", { className: "diagram-page", title: `Diagram (${engineLabel(engine)})`, srcdoc: withExport(source) });
     frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
     image.replaceChildren(frame);
+    fitOnResize(frame);
     offer(source);
     return;
   }
@@ -863,6 +868,79 @@ async function drawDiagram(box, diagram) {
     image.replaceChildren(Object.assign(new Image(), { src: offer(svg), alt: "Diagram" }));
   } catch (e) {
     if (diagrams.get(box) === token) note(`Could not draw the diagram: ${e.message ?? e}`, "diagram-status error");
+  }
+}
+
+// The interactive pages fit the drawing to their size when they load. When
+// the size of a frame changes much (Full screen, or back), the page loads
+// again, and fits the drawing to the new size.
+const frameSizes = new WeakMap();
+const frameResizes = new ResizeObserver((entries) => {
+  for (const { target: frame, contentRect } of entries) {
+    const size = { width: contentRect.width, height: contentRect.height };
+    const loaded = frameSizes.get(frame);
+    frameSizes.set(frame, loaded ?? size);
+    if (!loaded || !size.width || !size.height) continue;
+    const changed = (a, b) => Math.abs(a - b) > 0.2 * Math.max(a, b);
+    if (!changed(loaded.width, size.width) && !changed(loaded.height, size.height)) continue;
+    clearTimeout(frame.refit);
+    frame.refit = setTimeout(() => {
+      frameSizes.set(frame, { width: frame.clientWidth, height: frame.clientHeight });
+      frame.srcdoc = frame.srcdoc;
+    }, 150);
+  }
+});
+
+function fitOnResize(frame) {
+  frameResizes.observe(frame);
+}
+
+// The files of a diagram for its engine (diagram-export.js): the link
+// (data-action="download") gives the HTML page or the SVG image of PlantUML.
+// The buttons make the SVG and PNG images.
+function showExportButtons(box, engine) {
+  const formats = exportFormats(engine);
+  const tools = box.querySelector(".diagram-tools");
+  tools.querySelector('[data-action="download-svg"]').hidden = !isInteractive(engine) || !formats.includes("svg");
+  tools.querySelector('[data-action="download-png"]').hidden = !formats.includes("png");
+  const error = tools.querySelector(".diagram-export-error");
+  error.hidden = true;
+  error.textContent = "";
+}
+
+// Saves a file of the browser (a Blob) with a name
+function saveFile(blob, name) {
+  const url = URL.createObjectURL(blob);
+  el("a", { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+// Download SVG or PNG: the image of the diagram that the box shows, as it is
+// now
+async function exportDiagram(box, format, button) {
+  const engine = diagramEngine;
+  const error = box.querySelector(".diagram-export-error");
+  error.hidden = true;
+  button.disabled = true;
+  try {
+    let blob;
+    if (isInteractive(engine)) {
+      const frame = box.querySelector(".diagram-image iframe.diagram-page");
+      if (!frame) throw new Error("The diagram is not shown");
+      const drawing = await requestExport(frame, format);
+      if (drawing.png) blob = await dataUrlBlob(drawing.png);
+      else blob = format === "png" ? await svgToPng(drawing.svg) : new Blob([drawing.svg], { type: "image/svg+xml" });
+    } else {
+      // The SVG image that PlantUML drew
+      if (!box.dataset.file) throw new Error("The diagram is still being drawn");
+      blob = await svgToPng(await (await fetch(box.dataset.file)).text());
+    }
+    saveFile(blob, exportName(box.dataset.diagramName, engine, format));
+  } catch (e) {
+    error.textContent = `Could not make the ${format.toUpperCase()} image: ${e.message ?? e}`;
+    error.hidden = false;
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -908,8 +986,20 @@ function setupDiagramEngines() {
       textContent: "Options",
       title: "How the diagrams place the nodes and draw the edges: the layout, the edges, the direction, the space between nodes",
     });
-    options.addEventListener("click", () => settingsDialog?.open("diagrams"));
+    const box = tools.closest(".input-visual, .result");
+    // Only the settings that change this diagram
+    options.addEventListener("click", () => settingsDialog?.open(null, { only: optionSections(shownDiagrams.get(box)?.kind, diagramEngine), title: "Options of the diagram" }));
     tools.prepend(el("label", { className: "diagram-engine-label" }, "Draw with ", select), options);
+    // Download SVG (of the interactive engines) and Download PNG
+    const download = tools.querySelector('[data-action="download"]');
+    const exports = ["svg", "png"].map((format) => {
+      const button = el("button", { type: "button", className: "link", textContent: `Download ${format.toUpperCase()}`, hidden: format === "svg" });
+      button.dataset.action = `download-${format}`;
+      button.addEventListener("click", () => exportDiagram(box, format, button));
+      return button;
+    });
+    download.after(...exports);
+    tools.append(el("span", { className: "diagram-export-error error", role: "alert", hidden: true }));
   }
   labelSourceButtons();
 }
@@ -2201,14 +2291,6 @@ const schemaText = (text) => text.replace(/\r?\n$/, "");
 let generateEntry;
 let generateLoaded;
 
-// Shows the example of the tab: its section (the example) and its label (the
-// type of data). If the schema is not from an example, it tells this.
-function showGenerateExample() {
-  const entry = generateEntry;
-  const name = entry ? [entry.sections?.at(-1), entry.label].filter(Boolean).join(" · ") : "";
-  $("gen-example-name").textContent = name ? `Example: ${name}.` : "A schema of your own.";
-}
-
 // The schema of the example in the language of the tab, and its
 // configuration
 async function loadGenerateEntry() {
@@ -2224,7 +2306,6 @@ async function loadGenerateEntry() {
     setInputText("gen-schema", text);
     generateLoaded = { entry, language, schema: text };
     setInputText("gen-config", config);
-    showGenerateExample();
   } catch (e) {
     showResult("gen", { verdict: "Could not load the example", kind: "error", output: e.message ?? String(e) });
   }
@@ -2252,9 +2333,7 @@ async function setupGenerateExamples() {
       generateLoaded = { entry: generateEntry, language, schema };
       break;
     }
-    showGenerateExample();
   } catch (e) {
-    $("gen-example-name").textContent = "No examples.";
     showResult("gen", { verdict: "Could not load the examples", kind: "error", output: e.message ?? String(e) });
   }
 }

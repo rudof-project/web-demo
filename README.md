@@ -188,7 +188,7 @@ selects the engine that draws it
 
 | Engine | The diagram |
 |--------|-------------|
-| PlantUML (default) | rudof writes the diagram in PlantUML, and PlantUML draws it as an SVG image. **Download SVG** saves the image. |
+| PlantUML (default) | rudof writes the diagram in PlantUML, and PlantUML draws it as an SVG image. **Download SVG** and **Download PNG** save the image. |
 | D3 | An interactive diagram, drawn with [D3](https://d3js.org/) |
 | Cytoscape | An interactive diagram, drawn with [Cytoscape.js](https://js.cytoscape.org/) |
 | JointJS | An interactive diagram, drawn with [JointJS](https://www.jointjs.com/) |
@@ -206,10 +206,40 @@ page draws again the diagrams that it shows. A diagram has the source of each
 engine, thus the page does not run the operation again. The browser keeps the
 engine.
 
+**Full screen** (the button of the box) shows the diagram on the whole
+window. When the size of the frame of an interactive diagram changes much, the
+page in it loads again and fits the drawing to the new size.
+
+### The files of a diagram
+
+[`diagram-export.js`](diagram-export.js) makes the files:
+
+| Engine | Download HTML | Download SVG | Download PNG |
+|--------|---------------|--------------|--------------|
+| PlantUML | | the image of PlantUML | from the SVG image |
+| D3, JointJS | the page of rudof | the drawing | from the SVG image |
+| Cytoscape | the page of rudof | (no: Cytoscape draws on canvases) | the whole graph (`cy.png`) |
+
+The images are the drawing as it is, with the boxes where you moved them. The
+demo has no access to the page in the frame (sandbox). Thus the demo adds two
+scripts to the page in the frame (`withExport`). The first one, after the
+libraries, keeps the instance of Cytoscape. The second one answers the
+messages of the demo: it sends a copy of the SVG of the drawing (with the
+styles of the page, and the size of the drawing), or the PNG image of
+Cytoscape. The demo makes the PNG image of an SVG image with a canvas. The HTML
+source and **Download HTML** are the page of rudof, without these scripts.
+
 ### The options of the diagrams
 
-**Options**, beside **Draw with**, opens the section **Interactive diagrams**
-of the [settings](#settings). rudof (0.3.45 or later) reads these options in
+**Options**, beside **Draw with**, opens only the settings that change the
+diagram (`optionSections`): **RDF diagrams** (the colors) for RDF data, **UML
+diagrams** for a schema, and also **Interactive diagrams** for D3, Cytoscape
+and JointJS. The other settings of rudof stay in the gear of the header.
+**Reset to defaults** resets only the settings shown. The colors and the UML
+settings also change the interactive diagrams.
+
+The options of the interactive diagrams are the section **Interactive
+diagrams** of the [settings](#settings). rudof (0.3.45 or later) reads them in
 the `[viz]` table of its configuration, and writes them in the page of the
 diagram (`<script id="rudof-diagram-options">`, see `diagramOptions`):
 
@@ -438,9 +468,9 @@ the configuration.
   before **Generate**. The types are: valid data, dense or sparse data, a
   target coherence, or data **with errors** (20% of the entities have one
   broken constraint).
-- The line above the boxes shows the example and the type of data of the tab.
-  At the start, this is the first entry of the manifest. A permalink has the
-  schema and the configuration. When it opens, the page selects the example
+- The tab knows its example and type of data (the **Examples** menu has the
+  others). At the start, this is the first entry of the manifest. A permalink
+  has the schema and the configuration. When it opens, the page selects the example
   with this schema and the type of data with this configuration. Thus the
   other languages of the example are also available.
 - **Generated data** has the RDF data (Turtle), or the property graph

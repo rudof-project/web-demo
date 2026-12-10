@@ -123,6 +123,7 @@ export const SETTINGS = [
   },
   {
     title: "UML diagrams (from ShEx)",
+    id: "uml-diagrams",
     settings: [
       { key: "shex2uml.direction", label: "Direction", type: "select", default: "top_to_bottom", options: [["top_to_bottom", "Top to bottom"], ["left_to_right", "Left to right"]] },
       { key: "shex2uml.line_type", label: "Lines", type: "select", default: "default", options: [["default", "Default"], ["orthogonal", "Orthogonal"], ["polyline", "Polyline"]] },
@@ -142,6 +143,7 @@ export const SETTINGS = [
   },
   {
     title: "RDF diagrams",
+    id: "rdf-diagrams",
     settings: [
       groupColor("rdf.visualization.uri_style", "background_color", "Background of IRIs"),
       groupColor("rdf.visualization.uri_style", "line_color", "Border of IRIs"),

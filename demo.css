@@ -669,6 +669,9 @@ a.link:not([href]) { color: var(--muted); pointer-events: none; }
    always on white, as rudof draws it */
 .diagram-image iframe.diagram-page { display: block; width: 100%; height: 100%; min-height: 26rem; border: 0; border-radius: 4px; background: #fff; }
 .diagram-image:has(> iframe.diagram-page) { display: flex; flex-direction: column; }
+.diagram-image > iframe.diagram-page { flex: 1 1 auto; }
+.diagram-export-error { flex-basis: 100%; margin: 0; font-size: 0.9em; }
+.diagram-export-error[hidden] { display: none; }
 /* An input as a diagram (Visualize): the diagram takes the place of its
    editor (and of the RDF data added to it) */
 button.visualize { padding: 0.15rem 0.6rem; font-size: 0.85em; }
@@ -731,6 +734,9 @@ body.has-maximized { overflow: hidden; }
 .maximized .diagram { display: flex; flex-direction: column; }
 .maximized .diagram[hidden] { display: none; }
 .maximized .diagram-image { flex: 1; max-height: none; }
+/* The diagram of an input in full screen: all the height */
+.field.maximized > .input-visual { flex: 1 1 0; min-height: 0; }
+.maximized .diagram-image iframe.diagram-page { min-height: 0; }
 .layout-choice { font-size: 0.9em; }
 
 /* Validations and queries on an endpoint */
@@ -997,6 +1003,12 @@ table.csv-result td code { font-size: 12px; white-space: pre-wrap; overflow-wrap
 .settings-preview { max-height: 16rem; overflow: auto; margin: 0.5rem 0 0; font: 12px/1.45 var(--mono); }
 .settings-error { margin: 0; color: var(--fail-text); white-space: pre-wrap; }
 .settings-actions { display: flex; gap: 0.5rem; align-items: center; }
+/* Options of a diagram: only its sections of the settings */
+.settings-dialog:not(.settings-only) .settings-only-hint,
+.settings-only .settings-all-hint,
+.settings-only .settings-more,
+.settings-only .settings-config,
+.settings-fields > fieldset[hidden] { display: none; }
 .settings-actions .spacer { flex: 1; }
 
 /* The menus of the header (header.js): Examples, About and the theme */
@@ -1099,4 +1111,3 @@ ul.compare-bnodes code { font-size: 0.9em; }
 .cm-editor[data-editor-for="gen-schema"], .cm-editor[data-editor-for="gen-data"] { height: 22rem; min-height: 7.5rem; }
 .cm-editor[data-editor-for="gen-config"] { height: 10rem; min-height: 5rem; }
 #gen-result { height: 22rem; min-height: 8rem; }
-.gen-example-line { margin: 0 0 0.75rem; }
