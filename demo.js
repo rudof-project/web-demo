@@ -547,7 +547,7 @@ function showReadTriples(prefix, triples) {
   if (!block) return;
   block.hidden = !triples;
   if (!triples) return;
-  block.querySelector("summary").textContent =
+  block.querySelector(":scope > summary").textContent =
     `Subgraph read: ${count(triples.distinct, "distinct triple")} (${count(triples.read, "triple")} read)` +
     ` · ${triples.valid.size} valid, ${triples.invalid.size} invalid`;
   for (const button of $(`${prefix}-subgraph-switch`).querySelectorAll("button")) {
@@ -733,7 +733,7 @@ function setupVisualInputs() {
     box.className = "input-visual";
     box.id = `${id}-visual`;
     box.hidden = true;
-    box.innerHTML = `<div class="diagram-tools"><button type="button" class="link" data-action="source">Show PlantUML source</button><a class="link" data-action="download" download="${id}.svg">Download SVG</a></div><pre class="visual-source" hidden></pre><div class="diagram-image"></div>`;
+    box.innerHTML = `<div class="diagram-tools"><button type="button" class="link" data-action="source">Show PlantUML source</button><details class="menu diagram-download" data-name="${id}"><summary>Download</summary></details></div><pre class="visual-source" hidden></pre><div class="diagram-image"></div>`;
     toggleVisualSource(box);
     head.after(box);
     // Text or URL: the input, to edit
@@ -828,27 +828,21 @@ function toggleVisualSource(box) {
 async function drawDiagram(box, diagram) {
   const engine = diagramEngine;
   const image = box.querySelector(".diagram-image");
-  const download = box.querySelector('[data-action="download"]');
   const token = {};
   diagrams.set(box, token);
   shownDiagrams.set(box, diagram);
   const source = diagramSource(diagram, engine);
   sourceOf(box).textContent = source;
   labelSourceButtons();
-  // The name of the file, from the download attribute of index.html
-  box.dataset.diagramName ??= (download.getAttribute("download") ?? "diagram").replace(/\.svg$/, "");
+  // The file of the diagram: the HTML page, or the SVG image of PlantUML
   const file = diagramFile(box.dataset.diagramName, engine);
-  download.download = file.name;
-  download.textContent = isInteractive(engine) ? "Download HTML" : "Download SVG";
-  download.removeAttribute("href");
   if (box.dataset.file) URL.revokeObjectURL(box.dataset.file);
   delete box.dataset.file;
   const offer = (content) => {
     box.dataset.file = URL.createObjectURL(new Blob([content], { type: file.type }));
-    download.href = box.dataset.file;
     return box.dataset.file;
   };
-  showExportButtons(box, engine);
+  showDownloadFormats(box, engine);
   if (isInteractive(engine)) {
     // The page of rudof, with the scripts that send its drawing (Download SVG
     // and PNG)
@@ -895,14 +889,12 @@ function fitOnResize(frame) {
   frameResizes.observe(frame);
 }
 
-// The files of a diagram for its engine (diagram-export.js): the link
-// (data-action="download") gives the HTML page or the SVG image of PlantUML.
-// The buttons make the SVG and PNG images.
-function showExportButtons(box, engine) {
+// The formats of the menu Download for the engine of a diagram
+// (diagram-export.js): HTML (the page of rudof), SVG and PNG
+function showDownloadFormats(box, engine) {
   const formats = exportFormats(engine);
   const tools = box.querySelector(".diagram-tools");
-  tools.querySelector('[data-action="download-svg"]').hidden = !isInteractive(engine) || !formats.includes("svg");
-  tools.querySelector('[data-action="download-png"]').hidden = !formats.includes("png");
+  for (const button of tools.querySelectorAll(".diagram-download button[data-format]")) button.hidden = !formats.includes(button.dataset.format);
   const error = tools.querySelector(".diagram-export-error");
   error.hidden = true;
   error.textContent = "";
@@ -915,15 +907,23 @@ function saveFile(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-// Download SVG or PNG: the image of the diagram that the box shows, as it is
-// now
-async function exportDiagram(box, format, button) {
+// Download in a format: the HTML page of rudof, or the image of the diagram
+// that the box shows, as it is now. The file of the box (box.dataset.file) is
+// the HTML page or the SVG image of PlantUML.
+async function downloadDiagram(box, format, button) {
   const engine = diagramEngine;
   const error = box.querySelector(".diagram-export-error");
   error.hidden = true;
   button.disabled = true;
   try {
     let blob;
+    if (format === "html" || (format === "svg" && !isInteractive(engine))) {
+      if (!box.dataset.file) throw new Error("The diagram is still being drawn");
+      blob = await (await fetch(box.dataset.file)).blob();
+      const file = diagramFile(box.dataset.diagramName, engine);
+      saveFile(new Blob([blob], { type: file.type }), file.name);
+      return;
+    }
     if (isInteractive(engine)) {
       const frame = box.querySelector(".diagram-image iframe.diagram-page");
       if (!frame) throw new Error("The diagram is not shown");
@@ -937,12 +937,49 @@ async function exportDiagram(box, format, button) {
     }
     saveFile(blob, exportName(box.dataset.diagramName, engine, format));
   } catch (e) {
-    error.textContent = `Could not make the ${format.toUpperCase()} image: ${e.message ?? e}`;
+    error.textContent = `Could not download the ${format.toUpperCase()} file: ${e.message ?? e}`;
     error.hidden = false;
   } finally {
     button.disabled = false;
   }
 }
+
+// The menu Download of a diagram: a button for each format. The name of the
+// files is in data-name (index.html). (It runs before the constants below
+// this line exist.)
+function setupDownloadMenu(box, menu) {
+  box.dataset.diagramName = menu.dataset.name ?? "diagram";
+  menu.querySelector("summary").title = "Download the diagram";
+  const formats = [
+    ["html", "HTML", "The interactive page"],
+    ["svg", "SVG", "A vector image"],
+    ["png", "PNG", "A bitmap image"],
+  ];
+  const buttons = formats.map(([format, label, title]) => {
+    const button = el("button", { type: "button", textContent: label, title, hidden: !exportFormats(diagramEngine).includes(format) });
+    button.dataset.format = format;
+    button.addEventListener("click", () => {
+      menu.open = false;
+      downloadDiagram(box, format, button);
+    });
+    return button;
+  });
+  menu.append(el("div", { className: "menu-panel" }, ...buttons));
+}
+
+// Only one menu Download is open. A click outside it or Escape closes it.
+document.addEventListener("click", (e) => {
+  for (const menu of document.querySelectorAll("details.diagram-download[open]")) if (!menu.contains(e.target)) menu.open = false;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  for (const menu of document.querySelectorAll("details.diagram-download[open]")) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+    // Not Full screen too (layout.js)
+    e.preventDefault();
+  }
+}, true);
 
 // Draws the diagrams shown again with another engine
 function setDiagramEngine(engine) {
@@ -990,15 +1027,7 @@ function setupDiagramEngines() {
     // Only the settings that change this diagram
     options.addEventListener("click", () => settingsDialog?.open(null, { only: optionSections(shownDiagrams.get(box)?.kind, diagramEngine), title: "Options of the diagram" }));
     tools.prepend(el("label", { className: "diagram-engine-label" }, "Draw with ", select), options);
-    // Download SVG (of the interactive engines) and Download PNG
-    const download = tools.querySelector('[data-action="download"]');
-    const exports = ["svg", "png"].map((format) => {
-      const button = el("button", { type: "button", className: "link", textContent: `Download ${format.toUpperCase()}`, hidden: format === "svg" });
-      button.dataset.action = `download-${format}`;
-      button.addEventListener("click", () => exportDiagram(box, format, button));
-      return button;
-    });
-    download.after(...exports);
+    setupDownloadMenu(box, tools.querySelector("details.diagram-download"));
     tools.append(el("span", { className: "diagram-export-error error", role: "alert", hidden: true }));
   }
   labelSourceButtons();

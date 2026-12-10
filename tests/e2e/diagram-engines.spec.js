@@ -42,17 +42,18 @@ test("Visualize draws the RDF data with each engine", async ({ page }) => {
   await page.locator(`${box}`).getByRole("button", { name: "Show HTML source" }).click();
   await expect(page.locator(`${box} .visual-source`)).toContainText("<!DOCTYPE html>");
   await expect(page.locator(`${box} .visual-source`)).toContainText("@joint/core@");
-  const download = page.locator(`${box} [data-action="download"]`);
-  await expect(download).toHaveText("Download HTML");
-  await expect(download).toHaveAttribute("download", "rdf-data-jointjs.html");
-  await expect(download).toHaveAttribute("href", /^blob:/);
+  const download = page.locator(`${box} details.diagram-download`);
+  await download.locator("summary").click();
+  await expect(download.locator(".menu-panel button:visible")).toHaveText(["HTML", "SVG", "PNG"]);
+  await download.locator("summary").click();
 
   // Back to PlantUML: no frame, the PlantUML source
   await drawWith(page, box, "plantuml");
   await expect(page.locator(`${box} .diagram-image iframe`)).toHaveCount(0);
   await expect(page.locator(`${box} .visual-source`)).toContainText("@startuml");
   await expect(page.locator(`${box}`).getByRole("button", { name: "Hide PlantUML source" })).toBeVisible();
-  await expect(download).toHaveText("Download SVG");
+  await download.locator("summary").click();
+  await expect(download.locator(".menu-panel button:visible")).toHaveText(["SVG", "PNG"]);
 });
 
 test("the engine is the same for all the diagrams, and the browser keeps it", async ({ page }) => {
@@ -103,7 +104,7 @@ test("the subgraph that a validation read is drawn with the engine", async ({ pa
   await open(page, "#validate/shex");
   await page.locator("#shex-read-triples").check();
   await run(page, "shex");
-  await page.locator("#shex-result .read-triples summary").click();
+  await page.locator("#shex-result .read-triples > summary").click();
   await page.locator("#shex-read-triples-visualize").click();
   await drawWith(page, "#shex-read-triples-visual", "d3");
   await expect(frame(page, "#shex-read-triples-visual").locator("svg text", { hasText: "Alice" }).first()).toBeVisible();

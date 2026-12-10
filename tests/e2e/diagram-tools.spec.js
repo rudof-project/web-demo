@@ -11,9 +11,18 @@ const dialog = (page) => page.locator("#settings");
 const shownSections = (page) => dialog(page).locator(".settings-fields > fieldset:visible > legend");
 const INTERACTIVE = "Interactive diagrams (D3, Cytoscape, JointJS)";
 
-// Clicks a button that downloads a file: { name, body }
-async function download(page, button) {
-  const [file] = await Promise.all([page.waitForEvent("download"), button.click()]);
+// Download, in the tools of a diagram, is a menu of the formats that its
+// engine has
+const downloadMenu = (box) => box.locator(".diagram-tools details.diagram-download");
+const formatsOf = (box) => downloadMenu(box).locator(".menu-panel button:visible");
+
+// Opens Download and chooses a format: the file, { name, body }
+async function download(page, box, format) {
+  const menu = downloadMenu(box);
+  await menu.locator("summary").click();
+  const [file] = await Promise.all([page.waitForEvent("download"), menu.getByRole("button", { name: format, exact: true }).click()]);
+  // The menu closes
+  await expect(menu).not.toHaveAttribute("open");
   return { name: file.suggestedFilename(), body: await readFile(await file.path()) };
 }
 
@@ -115,6 +124,30 @@ test.describe("Full screen", () => {
 });
 
 test.describe("the files of a diagram", () => {
+  test("Download is one menu with the formats of the engine", async ({ page }) => {
+    await open(page, "#data/rdf");
+    await page.locator("#rdf-data-visualize").click();
+    const box = page.locator("#rdf-data-visual");
+    const menu = downloadMenu(box);
+    await expect(menu.locator("summary")).toHaveText("Download");
+    // Only one Download in the tools
+    await expect(box.locator(".diagram-tools").getByText(/^Download/)).toHaveCount(1);
+    await menu.locator("summary").click();
+    await expect(formatsOf(box)).toHaveText(["SVG", "PNG"]);
+    // Escape closes it
+    await page.keyboard.press("Escape");
+    await expect(menu).not.toHaveAttribute("open");
+
+    for (const [engine, formats] of [["d3", ["HTML", "SVG", "PNG"]], ["jointjs", ["HTML", "SVG", "PNG"]], ["cytoscape", ["HTML", "PNG"]]]) {
+      await drawWith(page, "#rdf-data-visual", engine);
+      await menu.locator("summary").click();
+      await expect(formatsOf(box), engine).toHaveText(formats);
+      // A click outside closes it
+      await page.locator("#rdf-data-visual .diagram-engine-label").click();
+      await expect(menu).not.toHaveAttribute("open");
+    }
+  });
+
   test("D3: the HTML page, an SVG image and a PNG image of the drawing", async ({ page }) => {
     await open(page, "#data/rdf");
     await page.locator("#rdf-data-visualize").click();
@@ -122,12 +155,13 @@ test.describe("the files of a diagram", () => {
     const box = page.locator("#rdf-data-visual");
     await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":alice" }).first()).toBeVisible();
 
-    const html = await download(page, box.getByRole("link", { name: "Download HTML" }));
+    const html = await download(page, box, "HTML");
     expect(html.name).toBe("rdf-data-d3.html");
     // The page of rudof, without the scripts of the demo
+    expect(html.body.toString()).toMatch(/^<!DOCTYPE html>/);
     expect(html.body.toString()).not.toContain("rudof-demo-export");
 
-    const svg = await download(page, box.getByRole("button", { name: "Download SVG" }));
+    const svg = await download(page, box, "SVG");
     expect(svg.name).toBe("rdf-data-d3.svg");
     const text = svg.body.toString();
     expect(text).toMatch(/^<svg[^>]* viewBox="/);
@@ -135,7 +169,7 @@ test.describe("the files of a diagram", () => {
     // With the styles of the page
     expect(text).toContain("font-size:");
 
-    const png = await download(page, box.getByRole("button", { name: "Download PNG" }));
+    const png = await download(page, box, "PNG");
     expect(png.name).toBe("rdf-data-d3.png");
     expect(png.body.subarray(0, 8)).toEqual(PNG);
     expect(png.body.length).toBeGreaterThan(5000);
@@ -146,31 +180,21 @@ test.describe("the files of a diagram", () => {
     await page.locator("#shex-schema-visualize").click();
     await drawWith(page, "#shex-schema-visual", "jointjs");
     await expect(frame(page, "#shex-schema-visual").locator("svg text", { hasText: ":Person" }).first()).toBeVisible();
-    const svg = await download(page, page.locator("#shex-schema-visual").getByRole("button", { name: "Download SVG" }));
+    const svg = await download(page, page.locator("#shex-schema-visual"), "SVG");
     expect(svg.name).toBe("shex-schema-jointjs.svg");
     expect(svg.body.toString()).toContain(":Person");
   });
 
-  test("Cytoscape: a PNG image of the whole graph, and no SVG image", async ({ page }) => {
+  test("Cytoscape: a PNG image of the whole graph", async ({ page }) => {
     await open(page, "#data/rdf");
     await page.locator("#rdf-result-format").selectOption("plantuml");
     await page.locator("#rdf-validate").click();
     await drawWith(page, "#rdf-result", "cytoscape");
     await expect(frame(page, "#rdf-result").locator("canvas").first()).toBeVisible();
-    const tools = page.locator("#rdf-result .diagram-tools");
-    await expect(tools.getByRole("button", { name: "Download SVG" })).toBeHidden();
-    const png = await download(page, tools.getByRole("button", { name: "Download PNG" }));
+    const png = await download(page, page.locator("#rdf-result"), "PNG");
     expect(png.name).toBe("rdf-cytoscape.png");
     expect(png.body.subarray(0, 8)).toEqual(PNG);
-  });
-
-  test("PlantUML: Download SVG and Download PNG", async ({ page }) => {
-    await open(page, "#data/rdf");
-    await page.locator("#rdf-data-visualize").click();
-    const tools = page.locator("#rdf-data-visual .diagram-tools");
-    // The link has the SVG image once PlantUML has drawn it (not in the tests)
-    await expect(tools.locator('[data-action="download"]')).toHaveText("Download SVG");
-    await expect(tools.getByRole("button", { name: "Download PNG" })).toBeVisible();
-    await expect(tools.getByRole("button", { name: "Download SVG" })).toBeHidden();
+    const html = await download(page, page.locator("#rdf-result"), "HTML");
+    expect(html.name).toBe("rdf-cytoscape.html");
   });
 });

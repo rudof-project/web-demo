@@ -40,8 +40,8 @@ test.describe("ShEx", () => {
     await run(page, "shex");
     await expect(page.locator("#shex-result .verdict")).toHaveText(/^Conforms: 1 node validated · \d+ triples read \(3 distinct\)$/);
     await expect(block(page, "shex")).toBeVisible();
-    await expect(block(page, "shex").locator("summary")).toContainText("Subgraph read: 3 distinct triples");
-    await block(page, "shex").locator("summary").click();
+    await expect(block(page, "shex").locator(":scope > summary")).toContainText("Subgraph read: 3 distinct triples");
+    await block(page, "shex").locator(":scope > summary").click();
     await expect(subgraph(page, "shex")).toContainText('"Alice"');
     await expect(subgraph(page, "shex")).toContainText('"Bob"');
     await expect(subgraph(page, "shex")).not.toContainText("carol");
@@ -50,7 +50,7 @@ test.describe("ShEx", () => {
   test("the subgraph is written in the format chosen, without validating again", async ({ page }) => {
     await page.locator("#shex-read-triples").check();
     await run(page, "shex");
-    await block(page, "shex").locator("summary").click();
+    await block(page, "shex").locator(":scope > summary").click();
     await expect(page.locator("#shex-read-triples-format")).toHaveValue("turtle");
     const timing = await page.locator("#shex-result .timing").textContent();
     await page.locator("#shex-read-triples-format").selectOption("ntriples");
@@ -65,7 +65,7 @@ test.describe("ShEx", () => {
   test("Visualize shows the subgraph as a diagram, and Text goes back to the viewer", async ({ page }) => {
     await page.locator("#shex-read-triples").check();
     await run(page, "shex");
-    await block(page, "shex").locator("summary").click();
+    await block(page, "shex").locator(":scope > summary").click();
     const button = page.locator("#shex-read-triples-visualize");
     const box = page.locator("#shex-read-triples-visual");
     await expect(button).toHaveText("Visualize");
@@ -99,8 +99,8 @@ test.describe("ShEx", () => {
     await setInput(page, "shex-shapemap", ":alice@:Person, :dan@:Person");
     await page.locator("#shex-read-triples").check();
     await run(page, "shex");
-    await expect(block(page, "shex").locator("summary")).toContainText("3 valid, 2 invalid");
-    await block(page, "shex").locator("summary").click();
+    await expect(block(page, "shex").locator(":scope > summary")).toContainText("3 valid, 2 invalid");
+    await block(page, "shex").locator(":scope > summary").click();
     const valid = page.getByRole("button", { name: /^Visited triples valid/ });
     const invalid = page.getByRole("button", { name: /^Visited triples invalid/ });
     await expect(valid).toHaveText("Visited triples valid (3)");
@@ -130,7 +130,7 @@ test.describe("ShEx", () => {
   test("a subgraph without triples says so", async ({ page }) => {
     await page.locator("#shex-read-triples").check();
     await run(page, "shex");
-    await block(page, "shex").locator("summary").click();
+    await block(page, "shex").locator(":scope > summary").click();
     await page.getByRole("button", { name: /^Visited triples invalid/ }).click();
     await expect(subgraph(page, "shex")).toContainText("No visited triples are invalid.");
   });
@@ -150,7 +150,7 @@ test("a permalink keeps the option and the format of the subgraph", async ({ pag
   await open(page, "#validate/shex");
   await page.locator("#shex-read-triples").check();
   await run(page, "shex");
-  await block(page, "shex").locator("summary").click();
+  await block(page, "shex").locator(":scope > summary").click();
   await page.locator("#shex-read-triples-format").selectOption("ntriples");
   await expect(page).toHaveURL(/read-triples=true/);
   await expect(page).toHaveURL(/read-triples-format=ntriples/);
@@ -170,7 +170,7 @@ test.describe("SHACL", () => {
     await page.locator("#shacl-read-triples").check();
     await run(page, "shacl");
     await expect(page.locator("#shacl-result .verdict")).toHaveText(/^Conforms · 1 triple read \(1 distinct\)$/);
-    await block(page, "shacl").locator("summary").click();
+    await block(page, "shacl").locator(":scope > summary").click();
     await expect(subgraph(page, "shacl")).toContainText('"Alice"');
     await expect(subgraph(page, "shacl")).not.toContainText("Bob");
   });
@@ -179,7 +179,7 @@ test.describe("SHACL", () => {
     await setInput(page, "shacl-shapes", SHAPES.replace("sh:targetNode :alice", "sh:targetNode :alice, :carol"));
     await page.locator("#shacl-read-triples").check();
     await run(page, "shacl");
-    await block(page, "shacl").locator("summary").click();
+    await block(page, "shacl").locator(":scope > summary").click();
     await expect(page.locator("#shacl-subgraph-switch button[data-subgraph=valid]")).toHaveText("Visited triples valid (1)");
     await expect(subgraph(page, "shacl")).toContainText('"Alice"');
     await page.locator("#shacl-subgraph-switch button[data-subgraph=invalid]").click();

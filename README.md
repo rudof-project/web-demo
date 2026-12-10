@@ -171,7 +171,7 @@ editor again.
   declarations) show only that input. For an input from a URL, the page reads
   the URL first. The page also reads the relative imports of a ShEx schema.
 - **Show PlantUML source** (or **Show HTML source**) shows the source of the
-  diagram, and **Download SVG** (or **Download HTML**) saves the diagram.
+  diagram, and **Download** saves the diagram ([see below](#the-files-of-a-diagram)).
 - When the input has an error, the box shows the error.
 - An example, a result used as input, or **Swap** in Compare, shows the
   editor again.
@@ -188,7 +188,7 @@ selects the engine that draws it
 
 | Engine | The diagram |
 |--------|-------------|
-| PlantUML (default) | rudof writes the diagram in PlantUML, and PlantUML draws it as an SVG image. **Download SVG** and **Download PNG** save the image. |
+| PlantUML (default) | rudof writes the diagram in PlantUML, and PlantUML draws it as an SVG image. |
 | D3 | An interactive diagram, drawn with [D3](https://d3js.org/) |
 | Cytoscape | An interactive diagram, drawn with [Cytoscape.js](https://js.cytoscape.org/) |
 | JointJS | An interactive diagram, drawn with [JointJS](https://www.jointjs.com/) |
@@ -199,7 +199,7 @@ that draws the diagram (`serializeData("html", engine)` and
 from jsDelivr. You can drag the boxes, zoom and pan, and double-click a box to
 open its IRI. The page shows in a frame with the `sandbox` attribute: its
 scripts run, and it can open links, but it has no access to the demo.
-**Show HTML source** shows the page, and **Download HTML** saves it.
+**Show HTML source** shows the page, and **Download** › **HTML** saves it.
 
 The engine is the same for all the diagrams. When you choose another one, the
 page draws again the diagrams that it shows. A diagram has the source of each
@@ -212,13 +212,14 @@ page in it loads again and fits the drawing to the new size.
 
 ### The files of a diagram
 
-[`diagram-export.js`](diagram-export.js) makes the files:
+**Download**, in the tools of each diagram, is a menu of the formats of its
+engine. [`diagram-export.js`](diagram-export.js) makes the files:
 
-| Engine | Download HTML | Download SVG | Download PNG |
-|--------|---------------|--------------|--------------|
+| Engine | HTML | SVG | PNG |
+|--------|------|-----|-----|
 | PlantUML | | the image of PlantUML | from the SVG image |
 | D3, JointJS | the page of rudof | the drawing | from the SVG image |
-| Cytoscape | the page of rudof | (no: Cytoscape draws on canvases) | the whole graph (`cy.png`) |
+| Cytoscape | the page of rudof | (not in the menu: Cytoscape draws on canvases) | the whole graph (`cy.png`) |
 
 The images are the drawing as it is, with the boxes where you moved them. The
 demo has no access to the page in the frame (sandbox). Thus the demo adds two
@@ -227,7 +228,7 @@ libraries, keeps the instance of Cytoscape. The second one answers the
 messages of the demo: it sends a copy of the SVG of the drawing (with the
 styles of the page, and the size of the drawing), or the PNG image of
 Cytoscape. The demo makes the PNG image of an SVG image with a canvas. The HTML
-source and **Download HTML** are the page of rudof, without these scripts.
+source and the HTML file are the page of rudof, without these scripts.
 
 ### The options of the diagrams
 

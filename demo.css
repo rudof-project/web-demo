@@ -671,6 +671,12 @@ a.link:not([href]) { color: var(--muted); pointer-events: none; }
 .diagram-image:has(> iframe.diagram-page) { display: flex; flex-direction: column; }
 .diagram-image > iframe.diagram-page { flex: 1 1 auto; }
 .diagram-export-error { flex-basis: 100%; margin: 0; font-size: 0.9em; }
+/* Download: a menu of the formats, under its summary */
+.diagram-download .menu-panel { min-width: 7rem; }
+.diagram-download .menu-panel button { display: block; width: 100%; padding: 0.35rem 0.6rem; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.diagram-download .menu-panel button:hover, .diagram-download .menu-panel button:focus-visible { background: var(--surface); }
+.diagram-download .menu-panel button[hidden] { display: none; }
+.diagram-download .menu-panel button:disabled { color: var(--muted); cursor: progress; }
 .diagram-export-error[hidden] { display: none; }
 /* An input as a diagram (Visualize): the diagram takes the place of its
    editor (and of the RDF data added to it) */
