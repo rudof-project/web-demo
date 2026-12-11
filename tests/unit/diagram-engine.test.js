@@ -199,18 +199,17 @@ describe("the settings of a diagram", () => {
     expect(shexDiagram(person()).kind).toBe("schema");
   });
 
-  it("are the colors of RDF diagrams or the UML settings, and the options of interactive diagrams for their engines", () => {
-    expect(optionSections("data", "plantuml")).toEqual(["rdf-diagrams"]);
-    expect(optionSections("schema", "plantuml")).toEqual(["uml-diagrams"]);
-    for (const engine of ["d3", "cytoscape", "jointjs"]) {
+  it("are the colors of RDF diagrams or the UML settings, and the layout of the diagrams", () => {
+    // The layout, the edges, the direction and the spacing change the
+    // PlantUML diagrams too
+    for (const engine of ["plantuml", "d3", "cytoscape", "jointjs"]) {
       expect(optionSections("data", engine)).toEqual(["rdf-diagrams", "diagrams"]);
       expect(optionSections("schema", engine)).toEqual(["uml-diagrams", "diagrams"]);
     }
   });
 
   it("are those of both kinds before a diagram is drawn", () => {
-    expect(optionSections(undefined, "plantuml")).toEqual(["rdf-diagrams", "uml-diagrams"]);
-    expect(optionSections(undefined, "d3")).toEqual(["rdf-diagrams", "uml-diagrams", "diagrams"]);
+    expect(optionSections(undefined, "plantuml")).toEqual(["rdf-diagrams", "uml-diagrams", "diagrams"]);
   });
 
   it("change the interactive pages too: the colors of RDF data and of UML", () => {

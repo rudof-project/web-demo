@@ -9,7 +9,7 @@ const frame = (page, box) => page.frameLocator(`${box} .diagram-image iframe`);
 const drawWith = (page, box, engine) => page.locator(`${box} select.diagram-engine`).selectOption(engine);
 const dialog = (page) => page.locator("#settings");
 const shownSections = (page) => dialog(page).locator(".settings-fields > fieldset:visible > legend");
-const INTERACTIVE = "Interactive diagrams (D3, Cytoscape, JointJS)";
+const LAYOUT = "Layout of the diagrams";
 
 // Download, in the tools of a diagram, is a menu of the formats that its
 // engine has
@@ -35,7 +35,7 @@ test.describe("Options of a diagram", () => {
     await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
     await expect(dialog(page)).toBeVisible();
     await expect(dialog(page).locator("#settings-title")).toHaveText("Options of the diagram");
-    await expect(shownSections(page)).toHaveText(["RDF diagrams"]);
+    await expect(shownSections(page)).toHaveText(["RDF diagrams", LAYOUT]);
     // Not the other settings of rudof
     await expect(dialog(page).locator(".settings-more")).toBeHidden();
     await expect(dialog(page).getByText("The configuration that rudof gets")).toBeHidden();
@@ -43,7 +43,7 @@ test.describe("Options of a diagram", () => {
 
     await drawWith(page, "#rdf-data-visual", "d3");
     await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
-    await expect(shownSections(page)).toHaveText(["RDF diagrams", INTERACTIVE]);
+    await expect(shownSections(page)).toHaveText(["RDF diagrams", LAYOUT]);
     await page.locator("#setting-rdf-visualization-literal_style-background_color").selectOption("yellow");
     await dialog(page).getByRole("button", { name: "Save" }).click();
     await expect.poll(() => page.locator("#rdf-data-visual iframe").getAttribute("srcdoc")).toContain('"fill":"yellow"');
@@ -60,11 +60,11 @@ test.describe("Options of a diagram", () => {
     await open(page, "#validate/shex");
     await page.locator("#shex-schema-visualize").click();
     await page.locator("#shex-schema-visual").getByRole("button", { name: "Options" }).click();
-    await expect(shownSections(page)).toHaveText(["UML diagrams (from ShEx)"]);
+    await expect(shownSections(page)).toHaveText(["UML diagrams (from ShEx)", LAYOUT]);
     await dialog(page).getByRole("button", { name: "Cancel" }).click();
     await drawWith(page, "#shex-schema-visual", "jointjs");
     await page.locator("#shex-schema-visual").getByRole("button", { name: "Options" }).click();
-    await expect(shownSections(page)).toHaveText(["UML diagrams (from ShEx)", INTERACTIVE]);
+    await expect(shownSections(page)).toHaveText(["UML diagrams (from ShEx)", LAYOUT]);
   });
 
   test("Reset to defaults resets only the options shown", async ({ page }) => {
@@ -201,25 +201,29 @@ test.describe("the files of a diagram", () => {
 
 // rudof 0.3.46 draws each RDF 1.2 triple term as one box, when the RDF diagrams
 // have "Triple terms as boxes"
-test("Options of RDF data draws the triple terms as boxes", async ({ page }) => {
+test("the triple terms are boxes by default, and Options can draw them as nodes", async ({ page }) => {
   await open(page, "#data/rdf");
   await setInput(page, "rdf-data", "prefix : <http://example.org/>\n:alice :knows :bob ~ :r {| :since 2020 |} .\n:carol :says <<( :bob :age 23 )>> .");
   await page.locator("#rdf-data-visualize").click();
   await drawWith(page, "#rdf-data-visual", "d3");
   const srcdoc = () => page.locator("#rdf-data-visual iframe").getAttribute("srcdoc");
   await expect.poll(srcdoc).toContain(":carol");
-  expect(await srcdoc()).not.toContain('"shape":"triple"');
+  // The page writes < as \u003c in its JSON
+  expect(await srcdoc()).toContain('"label":"\\u003c\\u003c :alice :knows :bob \\u003e\\u003e","shape":"triple"');
 
   await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
   // The edges and the direction of each engine by default
   await expect(page.locator("#setting-viz-edges")).toHaveValue("");
   await expect(page.locator("#setting-viz-direction")).toHaveValue("");
-  await page.locator("#setting-rdf-visualization-embed_triple_terms").check();
+  await expect(page.locator("#setting-rdf-visualization-embed_triple_terms")).toBeChecked();
   await page.locator("#setting-rdf-visualization-non_asserted_triple_term_style-line_style").selectOption("dotted");
   await dialog(page).getByRole("button", { name: "Save" }).click();
+  await expect.poll(srcdoc).toContain('"lineStyle":"dotted"');
 
-  // The page writes < as \u003c in its JSON
-  await expect.poll(srcdoc).toContain('"label":"\\u003c\\u003c :alice :knows :bob \\u003e\\u003e","shape":"triple"');
-  expect(await srcdoc()).toContain('"lineStyle":"dotted"');
+  // Off: a small node for each triple term
+  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+  await page.locator("#setting-rdf-visualization-embed_triple_terms").uncheck();
+  await dialog(page).getByRole("button", { name: "Save" }).click();
+  await expect.poll(srcdoc).not.toContain('"shape":"triple"');
   await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":carol" }).first()).toBeVisible();
 });

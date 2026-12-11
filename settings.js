@@ -49,7 +49,9 @@ const TRIPLE_SHAPES = [["rectangle", "Rectangle"], ["cloud", "Cloud"]];
 // Each setting: its key in the configuration (a path of keys), its label,
 // its type (boolean, number, text, iri, char, select), its default, and help.
 // A number can have a minimum (min). The settings with `page` are not in the
-// configuration of rudof: the page uses them (pageSetting).
+// configuration of rudof: the page uses them (pageSetting). A setting with
+// `rudofDefault` has another default in the page: the configuration has its
+// value when it is not the default of rudof.
 export const SETTINGS = [
   {
     title: "General",
@@ -165,7 +167,9 @@ export const SETTINGS = [
         key: "rdf.visualization.embed_triple_terms",
         label: "Triple terms as boxes",
         type: "boolean",
-        default: false,
+        // On in the page, off in rudof
+        default: true,
+        rudofDefault: false,
         help: "Each RDF 1.2 triple term is one box with its subject, an arrow with its predicate, and its object. Nested triple terms are nested boxes.",
       },
       {
@@ -195,7 +199,7 @@ export const SETTINGS = [
     ],
   },
   {
-    title: "Interactive diagrams (D3, Cytoscape, JointJS)",
+    title: "Layout of the diagrams",
     id: "diagrams",
     settings: [
       {
@@ -204,7 +208,7 @@ export const SETTINGS = [
         type: "select",
         default: "force",
         options: [["force", "Force"], ["layered", "Layered"], ["circular", "Circular"], ["radial", "Radial"]],
-        help: "Force moves the nodes until they are stable. Layered, circular and radial place the nodes with Graphviz (dot, circo, twopi), which the diagram loads from cdn.jsdelivr.net.",
+        help: "For D3, Cytoscape and JointJS. Force moves the nodes until they are stable. Layered, circular and radial place the nodes with Graphviz (dot, circo, twopi), which the diagram loads from cdn.jsdelivr.net. PlantUML always places the nodes in rows.",
       },
       {
         key: "viz.edges",
@@ -212,7 +216,7 @@ export const SETTINGS = [
         type: "select",
         default: "",
         options: [["", "Default"], ["straight", "Straight"], ["curved", "Curved"], ["spline", "Spline"], ["polyline", "Polyline"], ["orthogonal", "Orthogonal"]],
-        help: "Default: straight with the force layout, spline with the Graphviz layouts. Orthogonal and polyline also change the PlantUML diagrams.",
+        help: "Default: straight with the force layout, spline with the Graphviz layouts. PlantUML draws only orthogonal and polyline edges, and its own edges for the other values.",
       },
       {
         key: "viz.direction",
@@ -220,7 +224,7 @@ export const SETTINGS = [
         type: "select",
         default: "",
         options: [["", "Default"], ["top_to_bottom", "Top to bottom"], ["left_to_right", "Left to right"]],
-        help: "For the force and layered layouts. Default: the direction of the UML diagrams for schemas, and top to bottom for RDF data. It also changes the PlantUML diagrams.",
+        help: "For the force and layered layouts, and PlantUML. Default: the direction of the UML diagrams for schemas, and top to bottom for RDF data.",
       },
       {
         key: "viz.spacing",
@@ -229,7 +233,7 @@ export const SETTINGS = [
         min: 1,
         default: "",
         placeholder: "40",
-        help: "In pixels. Empty: 40 in the interactive diagrams, and the default of PlantUML in the PlantUML diagrams, which it also changes.",
+        help: "In pixels. Empty: 40 in the interactive diagrams, and the default of PlantUML in the PlantUML diagrams.",
       },
       { key: "viz.d3.physics", label: "D3: the nodes move (physics)", type: "boolean", default: true, help: "Without physics, the nodes of D3 stay where the layout puts them." },
     ],
@@ -339,12 +343,16 @@ export function changedValues(values) {
   return Object.fromEntries(Object.entries(values).filter(([key, value]) => byKey.has(key) && !same(value, byKey.get(key).default)));
 }
 
+// The configuration of the defaults of the page that are not those of rudof
+export const PAGE_DEFAULTS = Object.freeze(settingsConfig(emptySettings()));
+
 // The configuration of the settings, as an object of TOML tables: the
 // settings of the form, then the TOML, over them
 export function settingsConfig({ values = {}, toml = "" } = {}) {
   const config = {};
   const changed = changedValues(values);
   for (const [key, value] of Object.entries(changed)) {
+    if ("rudofDefault" in byKey.get(key)) continue; // below
     if (key === "base_iri") {
       for (const section of BASE_SECTIONS) setPath(config, `${section}.base_iri`, value);
       continue;
@@ -352,6 +360,11 @@ export function settingsConfig({ values = {}, toml = "" } = {}) {
     if (value === "") continue; // empty: rudof's default
     if (byKey.get(key).page) continue; // not for rudof
     setPath(config, key, value);
+  }
+  // The defaults of the page that are not those of rudof
+  for (const s of ALL_SETTINGS.filter((s) => "rudofDefault" in s)) {
+    const value = s.key in changed ? changed[s.key] : s.default;
+    if (!same(value, s.rudofDefault)) setPath(config, s.key, value);
   }
   // The tables that rudof reads whole
   for (const [group, defaults] of Object.entries(GROUPS)) {

@@ -234,14 +234,14 @@ source and the HTML file are the page of rudof, without these scripts.
 
 **Options**, beside **Draw with**, opens only the settings that change the
 diagram (`optionSections`): **RDF diagrams** (the colors, and the triple
-terms) for RDF data, **UML
-diagrams** for a schema, and also **Interactive diagrams** for D3, Cytoscape
-and JointJS. The other settings of rudof stay in the gear of the header.
+terms) for RDF data, or **UML diagrams** for a schema, and **Layout of the
+diagrams**, for all the engines. The other settings of rudof stay in the gear
+of the header.
 **Reset to defaults** resets only the settings shown. The colors and the UML
 settings also change the interactive diagrams.
 
-The options of the interactive diagrams are the section **Interactive
-diagrams** of the [settings](#settings). rudof (0.3.45 or later) reads them in
+The options of the layout are the section **Layout of the diagrams** of the
+[settings](#settings). rudof (0.3.45 or later) reads them in
 the `[viz]` table of its configuration, and writes them in the page of the
 diagram (`<script id="rudof-diagram-options">`, see `diagramOptions`):
 
@@ -265,12 +265,15 @@ its own default.
 ### Triple terms
 
 RDF 1.2 data can have triple terms (`<<( :s :p :o )>>`, and the reifiers of
-`~` and `{| |}`). By default, a triple term is a small node with arrows to its
-subject, predicate and object. Its shape is a rectangle when the triple is
-asserted, and a cloud when it is not. With **Triple terms as boxes** (`[rdf.visualization]
+`~` and `{| |}`). With **Triple terms as boxes** (`[rdf.visualization]
 embed_triple_terms`, rudof 0.3.46 or later), each triple term is one box with
 its subject, an arrow with its predicate, and its object. Nested triple terms
-are nested boxes. The section **RDF diagrams** of the settings has the
+are nested boxes. The page has this setting on by default, although rudof
+has it off: the page writes `embed_triple_terms = true` in the configuration,
+unless you turn it off (`rudofDefault` in `settings.js`, see `PAGE_DEFAULTS`).
+When it is off, a triple term is a small node with arrows to its subject,
+predicate and object. Its shape is a rectangle when the triple is asserted,
+and a cloud when it is not. The section **RDF diagrams** of the settings has the
 outline (rectangle or cloud: only PlantUML draws clouds), the colors and the
 line of the boxes of asserted and non-asserted triple terms.
 
@@ -697,7 +700,7 @@ the behavior of rudof in the browser, in sections:
 | ShEx validation | the maximum number of steps, the negation requirement |
 | UML diagrams | direction, lines, shadows, labels for IRIs and the properties of the labels, colors |
 | RDF diagrams | the colors of IRIs, blank nodes and literals, and the triple terms: as boxes, their outlines, colors and lines, or their shapes (RDF data converted to a diagram) |
-| Interactive diagrams (D3, Cytoscape, JointJS) | the layout, the edges, the direction, the space between nodes, the physics of D3 ([see above](#the-options-of-the-diagrams)) |
+| Layout of the diagrams | the layout, the edges, the direction, the space between nodes, the physics of D3 ([see above](#the-options-of-the-diagrams)) |
 | SPARQL queries (from ShEx) | the variable of the focus node |
 | SHACL to ShEx | target classes as `rdf:type`, blank-node shapes embedded |
 | DCTAP | delimiter, quote, flexible rows, delimiter of value shapes, base of datatypes |

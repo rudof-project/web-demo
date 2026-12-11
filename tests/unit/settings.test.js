@@ -18,6 +18,7 @@ import {
   changedCount,
   emptySettings,
   SETTINGS_KEY,
+  PAGE_DEFAULTS,
 } from "../../settings.js";
 import { BASE_CONFIG, dctapConfig } from "../../dctap.js";
 
@@ -78,15 +79,17 @@ describe("settingValue", () => {
 });
 
 describe("settingsConfig", () => {
-  it("has only the settings that are not the defaults", () => {
-    expect(settingsConfig(emptySettings())).toEqual({});
-    expect(settingsConfig({ values: { "rdf.pretty_json": true, "shex_validator.max_steps": "" }, toml: "" })).toEqual({});
-    expect(settingsConfig({ values: { "shex_validator.max_steps": 5 }, toml: "" })).toEqual({ shex_validator: { max_steps: 5 } });
+  it("has only the settings that are not the defaults, and the defaults of the page that are not those of rudof", () => {
+    // The page draws triple terms as boxes, rudof does not
+    expect(PAGE_DEFAULTS).toEqual({ rdf: { visualization: { embed_triple_terms: true } } });
+    expect(settingsConfig(emptySettings())).toEqual(PAGE_DEFAULTS);
+    expect(settingsConfig({ values: { "rdf.pretty_json": true, "shex_validator.max_steps": "" }, toml: "" })).toEqual(PAGE_DEFAULTS);
+    expect(settingsConfig({ values: { "shex_validator.max_steps": 5 }, toml: "" })).toEqual({ ...PAGE_DEFAULTS, shex_validator: { max_steps: 5 } });
   });
 
   it("gives the base IRI to the sections that read IRIs", () => {
     expect(settingsConfig({ values: { base_iri: "http://example.org/" }, toml: "" })).toEqual({
-      rdf: { base_iri: "http://example.org/" },
+      rdf: { base_iri: "http://example.org/", ...PAGE_DEFAULTS.rdf },
       shex: { base_iri: "http://example.org/" },
       service: { base_iri: "http://example.org/" },
     });
@@ -102,7 +105,7 @@ describe("settingsConfig", () => {
 
   it("writes the styles of RDF diagrams whole, with the defaults of rudof", () => {
     const config = settingsConfig({ values: { "rdf.visualization.literal_style.background_color": "light_green" }, toml: "" });
-    expect(config.rdf.visualization).toEqual({ literal_style: { line_color: "black", line_thickness: 1, background_color: "light_green", round_corner: 0 } });
+    expect(config.rdf.visualization).toEqual({ ...PAGE_DEFAULTS.rdf.visualization, literal_style: { line_color: "black", line_thickness: 1, background_color: "light_green", round_corner: 0 } });
     const rudof = new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values: { "rdf.visualization.literal_style.background_color": "light_green" }, toml: "" })));
     rudof.readData('<http://example.org/a> <http://example.org/b> "c" .', "turtle");
     expect(rudof.serializeData("plantuml")).toMatch(/\.literal \{\n\s*BackGroundColor LightGreen\n\s*LineThickness 1\n/);
@@ -161,7 +164,7 @@ describe("settingsEndpoints", () => {
 describe("the settings of endpoints", () => {
   it("are in [rdf] of the configuration, and empty is the default of rudof", () => {
     const values = { "rdf.min_request_interval_ms": 0, "rdf.max_concurrent_requests": 4, "rdf.max_nodes_per_query": "" };
-    expect(settingsConfig({ values }).rdf).toEqual({ min_request_interval_ms: 0, max_concurrent_requests: 4 });
+    expect(settingsConfig({ values }).rdf).toEqual({ ...PAGE_DEFAULTS.rdf, min_request_interval_ms: 0, max_concurrent_requests: 4 });
     expect(new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values })))).toBeTruthy();
   });
 
@@ -178,13 +181,13 @@ describe("the settings of endpoints", () => {
     expect(config.shacl).toEqual({ store_errors: true, fetch_strategy: "by-shape", prefetch_batch_size: 10 });
     expect(new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values })))).toBeTruthy();
     // The default is not written
-    expect(settingsConfig({ values: { "shacl.fetch_strategy": "on-demand" } })).toEqual({});
+    expect(settingsConfig({ values: { "shacl.fetch_strategy": "on-demand" } })).toEqual(PAGE_DEFAULTS);
     expect(() => settingValue(setting("shacl.prefetch_batch_size"), "0")).toThrow(/whole number from 1/);
   });
 
   it("have the strategy of the page, which is not in the configuration of rudof", () => {
     const values = { endpoint_strategy: "dereference" };
-    expect(settingsConfig({ values })).toEqual({});
+    expect(settingsConfig({ values })).toEqual(PAGE_DEFAULTS);
     expect(pageSetting({ values }, "endpoint_strategy")).toBe("dereference");
     expect(pageSetting(emptySettings(), "endpoint_strategy")).toBe("sparql");
   });
@@ -229,7 +232,8 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     ]) {
       expect(keys, key).toContain(key);
     }
-    expect(setting("rdf.visualization.embed_triple_terms").default).toBe(false);
+    // On in the page, off in rudof
+    expect(setting("rdf.visualization.embed_triple_terms").default).toBe(true);
     expect(setting("rdf.visualization.unasserted_triple_shape").default).toBe("cloud");
     expect(setting("rdf.visualization.asserted_triple_shape").default).toBe("rectangle");
     // The color of rudof 0.3.46
@@ -241,10 +245,15 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     expect(config.rdf.visualization.non_asserted_triple_term_style).toEqual({ line_color: "gray", line_thickness: 1, background_color: "light_gray", round_corner: 10, line_style: "dotted" });
   });
 
+  it("draw the triple terms as boxes by default, and as nodes when it is off", () => {
+    expect(boxes(page({})).map((b) => b.label)).toEqual(["<< :alice :knows :bob >>", '<< :bob :age "23"^^xsd:integer >>']);
+    // Off is the default of rudof: nothing is written
+    expect(settingsConfig({ values: { "rdf.visualization.embed_triple_terms": false } })).toEqual({});
+    expect(boxes(page({ "rdf.visualization.embed_triple_terms": false }))).toEqual([]);
+  });
+
   it("draw the triple terms as boxes, with their style", () => {
-    expect(boxes(page({}))).toEqual([]);
     const values = {
-      "rdf.visualization.embed_triple_terms": true,
       "rdf.visualization.non_asserted_triple_term_outline": "cloud",
       "rdf.visualization.non_asserted_triple_term_style.line_color": "red",
       "rdf.visualization.asserted_triple_term_style.background_color": "yellow",
@@ -273,7 +282,7 @@ describe("the settings of interactive diagrams", () => {
   });
 
   it("are in [viz] of the configuration, only when they are not the defaults", () => {
-    expect(settingsConfig({ values: { "viz.layout": "force", "viz.edges": "", "viz.direction": "", "viz.spacing": "", "viz.d3.physics": true } })).toEqual({});
+    expect(settingsConfig({ values: { "viz.layout": "force", "viz.edges": "", "viz.direction": "", "viz.spacing": "", "viz.d3.physics": true } }).viz).toBeUndefined();
     // A value that was the default before rudof 0.3.46 is written
     expect(settingsConfig({ values: { "viz.edges": "straight" } }).viz).toEqual({ edges: "straight" });
     const values = { "viz.layout": "layered", "viz.edges": "orthogonal", "viz.direction": "left_to_right", "viz.spacing": 80, "viz.d3.physics": false };

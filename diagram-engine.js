@@ -73,13 +73,13 @@ export const shexDiagram = (rudof, shape = null) => diagramOf("schema", (format,
 
 export const isDiagram = (value) => typeof value === "object" && value !== null && typeof value.plantuml === "string" && typeof value.pages === "object";
 
-// The sections of the settings (settings.js) that change a diagram of a kind
-// drawn with an engine: the colors of RDF diagrams, or the settings of UML
-// diagrams, and the options of the interactive diagrams ([viz]). Without a
-// kind (nothing drawn yet), both kinds.
+// The sections of the settings (settings.js) that change a diagram of a kind:
+// the colors of RDF diagrams, or the settings of UML diagrams, and the layout
+// of the diagrams ([viz], which PlantUML also reads). Without a kind (nothing
+// drawn yet), both kinds. The engine does not change them.
 export function optionSections(kind, engine) {
   const sections = { data: ["rdf-diagrams"], schema: ["uml-diagrams"] }[kind] ?? ["rdf-diagrams", "uml-diagrams"];
-  return isInteractive(engine) ? [...sections, "diagrams"] : sections;
+  return [...sections, "diagrams"];
 }
 
 // The source of a diagram for an engine: PlantUML, or an HTML page
