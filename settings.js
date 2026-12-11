@@ -14,16 +14,19 @@
 import { parse, stringify } from "smol-toml";
 import { COMMON_PREFIXES } from "./prefixes.js";
 
-const COLORS = ["black", "white", "gray", "red", "green", "blue", "yellow", "cyan", "light_blue", "light_green", "light_coral"];
+const COLORS = ["black", "white", "gray", "red", "green", "blue", "yellow", "cyan", "light_blue", "light_green", "light_coral", "light_gray"];
 const colorOptions = COLORS.map((c) => [c, c.replace("_", " ")]);
 
 // Tables that rudof reads as one item. A setting in one of these tables writes
-// all the table, with the defaults of rudof 0.3.27 for the other keys.
+// all the table, with the defaults of rudof for the other keys.
 export const GROUPS = {
   "shex2uml.class_skin": { background_color: "light_blue", border_color: "black", arrow_color: "black" },
   "rdf.visualization.uri_style": { line_color: "blue", line_thickness: 1, background_color: "white", round_corner: 25 },
   "rdf.visualization.bnode_style": { line_color: "blue", line_thickness: 1, background_color: "gray", round_corner: 25 },
   "rdf.visualization.literal_style": { line_color: "black", line_thickness: 1, background_color: "cyan", round_corner: 0 },
+  // The boxes of triple terms (rudof 0.3.46)
+  "rdf.visualization.asserted_triple_term_style": { line_color: "blue", line_thickness: 1, background_color: "light_blue", round_corner: 10, line_style: "normal" },
+  "rdf.visualization.non_asserted_triple_term_style": { line_color: "gray", line_thickness: 1, background_color: "light_gray", round_corner: 10, line_style: "dashed" },
 };
 
 // A color of a table of GROUPS
@@ -35,6 +38,13 @@ const groupColor = (group, key, label) => ({
   options: colorOptions,
   group,
 });
+
+// The style of the lines of a table of GROUPS
+const LINE_STYLES = [["normal", "Normal"], ["bold", "Bold"], ["dashed", "Dashed"], ["dotted", "Dotted"]];
+const groupLine = (group, label) => ({ key: `${group}.line_style`, label, type: "select", default: GROUPS[group].line_style, options: LINE_STYLES, group });
+
+// The shapes and outlines of triple terms
+const TRIPLE_SHAPES = [["rectangle", "Rectangle"], ["cloud", "Cloud"]];
 
 // Each setting: its key in the configuration (a path of keys), its label,
 // its type (boolean, number, text, iri, char, select), its default, and help.
@@ -151,6 +161,37 @@ export const SETTINGS = [
       groupColor("rdf.visualization.bnode_style", "line_color", "Border of blank nodes"),
       groupColor("rdf.visualization.literal_style", "background_color", "Background of literals"),
       groupColor("rdf.visualization.literal_style", "line_color", "Border of literals"),
+      {
+        key: "rdf.visualization.embed_triple_terms",
+        label: "Triple terms as boxes",
+        type: "boolean",
+        default: false,
+        help: "Each RDF 1.2 triple term is one box with its subject, an arrow with its predicate, and its object. Nested triple terms are nested boxes.",
+      },
+      {
+        key: "rdf.visualization.asserted_triple_term_outline",
+        label: "Outline of the boxes of asserted triple terms",
+        type: "select",
+        default: "rectangle",
+        options: TRIPLE_SHAPES,
+        help: "Only PlantUML draws clouds. The other engines draw round corners.",
+      },
+      groupColor("rdf.visualization.asserted_triple_term_style", "background_color", "Background of the boxes of asserted triple terms"),
+      groupColor("rdf.visualization.asserted_triple_term_style", "line_color", "Border of the boxes of asserted triple terms"),
+      groupLine("rdf.visualization.asserted_triple_term_style", "Line of the boxes of asserted triple terms"),
+      { key: "rdf.visualization.non_asserted_triple_term_outline", label: "Outline of the boxes of non-asserted triple terms", type: "select", default: "rectangle", options: TRIPLE_SHAPES },
+      groupColor("rdf.visualization.non_asserted_triple_term_style", "background_color", "Background of the boxes of non-asserted triple terms"),
+      groupColor("rdf.visualization.non_asserted_triple_term_style", "line_color", "Border of the boxes of non-asserted triple terms"),
+      groupLine("rdf.visualization.non_asserted_triple_term_style", "Line of the boxes of non-asserted triple terms"),
+      {
+        key: "rdf.visualization.asserted_triple_shape",
+        label: "Shape of asserted triple terms (not as boxes)",
+        type: "select",
+        default: "rectangle",
+        options: TRIPLE_SHAPES,
+        help: "Without boxes, a triple term is a small node with arrows to its subject, predicate and object.",
+      },
+      { key: "rdf.visualization.unasserted_triple_shape", label: "Shape of non-asserted triple terms (not as boxes)", type: "select", default: "cloud", options: TRIPLE_SHAPES },
     ],
   },
   {
@@ -169,17 +210,17 @@ export const SETTINGS = [
         key: "viz.edges",
         label: "Edges",
         type: "select",
-        default: "straight",
-        options: [["straight", "Straight"], ["curved", "Curved"], ["spline", "Spline"], ["polyline", "Polyline"], ["orthogonal", "Orthogonal"]],
-        help: "Orthogonal also changes the PlantUML diagrams of RDF data.",
+        default: "",
+        options: [["", "Default"], ["straight", "Straight"], ["curved", "Curved"], ["spline", "Spline"], ["polyline", "Polyline"], ["orthogonal", "Orthogonal"]],
+        help: "Default: straight with the force layout, spline with the Graphviz layouts. Orthogonal and polyline also change the PlantUML diagrams.",
       },
       {
         key: "viz.direction",
         label: "Direction",
         type: "select",
-        default: "top_to_bottom",
-        options: [["top_to_bottom", "Top to bottom"], ["left_to_right", "Left to right"]],
-        help: "For the layered layout. It also changes the PlantUML diagrams of RDF data.",
+        default: "",
+        options: [["", "Default"], ["top_to_bottom", "Top to bottom"], ["left_to_right", "Left to right"]],
+        help: "For the force and layered layouts. Default: the direction of the UML diagrams for schemas, and top to bottom for RDF data. It also changes the PlantUML diagrams.",
       },
       {
         key: "viz.spacing",
@@ -188,7 +229,7 @@ export const SETTINGS = [
         min: 1,
         default: "",
         placeholder: "40",
-        help: "In pixels. Empty: 40. It also changes the PlantUML diagrams of RDF data.",
+        help: "In pixels. Empty: 40 in the interactive diagrams, and the default of PlantUML in the PlantUML diagrams, which it also changes.",
       },
       { key: "viz.d3.physics", label: "D3: the nodes move (physics)", type: "boolean", default: true, help: "Without physics, the nodes of D3 stay where the layout puts them." },
     ],

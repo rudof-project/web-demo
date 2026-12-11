@@ -233,7 +233,8 @@ source and the HTML file are the page of rudof, without these scripts.
 ### The options of the diagrams
 
 **Options**, beside **Draw with**, opens only the settings that change the
-diagram (`optionSections`): **RDF diagrams** (the colors) for RDF data, **UML
+diagram (`optionSections`): **RDF diagrams** (the colors, and the triple
+terms) for RDF data, **UML
 diagrams** for a schema, and also **Interactive diagrams** for D3, Cytoscape
 and JointJS. The other settings of rudof stay in the gear of the header.
 **Reset to defaults** resets only the settings shown. The colors and the UML
@@ -247,17 +248,31 @@ diagram (`<script id="rudof-diagram-options">`, see `diagramOptions`):
 | Option | Values | Key |
 |--------|--------|-----|
 | Layout | **force** (default: the nodes move until they are stable), **layered**, **circular** and **radial** | `viz.layout` |
-| Edges | **straight** (default), **curved**, **spline**, **polyline** and **orthogonal** | `viz.edges` |
-| Direction | **top to bottom** (default) or **left to right**, for the layered layout | `viz.direction` |
-| Space between nodes | pixels (40 when empty) | `viz.spacing` |
+| Edges | **default** (straight with the force layout, spline with the Graphviz layouts), **straight**, **curved**, **spline**, **polyline** and **orthogonal** | `viz.edges` |
+| Direction | **default** (the direction of the UML diagrams for schemas, top to bottom for RDF data), **top to bottom** or **left to right**, for the force and layered layouts | `viz.direction` |
+| Space between nodes | pixels (when empty: 40 in the interactive diagrams, the default of PlantUML in the PlantUML diagrams) | `viz.spacing` |
 | D3: the nodes move | on (default) or off: without physics, the nodes of D3 stay where the layout puts them. The other engines do not use it. | `viz.d3.physics` |
 
 The layered, circular and radial layouts place the nodes with
 [Graphviz](https://graphviz.org/) (`dot`, `circo` and `twopi`). The page of
 the diagram loads Graphviz in WebAssembly
 ([@hpcc-js/wasm-graphviz](https://www.npmjs.com/package/@hpcc-js/wasm-graphviz))
-from jsDelivr. The direction, the orthogonal edges and the space between
-nodes also change the PlantUML diagrams of RDF data.
+from jsDelivr. The direction, the orthogonal and polyline edges and the space
+between nodes also change the PlantUML diagrams. Since rudof 0.3.46, the edges
+and the direction are unset by default: each engine and kind of diagram has
+its own default.
+
+### Triple terms
+
+RDF 1.2 data can have triple terms (`<<( :s :p :o )>>`, and the reifiers of
+`~` and `{| |}`). By default, a triple term is a small node with arrows to its
+subject, predicate and object. Its shape is a rectangle when the triple is
+asserted, and a cloud when it is not. With **Triple terms as boxes** (`[rdf.visualization]
+embed_triple_terms`, rudof 0.3.46 or later), each triple term is one box with
+its subject, an arrow with its predicate, and its object. Nested triple terms
+are nested boxes. The section **RDF diagrams** of the settings has the
+outline (rectangle or cloud: only PlantUML draws clouds), the colors and the
+line of the boxes of asserted and non-asserted triple terms.
 
 When you save the settings, the page draws again the diagrams that it shows:
 rudof writes them again with the new options. The browser keeps the options
@@ -681,7 +696,7 @@ the behavior of rudof in the browser, in sections:
 | Endpoints | the time between two requests, the requests at the same time, the nodes in one query, how SHACL gets the data of an endpoint (node by node or shape by shape), and how validations get the data of the nodes ([see above](#the-limits-of-the-requests)) |
 | ShEx validation | the maximum number of steps, the negation requirement |
 | UML diagrams | direction, lines, shadows, labels for IRIs and the properties of the labels, colors |
-| RDF diagrams | the colors of IRIs, blank nodes and literals (RDF data converted to a diagram) |
+| RDF diagrams | the colors of IRIs, blank nodes and literals, and the triple terms: as boxes, their outlines, colors and lines, or their shapes (RDF data converted to a diagram) |
 | Interactive diagrams (D3, Cytoscape, JointJS) | the layout, the edges, the direction, the space between nodes, the physics of D3 ([see above](#the-options-of-the-diagrams)) |
 | SPARQL queries (from ShEx) | the variable of the focus node |
 | SHACL to ShEx | target classes as `rdf:type`, blank-node shapes embedded |

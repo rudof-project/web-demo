@@ -3,7 +3,7 @@
 // pages send their drawing to the demo (diagram-export.js).
 
 import { readFile } from "node:fs/promises";
-import { test, expect, open } from "./fixtures.js";
+import { test, expect, open, setInput } from "./fixtures.js";
 
 const frame = (page, box) => page.frameLocator(`${box} .diagram-image iframe`);
 const drawWith = (page, box, engine) => page.locator(`${box} select.diagram-engine`).selectOption(engine);
@@ -197,4 +197,29 @@ test.describe("the files of a diagram", () => {
     const html = await download(page, page.locator("#rdf-result"), "HTML");
     expect(html.name).toBe("rdf-cytoscape.html");
   });
+});
+
+// rudof 0.3.46 draws each RDF 1.2 triple term as one box, when the RDF diagrams
+// have "Triple terms as boxes"
+test("Options of RDF data draws the triple terms as boxes", async ({ page }) => {
+  await open(page, "#data/rdf");
+  await setInput(page, "rdf-data", "prefix : <http://example.org/>\n:alice :knows :bob ~ :r {| :since 2020 |} .\n:carol :says <<( :bob :age 23 )>> .");
+  await page.locator("#rdf-data-visualize").click();
+  await drawWith(page, "#rdf-data-visual", "d3");
+  const srcdoc = () => page.locator("#rdf-data-visual iframe").getAttribute("srcdoc");
+  await expect.poll(srcdoc).toContain(":carol");
+  expect(await srcdoc()).not.toContain('"shape":"triple"');
+
+  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+  // The edges and the direction of each engine by default
+  await expect(page.locator("#setting-viz-edges")).toHaveValue("");
+  await expect(page.locator("#setting-viz-direction")).toHaveValue("");
+  await page.locator("#setting-rdf-visualization-embed_triple_terms").check();
+  await page.locator("#setting-rdf-visualization-non_asserted_triple_term_style-line_style").selectOption("dotted");
+  await dialog(page).getByRole("button", { name: "Save" }).click();
+
+  // The page writes < as \u003c in its JSON
+  await expect.poll(srcdoc).toContain('"label":"\\u003c\\u003c :alice :knows :bob \\u003e\\u003e","shape":"triple"');
+  expect(await srcdoc()).toContain('"lineStyle":"dotted"');
+  await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":carol" }).first()).toBeVisible();
 });

@@ -201,23 +201,81 @@ describe("the sections of the settings of diagrams", () => {
   });
 });
 
+// Since rudof 0.3.46, [rdf.visualization] can draw each RDF 1.2 triple term
+// as one box (embed_triple_terms), with its own style and outline
+describe("the settings of the triple terms of RDF diagrams", () => {
+  const DATA = "prefix : <http://example.org/>\n:alice :knows :bob ~ :r {| :since 2020 |} .\n:carol :says <<( :bob :age 23 )>> .";
+  const page = (values) => {
+    const rudof = new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values })));
+    rudof.readData(DATA, "turtle");
+    return JSON.parse(rudof.serializeData("html", "d3").match(/<script id="rudof-diagram-data" type="application\/json">([^<]*)<\/script>/)[1]);
+  };
+  const boxes = (diagram) => diagram.nodes.filter((n) => n.shape === "triple");
+
+  it("are in the section of RDF diagrams", () => {
+    const keys = SETTINGS.find((s) => s.id === "rdf-diagrams").settings.map((s) => s.key);
+    for (const key of [
+      "rdf.visualization.embed_triple_terms",
+      "rdf.visualization.asserted_triple_term_outline",
+      "rdf.visualization.non_asserted_triple_term_outline",
+      "rdf.visualization.asserted_triple_term_style.background_color",
+      "rdf.visualization.asserted_triple_term_style.line_color",
+      "rdf.visualization.asserted_triple_term_style.line_style",
+      "rdf.visualization.non_asserted_triple_term_style.background_color",
+      "rdf.visualization.non_asserted_triple_term_style.line_color",
+      "rdf.visualization.non_asserted_triple_term_style.line_style",
+      "rdf.visualization.asserted_triple_shape",
+      "rdf.visualization.unasserted_triple_shape",
+    ]) {
+      expect(keys, key).toContain(key);
+    }
+    expect(setting("rdf.visualization.embed_triple_terms").default).toBe(false);
+    expect(setting("rdf.visualization.unasserted_triple_shape").default).toBe("cloud");
+    expect(setting("rdf.visualization.asserted_triple_shape").default).toBe("rectangle");
+    // The color of rudof 0.3.46
+    expect(setting("rdf.visualization.non_asserted_triple_term_style.background_color").options.map(([v]) => v)).toContain("light_gray");
+  });
+
+  it("write the style of a box whole, with the defaults of rudof", () => {
+    const config = settingsConfig({ values: { "rdf.visualization.non_asserted_triple_term_style.line_style": "dotted" } });
+    expect(config.rdf.visualization.non_asserted_triple_term_style).toEqual({ line_color: "gray", line_thickness: 1, background_color: "light_gray", round_corner: 10, line_style: "dotted" });
+  });
+
+  it("draw the triple terms as boxes, with their style", () => {
+    expect(boxes(page({}))).toEqual([]);
+    const values = {
+      "rdf.visualization.embed_triple_terms": true,
+      "rdf.visualization.non_asserted_triple_term_outline": "cloud",
+      "rdf.visualization.non_asserted_triple_term_style.line_color": "red",
+      "rdf.visualization.asserted_triple_term_style.background_color": "yellow",
+    };
+    const [asserted, quoted] = boxes(page(values));
+    expect(asserted).toMatchObject({ label: "<< :alice :knows :bob >>", outline: "rectangle", fill: "yellow", stroke: "blue" });
+    expect(quoted).toMatchObject({ outline: "cloud", stroke: "red", lineStyle: "dashed" });
+  });
+});
+
 describe("the settings of interactive diagrams", () => {
   const section = SETTINGS.find((s) => s.id === "diagrams");
 
   it("are a section, with the layout, the edges, the direction, the spacing and the physics of D3", () => {
     expect(section.settings.map((s) => s.key)).toEqual(["viz.layout", "viz.edges", "viz.direction", "viz.spacing", "viz.d3.physics"]);
     expect(setting("viz.layout").options.map(([v]) => v)).toEqual(["force", "layered", "circular", "radial"]);
-    expect(setting("viz.edges").options.map(([v]) => v)).toEqual(["straight", "curved", "spline", "polyline", "orthogonal"]);
-    expect(setting("viz.direction").options.map(([v]) => v)).toEqual(["top_to_bottom", "left_to_right"]);
+    // Since rudof 0.3.46, the edges and the direction are unset by default:
+    // each engine and kind of diagram has its own default
+    expect(setting("viz.edges").options.map(([v]) => v)).toEqual(["", "straight", "curved", "spline", "polyline", "orthogonal"]);
+    expect(setting("viz.direction").options.map(([v]) => v)).toEqual(["", "top_to_bottom", "left_to_right"]);
     expect(setting("viz.layout").default).toBe("force");
-    expect(setting("viz.edges").default).toBe("straight");
-    expect(setting("viz.direction").default).toBe("top_to_bottom");
+    expect(setting("viz.edges").default).toBe("");
+    expect(setting("viz.direction").default).toBe("");
     expect(setting("viz.d3.physics").default).toBe(true);
     expect(() => settingValue(setting("viz.spacing"), "0")).toThrow(/whole number from 1/);
   });
 
   it("are in [viz] of the configuration, only when they are not the defaults", () => {
-    expect(settingsConfig({ values: { "viz.layout": "force", "viz.spacing": "", "viz.d3.physics": true } })).toEqual({});
+    expect(settingsConfig({ values: { "viz.layout": "force", "viz.edges": "", "viz.direction": "", "viz.spacing": "", "viz.d3.physics": true } })).toEqual({});
+    // A value that was the default before rudof 0.3.46 is written
+    expect(settingsConfig({ values: { "viz.edges": "straight" } }).viz).toEqual({ edges: "straight" });
     const values = { "viz.layout": "layered", "viz.edges": "orthogonal", "viz.direction": "left_to_right", "viz.spacing": 80, "viz.d3.physics": false };
     expect(settingsConfig({ values }).viz).toEqual({ layout: "layered", edges: "orthogonal", direction: "left_to_right", spacing: 80, d3: { physics: false } });
   });
