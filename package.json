@@ -21,7 +21,7 @@
     "@joint/core": "4.0.4",
     "@lezer/generator": "^1.8.1",
     "@playwright/test": "^1.63.0",
-    "@rudof/rudof": "0.3.46",
+    "@rudof/rudof": "0.3.47",
     "cytoscape": "3.30.2",
     "d3": "7.9.0",
     "jsdom": "^29.1.1",
