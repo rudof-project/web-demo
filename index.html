@@ -18,8 +18,8 @@
     } catch {}
   </script>
   <!-- The fields of the inputs of RDF data, schemas and queries, before their editors -->
-  <script type="module" crossorigin src="./assets/main-CT43Mixa.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/header-zn4L5xz5.js">
+  <script type="module" crossorigin src="./assets/main-C5eC2RvS.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/header-BJHY3qqV.js">
   <link rel="modulepreload" crossorigin href="./assets/dist-IF7i7byp.js">
   <link rel="modulepreload" crossorigin href="./assets/dist-B5stptMf.js">
   <link rel="modulepreload" crossorigin href="./assets/dctap-DBredz1z.js">
@@ -193,7 +193,7 @@
               <label for="pg-data">Property graph</label>
               <span class="format-tag" title="The only property graph format supported for now">YARS-PG</span>
             </div>
-            <textarea id="pg-data" data-example="person/data.pg" data-editor data-language="yarspg" spellcheck="false"></textarea>
+            <textarea id="pg-data" data-example="person/data.pg" data-editor data-language="yarspg" data-visual="pg" spellcheck="false"></textarea>
           </div>
           <div class="field">
             <div class="field-head">
@@ -201,11 +201,19 @@
               <select id="pg-result-format">
                 <option value="compact">YARS-PG</option>
                 <option value="json">JSON</option>
+                <option value="plantuml">Diagram</option>
               </select>
             </div>
             <div class="result converted" id="pg-result">
               <div class="result-head"><span class="verdict">Press Convert</span><span class="timing"></span></div>
               <pre class="output" id="pg-output" data-viewer="Converted property graph" data-format-select="pg-result-format"></pre>
+              <div class="diagram" hidden>
+                <div class="diagram-tools">
+                  <button class="link" data-action="source">Show PlantUML source</button>
+                  <details class="menu diagram-download" data-name="property-graph"><summary>Download</summary></details>
+                </div>
+                <div class="diagram-image"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -529,6 +537,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
               <option value="n3">N3</option>
               <option value="nquads">N-Quads</option>
               <option value="shexc" selected>ShEx (ShExC)</option>
+              <option value="shacl-diagram">Diagram</option>
               <option value="plantuml">UML diagram (via ShEx)</option>
             </select>
           </label>
@@ -668,7 +677,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
               <label for="pgschema-data">Property graph</label>
               <span class="format-tag" title="The only property graph format supported for now">YARS-PG</span>
             </div>
-            <textarea id="pgschema-data" data-example="person/data.pg" data-editor data-language="yarspg" spellcheck="false"></textarea>
+            <textarea id="pgschema-data" data-example="person/data.pg" data-editor data-language="yarspg" data-visual="pg" spellcheck="false"></textarea>
           </div>
           <div class="field">
             <textarea id="pgschema-schema" data-example="person/schema.pgs" data-input="schema" data-language="pgschema" data-label="PGSchema"></textarea>
