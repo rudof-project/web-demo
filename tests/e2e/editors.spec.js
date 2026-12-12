@@ -43,7 +43,8 @@ const COMPONENT_INPUTS = {
   schema: ["convert-schema", "shex-schema", "shacl-shapes", "dctap-schema", "pgschema-schema", "compare-schemas-1", "compare-schemas-2", "gen-schema"],
   query: ["sparql-query"],
 };
-const DRAWN = ["shex-schema", "compare-schemas-1", "compare-schemas-2"];
+// The schemas that Visualize draws: ShEx, and (rudof 0.3.48 or later) SHACL and PG-Schema
+const DRAWN = ["shex-schema", "shacl-shapes", "pgschema-schema", "compare-schemas-1", "compare-schemas-2"];
 
 test("the inputs of RDF data, schemas and queries have the same head", async ({ page }) => {
   await open(page);

@@ -93,6 +93,14 @@ describe("an input of RDF data in HTML", () => {
   });
 });
 
+describe("a property graph", () => {
+  it("is drawn when it says so (data-visual), although it is not an input of RDF data", () => {
+    const doc = page(['<textarea id="g" data-editor data-language="yarspg" data-visual="pg"></textarea>', '<textarea id="t" data-editor data-language="typemap"></textarea>']);
+    expect(visualOf(doc.getElementById("g"))).toBe("pg");
+    expect(visualOf(doc.getElementById("t"))).toBeUndefined();
+  });
+});
+
 describe("an input of a schema", () => {
   it("has the formats of its language", () => {
     const doc = page([
@@ -102,9 +110,9 @@ describe("an input of a schema", () => {
     expandInputs(doc);
     expect(optionsOf(doc.getElementById("s-format"))).toEqual(LANGUAGES.shex.formats);
     expect(optionsOf(doc.getElementById("sh-format"))).toEqual(RDF_FORMATS);
-    // ShEx schemas are drawn; SHACL shapes graphs not (yet)
+    // ShEx schemas are drawn, and SHACL shapes graphs (rudof 0.3.48 or later)
     expect(visualOf(doc.getElementById("s"))).toBe("shex");
-    expect(visualOf(doc.getElementById("sh"))).toBeUndefined();
+    expect(visualOf(doc.getElementById("sh"))).toBe("shacl");
     // The editor follows the menu, not a fixed language
     expect(doc.getElementById("s").dataset.language).toBeUndefined();
   });
@@ -117,6 +125,10 @@ describe("an input of a schema", () => {
     ]);
     expandInputs(doc);
     expect(doc.getElementById("p").dataset.language).toBe("pgschema");
+    // PG-Schemas are drawn (rudof 0.3.48 or later); DCTAP profiles not
+    expect(visualOf(doc.getElementById("p"))).toBe("pgschema");
+    expect(visualOf(doc.getElementById("d"))).toBeUndefined();
+    expect(visualOf(doc.getElementById("q"))).toBeUndefined();
     expect(head(doc, "p").querySelector(".format-tag").textContent).toBe("PGSchemaC");
     expect(doc.getElementById("d").dataset.language).toBe("dctap");
     expect(head(doc, "d").querySelector(".format-tag")).toBeNull();

@@ -154,11 +154,13 @@ export function inputsOf(doc, ...kinds) {
 }
 
 // How an input is drawn by Visualize: "rdf" (RDF data), "shex" (a ShEx
-// schema), or undefined
+// schema), "shacl" (a SHACL shapes graph), "pgschema" (a PG-Schema), the
+// value of data-visual (such as "pg", a property graph), or undefined
 export function visualOf(textarea) {
   if (textarea.dataset.visual) return textarea.dataset.visual;
   if (textarea.dataset.input === "rdf") return "rdf";
-  if (textarea.dataset.input === "schema" && textarea.dataset.inputLanguage === "shex") return "shex";
+  // ShEx schemas, and (rudof 0.3.48 or later) SHACL shapes graphs and PG-Schemas
+  if (textarea.dataset.input === "schema" && ["shex", "shacl", "pgschema"].includes(textarea.dataset.inputLanguage)) return textarea.dataset.inputLanguage;
   return undefined;
 }
 

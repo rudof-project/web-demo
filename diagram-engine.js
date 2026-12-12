@@ -1,6 +1,7 @@
 // The engines that draw the diagrams of the page: RDF data, ShEx schemas (and
-// the UML of the other schemas, through ShEx) and the subgraphs that a
-// validation read.
+// the UML of the other schemas, through ShEx), the subgraphs that a
+// validation read, and (since rudof 0.3.48) property graphs, PG-Schemas and
+// SHACL shapes graphs.
 //
 // - PlantUML (the default): rudof writes the diagram in PlantUML, and
 //   PlantUML draws it as an SVG image (demo.js).
@@ -11,7 +12,9 @@
 //   double-click a box to open its IRI.
 //
 // A diagram has the source of each engine: { kind, plantuml, pages: { d3, … }
-// }. Its kind is "data" (RDF data) or "schema" (a UML diagram).
+// }. Its kind is "data" (RDF data), "schema" (a UML diagram of ShEx), "pg"
+// (a property graph), "pgschema" (a PG-Schema) or "shacl" (a SHACL shapes
+// graph).
 // Thus another engine shows the same diagram without a new run, even when the
 // session of rudof has other data now. The browser keeps the engine chosen.
 
@@ -71,14 +74,29 @@ export const dataDiagram = (rudof) => diagramOf("data", (format, engine) => rudo
 // shapes
 export const shexDiagram = (rudof, shape = null) => diagramOf("schema", (format, engine) => rudof.serializeCurrentShex(format, shape, engine));
 
+// The diagram of the property graph of a session of rudof (read in the pg
+// format): a box for each node and each edge (rudof 0.3.48 or later)
+export const pgDiagram = (rudof) => diagramOf("pg", (format, engine) => rudof.serializeData(format, engine));
+
+// The diagram of the PG-Schema of a session of rudof: a box for each node
+// type and each edge type (rudof 0.3.48 or later)
+export const pgschemaDiagram = (rudof) => diagramOf("pgschema", (format, engine) => rudof.serializePgschema(format, engine));
+
+// The diagram of the SHACL shapes graph of a session of rudof: a box for each
+// shape, with its targets and property shapes (rudof 0.3.48 or later)
+export const shaclDiagram = (rudof) => diagramOf("shacl", (format, engine) => rudof.serializeShacl(format, engine));
+
 export const isDiagram = (value) => typeof value === "object" && value !== null && typeof value.plantuml === "string" && typeof value.pages === "object";
 
 // The sections of the settings (settings.js) that change a diagram of a kind:
-// the colors of RDF diagrams, or the settings of UML diagrams, and the layout
-// of the diagrams ([viz], which PlantUML also reads). Without a kind (nothing
-// drawn yet), both kinds. The engine does not change them.
+// the colors of RDF diagrams, the settings of UML diagrams, of property graph
+// diagrams (also for PG-Schemas) or of SHACL diagrams, and the layout of the
+// diagrams ([viz], which PlantUML also reads). Without a kind (nothing drawn
+// yet), all kinds. The engine does not change them.
+const KIND_SECTIONS = { data: "rdf-diagrams", schema: "uml-diagrams", pg: "pg-diagrams", pgschema: "pg-diagrams", shacl: "shacl-diagrams" };
+
 export function optionSections(kind, engine) {
-  const sections = { data: ["rdf-diagrams"], schema: ["uml-diagrams"] }[kind] ?? ["rdf-diagrams", "uml-diagrams"];
+  const sections = KIND_SECTIONS[kind] ? [KIND_SECTIONS[kind]] : [...new Set(Object.values(KIND_SECTIONS))];
   return [...sections, "diagrams"];
 }
 

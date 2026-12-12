@@ -5,10 +5,12 @@
 // rudof converts some languages to others (SHACL and DCTAP to ShEx), and draws
 // diagrams and writes queries from ShEx. Thus the conversions to ShEx, UML and
 // SPARQL go through ShEx (ShExJ). For the other conversions, rudof writes the
-// schema that it read in a different format. What rudof cannot do yet is in
+// schema that it read in a different format. Since rudof 0.3.48, rudof also
+// draws SHACL shapes graphs and PG-Schemas directly (Diagram), without ShEx.
+// What rudof cannot do yet is in
 // CONVERSIONS, marked as not available, so that the page can show it.
 
-import { shexDiagram } from "./diagram-engine.js";
+import { shexDiagram, shaclDiagram, pgschemaDiagram } from "./diagram-engine.js";
 
 // The formats of RDF data: [value, label]
 export const RDF_FORMATS = [
@@ -76,15 +78,16 @@ export const TARGETS = {
     ],
   },
   uml: { label: "UML diagram", formats: [["plantuml", "PlantUML", true]] },
+  diagram: { label: "Diagram", formats: [["plantuml", "PlantUML", true]] },
   sparql: { label: "SPARQL query", formats: [["sparql", "SPARQL", true]] },
 };
 
 // What rudof can convert each language to
 export const CONVERSIONS = {
   shex: ["shex", "uml", "sparql"],
-  shacl: ["shacl", "shex", "uml", "sparql"],
+  shacl: ["shacl", "shex", "diagram", "uml", "sparql"],
   dctap: ["dctap", "shex", "uml", "sparql"],
-  pgschema: ["pgschema"],
+  pgschema: ["pgschema", "diagram"],
 };
 
 export function canConvert(from, to, format) {
@@ -174,6 +177,7 @@ export function convertSchema(rudof, shexSession, source, { to, format }) {
   if (to === "shacl") return rudof.serializeShacl(format);
   if (to === "dctap") return rudof.serializeDctap(format === "dctap-json" ? "json" : "internal");
   if (to === "pgschema") return rudof.serializePgschema("compact");
+  if (to === "diagram") return source.language === "shacl" ? shaclDiagram(rudof) : pgschemaDiagram(rudof);
   // A ShEx schema to ShEx or UML: from the schema read (with its imports)
   if (source.language === "shex" && to === "uml") return shexDiagram(rudof);
   if (source.language === "shex" && to === "shex") return rudof.serializeCurrentShex(format);

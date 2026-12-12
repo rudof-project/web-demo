@@ -64,7 +64,7 @@ describe("the conversions rudof can do", () => {
     const result = convert(language, to, format);
     const text = typeof result === "string" ? result : result.plantuml;
     expect(text.trim().length).toBeGreaterThan(0);
-    if (to === "uml") expect(text).toMatch(/^@startuml/);
+    if (to === "uml" || to === "diagram") expect(text).toMatch(/^@startuml/);
     if (to === "sparql") expect(text).toMatch(/SELECT/);
   });
 
@@ -72,6 +72,22 @@ describe("the conversions rudof can do", () => {
     const diagram = convert(language, "uml", "plantuml");
     expect(isDiagram(diagram)).toBe(true);
     for (const engine of ["d3", "cytoscape", "jointjs"]) expect(diagramSource(diagram, engine), engine).toMatch(/^<!DOCTYPE html>/);
+  });
+
+  // Since rudof 0.3.48, rudof draws SHACL shapes graphs and PG-Schemas
+  // directly, without ShEx
+  it.each([
+    ["shacl", "shacl", 'class ":PersonShape"'],
+    ["pgschema", "pgschema", 'class "PersonType : Person"'],
+  ])("%s → Diagram is the diagram of rudof for the schema, for each engine", (language, kind, box) => {
+    expect(canConvert(language, "diagram", "plantuml")).toBe(true);
+    const diagram = convert(language, "diagram", "plantuml");
+    expect(isDiagram(diagram)).toBe(true);
+    expect(diagram.kind).toBe(kind);
+    expect(diagram.plantuml).toContain(box);
+    for (const engine of ["d3", "cytoscape", "jointjs"]) expect(diagramSource(diagram, engine), engine).toMatch(/^<!DOCTYPE html>/);
+    expect(targetLabel({ to: "diagram", format: "plantuml" })).toBe("Diagram");
+    expect(asSource({ to: "diagram", format: "plantuml" })).toBeUndefined();
   });
 
   it("the ShEx of a SHACL schema and of a DCTAP profile has their shapes", () => {
@@ -95,6 +111,8 @@ describe("the conversions rudof can't do yet", () => {
     ["dctap", "shacl"],
     ["pgschema", "shex"],
     ["pgschema", "uml"],
+    ["shex", "diagram"],
+    ["dctap", "diagram"],
   ])("%s → %s is not available", (from, to) => {
     expect(canConvert(from, to)).toBe(false);
     expect(() => convert(from, to, TARGETS[to].formats[0][0])).toThrow(/can't convert .* yet/);

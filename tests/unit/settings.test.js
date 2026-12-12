@@ -1,6 +1,7 @@
 // The settings of rudof (settings.js): their values, the configuration they
 // make, which rudof reads, and how the browser keeps them.
 
+import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { parse } from "smol-toml";
 import { Rudof, RudofConfig } from "@rudof/rudof";
@@ -19,6 +20,7 @@ import {
   emptySettings,
   SETTINGS_KEY,
   PAGE_DEFAULTS,
+  GROUPS,
 } from "../../settings.js";
 import { BASE_CONFIG, dctapConfig } from "../../dctap.js";
 
@@ -277,6 +279,69 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     const [asserted, quoted] = boxes(page(values));
     expect(asserted).toMatchObject({ label: "<< :alice :knows :bob >>", outline: "rectangle", fill: "yellow", stroke: "blue" });
     expect(quoted).toMatchObject({ outline: "cloud", stroke: "red", lineStyle: "dashed" });
+  });
+});
+
+// Since rudof 0.3.48, rudof draws property graphs and PG-Schemas
+// ([pg.visualization]) and SHACL shapes graphs ([shacl.visualization])
+describe("the settings of property graph and SHACL diagrams", () => {
+  const ex = (name) => readFileSync(new URL(`../../examples/person/${name}`, import.meta.url), "utf8");
+  const rudofWith = (values) => {
+    const rudof = new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values })));
+    rudof.readData(ex("data.pg"), "pg");
+    rudof.readPgschema(ex("schema.pgs"));
+    rudof.readShacl(ex("shapes.ttl"), "turtle");
+    return rudof;
+  };
+
+  it("are sections, with the colors and lines of the boxes, and the identifiers", () => {
+    const keys = (id) => SETTINGS.find((s) => s.id === id).settings.map((s) => s.key);
+    expect(keys("pg-diagrams")).toEqual([
+      "pg.visualization.show_ids",
+      "pg.visualization.node_style.background_color",
+      "pg.visualization.node_style.line_color",
+      "pg.visualization.node_style.line_style",
+      "pg.visualization.edge_style.background_color",
+      "pg.visualization.edge_style.line_color",
+      "pg.visualization.edge_style.line_style",
+    ]);
+    expect(keys("shacl-diagrams")).toEqual([
+      "shacl.visualization.shape_style.background_color",
+      "shacl.visualization.shape_style.line_color",
+      "shacl.visualization.shape_style.line_style",
+      "shacl.visualization.logical_style.background_color",
+      "shacl.visualization.logical_style.line_color",
+      "shacl.visualization.logical_style.line_style",
+    ]);
+    // The defaults of rudof
+    expect(setting("pg.visualization.show_ids").default).toBe(true);
+    expect(GROUPS["pg.visualization.node_style"]).toEqual({ line_color: "blue", line_thickness: 1, background_color: "light_blue", round_corner: 0, line_style: "normal" });
+    expect(GROUPS["pg.visualization.edge_style"]).toEqual({ line_color: "red", line_thickness: 1, background_color: "light_coral", round_corner: 0, line_style: "normal" });
+    expect(GROUPS["shacl.visualization.shape_style"]).toEqual({ line_color: "green", line_thickness: 1, background_color: "light_green", round_corner: 0, line_style: "normal" });
+    expect(GROUPS["shacl.visualization.logical_style"]).toEqual({ line_color: "black", line_thickness: 1, background_color: "white", round_corner: 0, line_style: "normal" });
+  });
+
+  it("are not in the configuration when they are the defaults", () => {
+    const config = settingsConfig({ values: {} });
+    expect(config.pg).toBeUndefined();
+    expect(config.shacl?.visualization).toBeUndefined();
+  });
+
+  it("change the diagrams of property graphs, PG-Schemas and shapes graphs", () => {
+    const defaults = rudofWith({});
+    expect(defaults.serializeData("plantuml")).toContain('class "alice : Person"');
+    const rudof = rudofWith({
+      "pg.visualization.show_ids": false,
+      "pg.visualization.edge_style.background_color": "yellow",
+      "shacl.visualization.shape_style.line_style": "dashed",
+    });
+    const pg = rudof.serializeData("plantuml");
+    expect(pg).not.toContain("alice : Person");
+    expect(pg).toContain('class "Person"');
+    expect(pg).toMatch(/\.pg_edge \{\s*BackGroundColor Yellow/);
+    expect(rudof.serializePgschema("plantuml")).not.toContain("PersonType : Person");
+    expect(rudof.serializeShacl("plantuml")).not.toBe(defaults.serializeShacl("plantuml"));
+    expect(settingsConfig({ values: { "pg.visualization.show_ids": false } })).toEqual({ ...PAGE_DEFAULTS, pg: { visualization: { show_ids: false } } });
   });
 });
 

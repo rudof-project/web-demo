@@ -27,6 +27,11 @@ export const GROUPS = {
   // The boxes of triple terms (rudof 0.3.46)
   "rdf.visualization.asserted_triple_term_style": { line_color: "blue", line_thickness: 1, background_color: "light_blue", round_corner: 10, line_style: "normal" },
   "rdf.visualization.non_asserted_triple_term_style": { line_color: "gray", line_thickness: 1, background_color: "light_gray", round_corner: 10, line_style: "dashed" },
+  // The boxes of property graphs and PG-Schemas, and of SHACL shapes graphs (rudof 0.3.48)
+  "pg.visualization.node_style": { line_color: "blue", line_thickness: 1, background_color: "light_blue", round_corner: 0, line_style: "normal" },
+  "pg.visualization.edge_style": { line_color: "red", line_thickness: 1, background_color: "light_coral", round_corner: 0, line_style: "normal" },
+  "shacl.visualization.shape_style": { line_color: "green", line_thickness: 1, background_color: "light_green", round_corner: 0, line_style: "normal" },
+  "shacl.visualization.logical_style": { line_color: "black", line_thickness: 1, background_color: "white", round_corner: 0, line_style: "normal" },
 };
 
 // A color of a table of GROUPS
@@ -203,6 +208,37 @@ export const SETTINGS = [
         help: "Without boxes, a triple term is a small node with arrows to its subject, predicate and object.",
       },
       { key: "rdf.visualization.unasserted_triple_shape", label: "Shape of non-asserted triple terms (not as boxes)", type: "select", default: "cloud", options: TRIPLE_SHAPES },
+    ],
+  },
+  {
+    title: "Property graph diagrams",
+    id: "pg-diagrams",
+    settings: [
+      {
+        key: "pg.visualization.show_ids",
+        label: "Show the identifiers",
+        type: "boolean",
+        default: true,
+        help: "Each box shows the identifier of its node or edge, or the name of its type, before the labels (n1 : Person). When it is off, the box shows the labels only.",
+      },
+      groupColor("pg.visualization.node_style", "background_color", "Background of nodes"),
+      groupColor("pg.visualization.node_style", "line_color", "Border of nodes"),
+      groupLine("pg.visualization.node_style", "Line of nodes"),
+      groupColor("pg.visualization.edge_style", "background_color", "Background of edges"),
+      groupColor("pg.visualization.edge_style", "line_color", "Border of edges"),
+      groupLine("pg.visualization.edge_style", "Line of edges"),
+    ],
+  },
+  {
+    title: "SHACL diagrams",
+    id: "shacl-diagrams",
+    settings: [
+      groupColor("shacl.visualization.shape_style", "background_color", "Background of shapes"),
+      groupColor("shacl.visualization.shape_style", "line_color", "Border of shapes"),
+      groupLine("shacl.visualization.shape_style", "Line of shapes"),
+      groupColor("shacl.visualization.logical_style", "background_color", "Background of sh:or, sh:and, sh:xone, sh:not"),
+      groupColor("shacl.visualization.logical_style", "line_color", "Border of sh:or, sh:and, sh:xone, sh:not"),
+      groupLine("shacl.visualization.logical_style", "Line of sh:or, sh:and, sh:xone, sh:not"),
     ],
   },
   {

@@ -26,7 +26,7 @@ import { DATA_MODES, DATA_KINDS, SCHEMA_LANGUAGES, SHEX_FORMATS, dataVerdict, di
 import { GENERATE_LANGUAGES, GENERATE_TARGETS, GENERATE_MANIFEST, generateCatalog, generateData, validateWith, serializeGenerated, generatedFile } from "./generate.js";
 import { INPUT_KINDS, inputsOf, visualOf, exampleText, extractionOf } from "./inputs.js";
 import { rdfInput, isHtml, extractionLabel } from "./html-data.js";
-import { ENGINES, readEngine, storeEngine, engineLabel, isInteractive, dataDiagram, shexDiagram, isDiagram, diagramSource, diagramFile, optionSections } from "./diagram-engine.js";
+import { ENGINES, readEngine, storeEngine, engineLabel, isInteractive, dataDiagram, shexDiagram, pgDiagram, pgschemaDiagram, shaclDiagram, isDiagram, diagramSource, diagramFile, optionSections } from "./diagram-engine.js";
 import { exportFormats, exportName, withExport, requestExport, svgToPng, dataUrlBlob } from "./diagram-export.js";
 import { devDependencies } from "./package.json";
 
@@ -60,10 +60,19 @@ const last = {};
 // tab, if the tab does not run on the data of the page.
 const ENDPOINT_TABS = ["shex", "shacl", "dctap", "sparql"];
 // The inputs of RDF data, schemas and queries (inputs.js). All of them can
-// also come from a URL (input-source.js). The RDF data and the ShEx schemas
-// also have Visualize, which draws them.
+// also come from a URL (input-source.js). The RDF data, the ShEx schemas and
+// (rudof 0.3.48 or later) the SHACL shapes graphs, the PG-Schemas and the
+// property graphs (data-visual="pg") also have Visualize, which draws them.
 const URL_INPUTS = inputsOf(document, ...INPUT_KINDS);
-const VISUAL_INPUTS = Object.fromEntries(URL_INPUTS.map((id) => [id, visualOf($(id))]).filter(([, kind]) => kind));
+const VISUAL_INPUTS = Object.fromEntries([...document.querySelectorAll("textarea[id]")].map((t) => [t.id, visualOf(t)]).filter(([, kind]) => kind));
+// The title of Visualize, for each kind of input
+const VISUAL_TITLES = {
+  rdf: "Show the RDF data as a diagram",
+  shex: "Show the ShEx schema as a UML diagram",
+  shacl: "Show the SHACL shapes graph as a diagram",
+  pgschema: "Show the PG-Schema as a diagram",
+  pg: "Show the property graph as a diagram",
+};
 
 // The engine that draws the diagrams (diagram-engine.js): the same for all
 // of them. The browser keeps it.
@@ -707,9 +716,11 @@ function plantumlSvg(source) {
 // The diagram being drawn in each result box, so that only the last one is shown.
 const diagrams = new WeakMap();
 
-// Inputs as diagrams: Visualize, next to the RDF data and the ShEx schema,
-// shows a diagram of the input instead of its editor. rudof writes the input
-// (serializeData and serializeCurrentShex), and the engine chosen draws it.
+// Inputs as diagrams: Visualize, next to the RDF data, the schemas (ShEx,
+// SHACL, PG-Schema) and the property graphs, shows a diagram of the input
+// instead of its editor. rudof writes the input (serializeData,
+// serializeCurrentShex, serializeShacl, serializePgschema), and the engine
+// chosen draws it.
 // Edit shows the editor again. The diagram of the RDF data of a tab also shows
 // the RDF data added to the tab. The diagrams of the other RDF inputs
 // (Compare, the target declarations of SHACL) show only that input. An input
@@ -725,7 +736,7 @@ function setupVisualInputs() {
       className: "secondary small visualize",
       id: `${id}-visualize`,
       textContent: "Visualize",
-      title: kind === "rdf" ? "Show the RDF data as a diagram" : "Show the ShEx schema as a UML diagram",
+      title: VISUAL_TITLES[kind],
     });
     button.addEventListener("click", () => setVisual(id, !field.classList.contains("visual")));
     head.insertBefore(button, head.querySelector("select") ?? null);
@@ -750,7 +761,7 @@ async function setVisual(id, visual) {
   field.classList.toggle("visual", visual);
   box.hidden = !visual;
   button.textContent = visual ? "Edit" : "Visualize";
-  button.title = visual ? "Edit the input again" : VISUAL_INPUTS[id] === "rdf" ? "Show the RDF data as a diagram" : "Show the ShEx schema as a UML diagram";
+  button.title = visual ? "Edit the input again" : VISUAL_TITLES[VISUAL_INPUTS[id]];
   button.setAttribute("aria-pressed", String(visual));
   if (!visual) {
     forgetDiagram(box); // a diagram still being drawn is not shown
@@ -768,7 +779,24 @@ async function setVisual(id, visual) {
     const rudof = session(`${id}-visual`);
     rudof.resetAll();
     let diagram;
-    if (VISUAL_INPUTS[id] === "rdf") {
+    const kind = VISUAL_INPUTS[id];
+    if (kind === "pg") {
+      rudof.readData($(id).value, "pg");
+      diagram = pgDiagram(rudof);
+    } else if (kind === "pgschema") {
+      rudof.readPgschema($(id).value);
+      diagram = pgschemaDiagram(rudof);
+    } else if (kind === "shacl") {
+      // The shapes graph of the SHACL tab, as the validation reads it: with
+      // the target declarations, or the shapes of the RDF data
+      if (id === "shacl-shapes") {
+        if (shapesOfData()) readTabData(rudof, "shacl");
+        readShaclShapes(rudof);
+      } else {
+        rudof.readShacl($(id).value, $(`${id}-format`).value);
+      }
+      diagram = shaclDiagram(rudof);
+    } else if (kind === "rdf") {
       const tab = id.match(/^(\w+)-data$/)?.[1];
       if (DATA_TABS.includes(tab)) readTabData(rudof, tab);
       else rudof.readData(...dataInput(id));
@@ -1839,7 +1867,7 @@ function serializeRdf() {
   return output;
 }
 
-// Property graph data, written back in YARS-PG or as JSON.
+// Property graph data, written back in YARS-PG, as JSON, or as a diagram.
 function convertPg() {
   const rudof = session("pg");
   const start = performance.now();
@@ -1857,8 +1885,10 @@ function convertPg() {
 }
 
 function serializePg() {
+  const format = $("pg-result-format").value;
   last.pg.verdict = `${last.pg.size}YARS-PG → ${label("pg-result-format")}`;
-  return session("pg").serializeData($("pg-result-format").value);
+  // A diagram, with a box for each node and edge (rudof 0.3.48 or later)
+  return format === "plantuml" ? pgDiagram(session("pg")) : session("pg").serializeData(format);
 }
 
 // SPARQL queries. The result formats depend on the kind of query: SELECT gives
@@ -2093,7 +2123,8 @@ function serializeSchema(language) {
     }
     return rudof.serializeCurrentShex(format);
   }
-  // SHACL
+  // SHACL. rudof draws it (rudof 0.3.48 or later), or the UML of its ShEx
+  if (format === "shacl-diagram") return shaclDiagram(rudof);
   if (format === "shexc") return shaclToShex("shexc");
   if (format === "plantuml") {
     const shex = session("shacl-shex");

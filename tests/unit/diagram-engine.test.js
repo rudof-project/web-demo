@@ -16,6 +16,9 @@ import {
   storeEngine,
   dataDiagram,
   shexDiagram,
+  pgDiagram,
+  pgschemaDiagram,
+  shaclDiagram,
   isDiagram,
   diagramSource,
   diagramFile,
@@ -193,6 +196,62 @@ describe("the options of the interactive pages", () => {
 });
 
 // Options, in the tools of a diagram, opens only the settings that change it
+// Since rudof 0.3.48, rudof draws property graphs (serializeData of pg
+// data), PG-Schemas (serializePgschema) and SHACL shapes graphs
+// (serializeShacl), with PlantUML and the interactive engines.
+describe("the diagram of a property graph", () => {
+  const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
+  rudof.readData(read("examples/person/data.pg"), "pg");
+  const diagram = pgDiagram(rudof);
+
+  it("has a box for each node and edge, with its labels and keys", () => {
+    expect(diagram.kind).toBe("pg");
+    expect(diagram.plantuml).toContain('class "alice : Person"');
+    expect(diagram.plantuml).toContain('class "k1 : knows"');
+    expect(diagram.plantuml).toContain("name: Alice");
+  });
+
+  it.each(["d3", "cytoscape", "jointjs"])("with %s, is an HTML page with the graph", (engine) => {
+    const page = diagramSource(diagram, engine);
+    expect(page).toMatch(/^<!DOCTYPE html>/);
+    expect(page).toContain("alice : Person");
+  });
+});
+
+describe("the diagram of a PG-Schema", () => {
+  const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
+  rudof.readPgschema(read("examples/person/schema.pgs"));
+  const diagram = pgschemaDiagram(rudof);
+
+  it("has a box for each node type and edge type", () => {
+    expect(diagram.kind).toBe("pgschema");
+    expect(diagram.plantuml).toContain('class "PersonType : Person"');
+    expect(diagram.plantuml).toContain('class "KnowsType : knows"');
+    expect(diagram.plantuml).toContain("OPTIONAL birthDate: DATE");
+  });
+
+  it.each(["d3", "cytoscape", "jointjs"])("with %s, is an HTML page with the schema", (engine) => {
+    expect(diagramSource(diagram, engine)).toContain("PersonType : Person");
+  });
+});
+
+describe("the diagram of a SHACL shapes graph", () => {
+  const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
+  rudof.readShacl(read("examples/person/shapes.ttl"), "turtle");
+  const diagram = shaclDiagram(rudof);
+
+  it("has a box for each shape, with its targets and property shapes", () => {
+    expect(diagram.kind).toBe("shacl");
+    expect(diagram.plantuml).toContain('class ":PersonShape"');
+    expect(diagram.plantuml).toContain("targetClass=:Person");
+    expect(diagram.plantuml).toContain(":name : xsd:string");
+  });
+
+  it.each(["d3", "cytoscape", "jointjs"])("with %s, is an HTML page with the shapes", (engine) => {
+    expect(diagramSource(diagram, engine)).toContain(":PersonShape");
+  });
+});
+
 describe("the settings of a diagram", () => {
   it("know whether it shows RDF data or a schema", () => {
     expect(dataDiagram(person()).kind).toBe("data");
@@ -209,7 +268,28 @@ describe("the settings of a diagram", () => {
   });
 
   it("are those of both kinds before a diagram is drawn", () => {
-    expect(optionSections(undefined, "plantuml")).toEqual(["rdf-diagrams", "uml-diagrams", "diagrams"]);
+    expect(optionSections(undefined, "plantuml")).toEqual(["rdf-diagrams", "uml-diagrams", "pg-diagrams", "shacl-diagrams", "diagrams"]);
+  });
+
+  it("are the settings of property graph diagrams for property graphs and PG-Schemas, and of SHACL diagrams for shapes graphs", () => {
+    for (const engine of ["plantuml", "d3"]) {
+      expect(optionSections("pg", engine)).toEqual(["pg-diagrams", "diagrams"]);
+      expect(optionSections("pgschema", engine)).toEqual(["pg-diagrams", "diagrams"]);
+      expect(optionSections("shacl", engine)).toEqual(["shacl-diagrams", "diagrams"]);
+    }
+  });
+
+  it("change the diagrams of property graphs, PG-Schemas and SHACL shapes graphs", () => {
+    const toml = `${BASE_CONFIG}\n[pg.visualization]\nshow_ids = false\n[pg.visualization.node_style]\nline_color = "black"\nline_thickness = 1\nbackground_color = "yellow"\nround_corner = 0\nline_style = "normal"\n[shacl.visualization.shape_style]\nline_color = "red"\nline_thickness = 1\nbackground_color = "light_gray"\nround_corner = 10\nline_style = "normal"\n`;
+    const rudof = new Rudof(RudofConfig.fromToml(toml));
+    rudof.readData(read("examples/person/data.pg"), "pg");
+    rudof.readPgschema(read("examples/person/schema.pgs"));
+    rudof.readShacl(read("examples/person/shapes.ttl"), "turtle");
+    const pg = pgDiagram(rudof).plantuml;
+    expect(pg).not.toContain("alice : Person");
+    expect(pg).toMatch(/\.pg_node \{\s*BackGroundColor Yellow/);
+    expect(pgschemaDiagram(rudof).plantuml).not.toContain("PersonType : Person");
+    expect(shaclDiagram(rudof).plantuml).toMatch(/\.shacl_shape \{\s*BackGroundColor LightGray/);
   });
 
   it("change the interactive pages too: the colors of RDF data and of UML", () => {

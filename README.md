@@ -48,8 +48,10 @@ and its example:
 `inputs.js` runs before `codemirror-setup.js` makes the editors. It makes the
 head of each input. The head has the label, the elements of the field with
 `data-head`, and the menu of the formats (`<id>-format`) or the name of the
-only format. Then each input gets **Text | URL** (see below). The RDF data and
-the ShEx schemas also get **Visualize**, which draws them.
+only format. Then each input gets **Text | URL** (see below). The RDF data, the
+ShEx schemas, the SHACL shapes graphs and the PG-Schemas also get
+**Visualize**, which draws them (`visualOf`). A textarea with
+`data-visual="pg"` (the property graphs) gets it too.
 
 - `data-input="rdf"`: RDF data, in the RDF formats or in HTML (`DATA_FORMATS`
   of [`html-data.js`](html-data.js)). These inputs are the RDF data of the
@@ -154,14 +156,25 @@ queries](#the-inputs-of-rdf-data-schemas-and-queries)).
 
 ## Inputs as diagrams
 
-**Visualize** is next to the format menu of two types of inputs:
+**Visualize** is next to the format menu of these inputs:
 
 - The inputs of RDF data: the RDF data of the RDF, ShEx, SHACL, DCTAP and
   SPARQL tabs, the target declarations of SHACL and the two inputs of Compare.
 - The ShEx schemas: the schema of the ShEx tab and the two schemas of Compare.
+- The SHACL shapes graph of the SHACL tab (rudof 0.3.48 or later). Each
+  shape is a box with its targets and a line for each property shape, such as
+  `:name : xsd:string ?`. The diagram has the shapes that the validation
+  reads: with the target declarations, or the shapes of the RDF data when
+  there is no shapes graph.
+- The PG-Schema of the PGSchema tab (rudof 0.3.48 or later). Each node type
+  and each edge type is a box with its name, its labels and its properties.
+- The property graphs of the Property graph and PGSchema tabs (rudof 0.3.48
+  or later). Each node and each edge is a box with its identifier, its labels
+  and its keys with their values.
 
 **Visualize** shows a diagram of the input instead of its editor. rudof writes
-the diagram (`serializeData` and `serializeCurrentShex`), and the engine that
+the diagram (`serializeData`, `serializeCurrentShex`, `serializeShacl` and
+`serializePgschema`), and the engine that
 you choose draws it, as for the UML diagrams of the results (see
 [Diagrams](#diagrams)). Then the button changes to **Edit**, which shows the
 editor again.
@@ -180,9 +193,10 @@ editor again.
 
 The page draws diagrams in four places: **Visualize** of the inputs (above),
 **Visualize** of the subgraph that a validation read (see
-[Read triples](#read-triples)), the **Diagram** format of the RDF tab, and the
-**UML diagram** of a schema (the Schema tab, and the schemas of the ShEx,
-SHACL and DCTAP tabs). The menu **Draw with**, in the tools of each diagram,
+[Read triples](#read-triples)), the **Diagram** format of the RDF and Property
+graph tabs, the **UML diagram** of a schema (the Schema tab, and the schemas
+of the ShEx, SHACL and DCTAP tabs), and the **Diagram** of a SHACL shapes graph
+or a PG-Schema (the Schema tab, and the schema of the SHACL tab). The menu **Draw with**, in the tools of each diagram,
 selects the engine that draws it
 ([`diagram-engine.js`](diagram-engine.js)):
 
@@ -234,11 +248,23 @@ source and the HTML file are the page of rudof, without these scripts.
 
 **Options**, beside **Draw with**, opens only the settings that change the
 diagram (`optionSections`): **RDF diagrams** (the colors, and the triple
-terms) for RDF data, or **UML diagrams** for a schema, and **Layout of the
-diagrams**, for all the engines. The other settings of rudof stay in the gear
+terms) for RDF data, **UML diagrams** for a UML diagram of ShEx, **Property
+graph diagrams** for a property graph or a PG-Schema, or **SHACL diagrams**
+for a SHACL shapes graph, and **Layout of the diagrams**, for all the
+engines. The other settings of rudof stay in the gear
 of the header.
 **Reset to defaults** resets only the settings shown. The colors and the UML
 settings also change the interactive diagrams.
+
+Since rudof 0.3.48, the section **Property graph diagrams** has the
+`[pg.visualization]` table: **Show the identifiers** (`show_ids`: `n1 :
+Person`, or only `Person`), and the background, border and line of the boxes
+of nodes and node types (`node_style`) and of edges and edge types
+(`edge_style`). The section **SHACL diagrams** has the `[shacl.visualization]`
+table: the background, border and line of the boxes of shapes
+(`shape_style`) and of `sh:or`, `sh:and`, `sh:xone` and `sh:not`
+(`logical_style`). The page writes each style whole, as the other styles
+(`GROUPS` in `settings.js`).
 
 The options of the layout are the section **Layout of the diagrams** of the
 [settings](#settings). rudof (0.3.45 or later) reads them in
@@ -348,17 +374,21 @@ that text.
 
 The **Schema** section (between Data and Validate) converts a schema in ShEx,
 SHACL, DCTAP or PGSchema. It converts the schema to a different format, to a
-different schema language, to a UML diagram or to a SPARQL query.
-[`schema-convert.js`](schema-convert.js) has the conversions of each language:
+different schema language, to a diagram, to a UML diagram or to a SPARQL
+query. [`schema-convert.js`](schema-convert.js) has the conversions of each
+language:
 
-| From \ To | ShEx | SHACL | DCTAP | PGSchema | UML | SPARQL |
-|---|---|---|---|---|---|---|
-| ShEx | ✓ | – | – | – | ✓ | ✓ |
-| SHACL | ✓ | ✓ | – | – | ✓ | ✓ |
-| DCTAP | ✓ | – | ✓ | – | ✓ | ✓ |
-| PGSchema | – | – | – | ✓ | – | – |
+| From \ To | ShEx | SHACL | DCTAP | PGSchema | Diagram | UML | SPARQL |
+|---|---|---|---|---|---|---|---|
+| ShEx | ✓ | – | – | – | – | ✓ | ✓ |
+| SHACL | ✓ | ✓ | – | – | ✓ | ✓ | ✓ |
+| DCTAP | ✓ | – | ✓ | – | – | ✓ | ✓ |
+| PGSchema | – | – | – | ✓ | ✓ | – | – |
 
-The conversions to ShEx, UML and SPARQL go through ShEx (ShExJ). For SHACL,
+The conversions to ShEx, UML and SPARQL go through ShEx (ShExJ). **Diagram**
+(rudof 0.3.48 or later) is the diagram that rudof draws of the SHACL shapes
+graph or the PG-Schema itself (`serializeShacl` and `serializePgschema`),
+without ShEx. The SHACL tab also has it, beside **UML diagram (via ShEx)**. For SHACL,
 DCTAP and PGSchema, rudof writes the schema again as it reads it: DCTAP as
 text or JSON, and PGSchema as text. rudof 0.3.25 cannot write DCTAP CSV or
 PGSchemaC. The menus show the conversions that rudof cannot do (–) with the
@@ -709,6 +739,8 @@ the behavior of rudof in the browser, in sections:
 | ShEx validation | the maximum number of steps, the negation requirement |
 | UML diagrams | direction, lines, shadows, labels for IRIs and the properties of the labels, colors |
 | RDF diagrams | the colors of IRIs, blank nodes and literals, and the triple terms: as boxes, their outlines, colors and lines, or their shapes (RDF data converted to a diagram) |
+| Property graph diagrams | the identifiers, and the colors and lines of the boxes of nodes and edges (property graphs and PG-Schemas) |
+| SHACL diagrams | the colors and lines of the boxes of shapes and of `sh:or`, `sh:and`, `sh:xone`, `sh:not` |
 | Layout of the diagrams | the layout, the edges, the direction, the space between nodes, the physics of D3 ([see above](#the-options-of-the-diagrams)) |
 | SPARQL queries (from ShEx) | the variable of the focus node |
 | SHACL to ShEx | target classes as `rdf:type`, blank-node shapes embedded |
