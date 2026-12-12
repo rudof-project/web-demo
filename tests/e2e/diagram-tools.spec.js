@@ -227,3 +227,20 @@ test("the triple terms are boxes by default, and Options can draw them as nodes"
   await expect.poll(srcdoc).not.toContain('"shape":"triple"');
   await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":carol" }).first()).toBeVisible();
 });
+
+// rudof 0.3.47 can draw a reifier as the triple term that it reifies
+test("Options of RDF data merges the reifiers with their triple terms", async ({ page }) => {
+  await open(page, "#data/rdf");
+  await setInput(page, "rdf-data", "prefix : <http://example.org/>\n:alice :knows :bob ~ :r {| :since 2020 |} .");
+  await page.locator("#rdf-data-visualize").click();
+  await drawWith(page, "#rdf-data-visual", "d3");
+  const srcdoc = () => page.locator("#rdf-data-visual iframe").getAttribute("srcdoc");
+  await expect.poll(srcdoc).toContain('"label":":r"');
+  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+  await expect(page.locator("#setting-rdf-visualization-merge_reifiers")).not.toBeChecked();
+  await page.locator("#setting-rdf-visualization-merge_reifiers").check();
+  await dialog(page).getByRole("button", { name: "Save" }).click();
+  await expect.poll(srcdoc).not.toContain('"label":":r"');
+  expect(await srcdoc()).toContain('"label":":since"');
+  await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":since" }).first()).toBeVisible();
+});

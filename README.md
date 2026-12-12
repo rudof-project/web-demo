@@ -277,6 +277,15 @@ and a cloud when it is not. The section **RDF diagrams** of the settings has the
 outline (rectangle or cloud: only PlantUML draws clouds), the colors and the
 line of the boxes of asserted and non-asserted triple terms.
 
+With **Reifiers as their triple terms** (`[rdf.visualization]
+merge_reifiers`, rudof 0.3.47 or later), a reifier is drawn as the triple
+term that it reifies: the triples of the reifier (for example the annotations
+of `{| |}`) start or end at the triple term, and the reifier node and its
+`rdf:reifies` arrow are not drawn. It works with or without boxes. rudof keeps
+the reifier node when the reifier reifies more than one triple term, when the
+triple term has more than one reifier, or when the reifier is in a triple
+term. This setting is off by default, as in rudof.
+
 When you save the settings, the page draws again the diagrams that it shows:
 rudof writes them again with the new options. The browser keeps the options
 with the other settings.

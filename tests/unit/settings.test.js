@@ -219,6 +219,7 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     const keys = SETTINGS.find((s) => s.id === "rdf-diagrams").settings.map((s) => s.key);
     for (const key of [
       "rdf.visualization.embed_triple_terms",
+      "rdf.visualization.merge_reifiers",
       "rdf.visualization.asserted_triple_term_outline",
       "rdf.visualization.non_asserted_triple_term_outline",
       "rdf.visualization.asserted_triple_term_style.background_color",
@@ -250,6 +251,21 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     // Off is the default of rudof: nothing is written
     expect(settingsConfig({ values: { "rdf.visualization.embed_triple_terms": false } })).toEqual({});
     expect(boxes(page({ "rdf.visualization.embed_triple_terms": false }))).toEqual([]);
+  });
+
+  // rudof 0.3.47
+  it("draw a reifier as the triple term that it reifies, when Merge reifiers is on", () => {
+    expect(setting("rdf.visualization.merge_reifiers").default).toBe(false);
+    const labels = (values) => page(values).nodes.map((n) => n.label);
+    for (const embed of [true, false]) {
+      expect(labels({ "rdf.visualization.embed_triple_terms": embed }), `embedded: ${embed}`).toContain(":r");
+      const merged = page({ "rdf.visualization.embed_triple_terms": embed, "rdf.visualization.merge_reifiers": true });
+      expect(merged.nodes.map((n) => n.label), `embedded: ${embed}`).not.toContain(":r");
+      // :since starts at the triple term
+      const since = merged.edges.find((e) => e.label === ":since");
+      expect(merged.nodes.find((n) => n.id === since.source).label).toMatch(/:alice :knows :bob|^\s*$/);
+    }
+    expect(settingsConfig({ values: { "rdf.visualization.merge_reifiers": true } }).rdf.visualization.merge_reifiers).toBe(true);
   });
 
   it("draw the triple terms as boxes, with their style", () => {

@@ -173,6 +173,13 @@ export const SETTINGS = [
         help: "Each RDF 1.2 triple term is one box with its subject, an arrow with its predicate, and its object. Nested triple terms are nested boxes.",
       },
       {
+        key: "rdf.visualization.merge_reifiers",
+        label: "Reifiers as their triple terms",
+        type: "boolean",
+        default: false,
+        help: "A reifier (as in {| … |}) is drawn as the triple term that it reifies: its arrows start or end at the triple term, without the reifier node. rudof keeps the node when the reifier reifies several triple terms, or a triple term has several reifiers.",
+      },
+      {
         key: "rdf.visualization.asserted_triple_term_outline",
         label: "Outline of the boxes of asserted triple terms",
         type: "select",
