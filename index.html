@@ -18,12 +18,12 @@
     } catch {}
   </script>
   <!-- The fields of the inputs of RDF data, schemas and queries, before their editors -->
-  <script type="module" crossorigin src="./assets/main-C5eC2RvS.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/header-BJHY3qqV.js">
+  <script type="module" crossorigin src="./assets/main-Cnjjv9S0.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/header-BCnlJqP3.js">
   <link rel="modulepreload" crossorigin href="./assets/dist-IF7i7byp.js">
   <link rel="modulepreload" crossorigin href="./assets/dist-B5stptMf.js">
   <link rel="modulepreload" crossorigin href="./assets/dctap-DBredz1z.js">
-  <link rel="stylesheet" crossorigin href="./assets/header-BMiATURQ.css">
+  <link rel="stylesheet" crossorigin href="./assets/header-FQ6tEAiS.css">
 </head>
 
 <body>
@@ -87,7 +87,7 @@
     <p class="intro">
       Convert RDF data and property graphs between formats, validate them with
       <strong>ShEx</strong>, <strong>SHACL</strong>, <strong>DCTAP</strong> or <strong>PGSchema</strong>,
-      generate synthetic data from their schemas, query RDF data with <strong>SPARQL</strong>, and compare RDF graphs and schemas.
+      generate synthetic data from their schemas, query RDF data with <strong>SPARQL</strong>, infer new triples with <strong>SHACL 1.2 rules</strong> or <strong>SPARQL 1.2 RL</strong>, and compare RDF graphs and schemas.
       Everything runs in your browser: rudof is compiled to WebAssembly, and
       nothing you type is sent anywhere, except the queries to the SPARQL endpoint you give.
       <span id="status" class="status loading" role="status">Loading rudof…</span>
@@ -125,6 +125,7 @@
         <button role="tab" id="tab-validate" aria-controls="panel-validate" aria-selected="false"
           tabindex="-1">Validate</button>
         <button role="tab" id="tab-query" aria-controls="panel-query" aria-selected="false" tabindex="-1">Query</button>
+        <button role="tab" id="tab-infer" aria-controls="panel-infer" aria-selected="false" tabindex="-1">Infer</button>
         <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Compare</button>
         <button role="tab" id="tab-generate" aria-controls="panel-generate" aria-selected="false"
           tabindex="-1">Generate</button>
@@ -486,6 +487,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
             <label title="Only the evidences of shapes, not of each constraint"><input type="checkbox" id="shacl-evidences-shapes" checked> of shapes only</label>
           </span>
           <label class="inline" title="Count the triples that the validation reads, and show the subgraph they make"><input type="checkbox" id="shacl-read-triples"> Read triples</label>
+          <label class="inline" title="Show the triples that the SHACL 1.2 inference rules of the shapes graph infer from the data"><input type="checkbox" id="shacl-inferred-show"> Inferred triples</label>
           <span class="shortcut">Ctrl + Enter</span>
         </div>
         <div class="result" id="shacl-result" hidden>
@@ -525,6 +527,24 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
             </div>
             <pre id="shacl-read-triples-output" data-viewer="Subgraph read" data-format-select="shacl-read-triples-format"></pre>
           </details>
+        </div>
+        <!-- The triples that the SHACL 1.2 rules of the shapes graph infer
+             (rudof 0.3.49 or later): only when "Inferred triples" is checked -->
+        <div class="result inferred-result" id="shacl-inferred" hidden>
+          <div class="result-head"><span class="verdict"></span>
+            <label class="inline">Format
+              <select id="shacl-inferred-format">
+                <option value="turtle">Turtle</option>
+                <option value="ntriples">N-Triples</option>
+                <option value="rdfxml">RDF/XML</option>
+                <option value="jsonld">JSON-LD</option>
+                <option value="trig">TriG</option>
+                <option value="n3">N3</option>
+                <option value="nquads">N-Quads</option>
+              </select>
+            </label>
+          </div>
+          <pre class="output" id="shacl-inferred-output" data-viewer="Inferred triples" data-format-select="shacl-inferred-format"></pre>
         </div>
         <div class="toolbar schema-tools">
           <label class="inline">Convert the schema to
@@ -774,6 +794,49 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
           <pre class="output" id="sparql-output" data-viewer="Query result" data-format-select="sparql-result-format"></pre>
           <div class="csv-output" hidden></div>
           <div class="table-output" hidden></div>
+        </div>
+      </section>
+    </section>
+
+    <!-- Infer: rules applied to RDF data, which infer new triples (infer.js) -->
+    <section id="panel-infer" role="tabpanel" aria-labelledby="tab-infer" class="section" hidden>
+      <!-- The engines share their panel: each chooses the engine of the rules -->
+      <div class="tabs subtabs" role="tablist" aria-label="Rule engine">
+        <button role="tab" id="tab-infer-shacl" aria-controls="panel-inference" data-panel="inference" data-select="inference-engine" data-value="shacl" aria-selected="true">SHACL 1.2 rules</button>
+        <button role="tab" id="tab-infer-srl" aria-controls="panel-inference" data-panel="inference" data-select="inference-engine" data-value="srl" aria-selected="false" tabindex="-1">SPARQL 1.2 RL</button>
+      </div>
+
+      <section id="panel-inference" role="tabpanel" aria-labelledby="tab-infer-shacl" class="panel">
+        <div class="inputs two">
+          <div class="field">
+            <textarea id="inference-data" data-example="person/data.ttl" data-input="rdf" data-label="RDF data"></textarea>
+          </div>
+          <div class="field">
+            <select data-head id="inference-engine" aria-label="Rule engine" hidden>
+              <option value="shacl">SHACL 1.2 rules</option>
+              <option value="srl">SPARQL 1.2 RL</option>
+            </select>
+            <textarea id="inference-rules" data-example="person/rules.ttl" data-input="rules" data-label="Rules"></textarea>
+          </div>
+        </div>
+        <div class="toolbar">
+          <button class="primary" id="inference-validate" disabled>Apply</button>
+          <label class="inline">Result format
+            <select id="inference-result-format">
+              <option value="turtle">Turtle</option>
+              <option value="ntriples">N-Triples</option>
+              <option value="rdfxml">RDF/XML</option>
+              <option value="jsonld">JSON-LD</option>
+              <option value="trig">TriG</option>
+              <option value="n3">N3</option>
+              <option value="nquads">N-Quads</option>
+            </select>
+          </label>
+          <span class="shortcut">Ctrl + Enter</span>
+        </div>
+        <div class="result" id="inference-result" hidden>
+          <div class="result-head"><span class="verdict"></span><span class="timing"></span></div>
+          <pre class="output" id="inference-output" data-viewer="Inferred triples" data-format-select="inference-result-format"></pre>
         </div>
       </section>
     </section>

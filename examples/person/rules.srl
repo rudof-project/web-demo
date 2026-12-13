@@ -1,0 +1,5 @@
+PREFIX : <http://example.org/>
+
+# Each person is an agent, and knows the people who know them
+RULE { ?x a :Agent } WHERE { ?x a :Person }
+RULE { ?y :knows ?x } WHERE { ?x :knows ?y }

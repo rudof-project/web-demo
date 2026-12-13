@@ -1,0 +1,19 @@
+prefix : <http://example.org/>
+prefix sh: <http://www.w3.org/ns/shacl#>
+prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+
+# Each person is an agent, and knows the people who know them
+:PersonRules a sh:NodeShape ;
+  sh:targetClass :Person ;
+  sh:rule :AgentRule , :KnowsRule .
+
+:AgentRule a sh:TripleRule ;
+  sh:predicate rdf:type ;
+  sh:object :Agent .
+
+:KnowsRule a sh:SPARQLRule ;
+  sh:construct """
+    PREFIX : <http://example.org/>
+    CONSTRUCT { ?other :knows $this }
+    WHERE { $this :knows ?other }
+  """ .
