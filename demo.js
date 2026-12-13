@@ -23,6 +23,7 @@ import { setupInputSources, setSource, setText, isUrlSource, urlOf, resolvedUrlO
 import { startLog, loggingFetch, logSummary, logTime, limitsText, renderQueries, isStopping } from "./endpoint-log.js";
 import { LANGUAGES, TARGETS, DEFAULT_TARGET, canConvert, readSchema as readAnySchema, readShexSchema, hasShexImports, hasRelativeImports, convertSchema, sourceLabel, targetLabel, asSource } from "./schema-convert.js";
 import { DATA_MODES, DATA_KINDS, SCHEMA_LANGUAGES, SHEX_FORMATS, dataVerdict, differencesView, compactTerm, shapeIri } from "./compare.js";
+import { INFER_ENGINES, rulesFormats, readRules, inferredTriples, countTriples, inferVerdict } from "./infer.js";
 import { GENERATE_LANGUAGES, GENERATE_TARGETS, GENERATE_MANIFEST, generateCatalog, generateData, validateWith, serializeGenerated, generatedFile } from "./generate.js";
 import { INPUT_KINDS, inputsOf, visualOf, exampleText, extractionOf } from "./inputs.js";
 import { rdfInput, isHtml, extractionLabel } from "./html-data.js";
@@ -479,6 +480,8 @@ setupDiagramEngines();
 // The menus of the Compare tab, which the inputs of a permalink choose in
 setupCompare();
 setupGenerate();
+setupInfer();
+setupShaclInferred();
 restoreInputs();
 // The examples of Generate, and the first one, unless a permalink gave the
 // schema
@@ -1778,6 +1781,43 @@ function serializeShacl() {
   return session("shacl").serializeShaclValidationResults(format);
 }
 
+// The triples that the SHACL 1.2 inference rules of the shapes graph infer
+// from the data of the last validation (rudof 0.3.49 or later). The box shows
+// only when "Inferred triples" is checked: most shapes graphs have no rules.
+// rudof runs the rules again, in the session of the validation.
+function showShaclInferred() {
+  const box = $("shacl-inferred");
+  box.hidden = !$("shacl-inferred-show").checked || !last.shacl;
+  if (box.hidden) return;
+  const verdict = box.querySelector(".verdict");
+  const output = $("shacl-inferred-output");
+  try {
+    const rudof = session("shacl");
+    const triples = countTriples(inferredTriples(rudof, "shacl", "ntriples"));
+    verdict.textContent = triples
+      ? `${count(triples, "triple")} inferred by the SHACL 1.2 rules of the shapes graph`
+      : "No triples inferred: the shapes graph has no SHACL 1.2 rules, or they infer nothing new";
+    output.textContent = triples ? inferredTriples(rudof, "shacl", $("shacl-inferred-format").value) : "";
+    output.hidden = !triples;
+    box.dataset.kind = "ok";
+  } catch (e) {
+    verdict.textContent = "The inferred triples can't be shown";
+    output.textContent = e.message ?? String(e);
+    output.hidden = false;
+    box.dataset.kind = "error";
+  }
+}
+
+function setupShaclInferred() {
+  for (const id of ["shacl-inferred-show", "shacl-inferred-format"]) {
+    $(id).addEventListener("change", () => {
+      showShaclInferred();
+      // Not while the page restores a permalink, before it shows its tab
+      if (last.shacl) updatePermalink();
+    });
+  }
+}
+
 function validatePgschema() {
   const rudof = session("pgschema");
   const start = performance.now();
@@ -2458,6 +2498,61 @@ function setupGenerate() {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Infer: rules applied to the RDF data of the tab, which infer new triples
+// (infer.js, rudof 0.3.49 or later). The tabs of the engines (SHACL 1.2 rules,
+// SPARQL 1.2 RL) share their panel and choose the engine (the hidden menu
+// inference-engine). The result is only the inferred triples.
+
+function setupInfer() {
+  const engine = $("inference-engine");
+  const formats = $("inference-rules-format");
+  let shown = engine.value;
+  const fillFormats = () => {
+    formats.replaceChildren(...rulesFormats(engine.value).map(([value, text]) => new Option(text, value)));
+    // The editor highlights the rules in their format
+    formats.dispatchEvent(new Event("change"));
+  };
+  engine.addEventListener("change", () => {
+    if (engine.value === shown) return;
+    // The example of the other engine, unless the rules were edited or come
+    // from a URL
+    const rules = $("inference-rules").value;
+    if (!isUrlSource("inference-rules") && (!rules.trim() || rules === exampleText(INFER_ENGINES[shown].example))) {
+      setInputText("inference-rules", exampleText(INFER_ENGINES[engine.value].example));
+    }
+    shown = engine.value;
+    fillFormats();
+    // The engine of a permalink selects its tab
+    const tab = document.querySelector(`#panel-infer [role="tab"][data-value="${engine.value}"]`);
+    if (tab && tab.getAttribute("aria-selected") !== "true") selectTab(tab);
+  });
+  fillFormats();
+}
+
+function applyRules() {
+  const rudof = session("inference");
+  const start = performance.now();
+  rudof.resetAll();
+  rudof.resetRules();
+  readTabData(rudof, "inference");
+  const engine = $("inference-engine").value;
+  try {
+    readRules(rudof, engine, $("inference-rules").value, $("inference-rules-format").value);
+  } catch (e) {
+    throw new Error(`The rules can't be read: ${e.message ?? e}`, { cause: e });
+  }
+  const triples = countTriples(inferredTriples(rudof, engine, "ntriples"));
+  return { kind: "ok", millis: performance.now() - start, engine, triples, verdict: inferVerdict(triples, engine, label("inference-result-format")) };
+}
+
+function serializeInference() {
+  const { engine, triples } = last.inference;
+  // The verdict names the format, which may have just changed
+  last.inference.verdict = inferVerdict(triples, engine, label("inference-result-format"));
+  return inferredTriples(session("inference"), engine, $("inference-result-format").value);
+}
+
 const validators = {
   convert: { validate: readConvertSource, serialize: serializeConversion },
   shex: { validate: validateShex, serialize: serializeShex },
@@ -2471,6 +2566,7 @@ const validators = {
   "compare-data": { validate: compareRdfData, serialize: serializeCompareData },
   "compare-schemas": { validate: compareSchemasOf, serialize: () => last["compare-schemas"].report },
   gen: { validate: generateTab, serialize: serializeGenerateTab },
+  inference: { validate: applyRules, serialize: serializeInference },
 };
 // PGSchema has one syntax, PGSchemaC, which rudof cannot write yet.
 for (const language of ["shex", "shacl"]) {
@@ -2739,6 +2835,7 @@ async function run(prefix) {
     delete last[prefix];
     showError(prefix, e);
   } finally {
+    if (prefix === "shacl") showShaclInferred();
     log?.finish();
   }
   updateConvertButtons();

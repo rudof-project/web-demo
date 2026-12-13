@@ -71,6 +71,9 @@ export const PANELS = {
       "evidences-shapes": "shacl-evidences-shapes",
       "read-triples": "shacl-read-triples",
       "read-triples-format": "shacl-read-triples-format",
+      // The triples that the SHACL 1.2 rules infer (rudof 0.3.49 or later)
+      inferred: "shacl-inferred-show",
+      "inferred-format": "shacl-inferred-format",
       "result-format": "shacl-result-format",
       "schema-result-format": "shacl-schema-result-format",
     },
@@ -117,6 +120,20 @@ export const PANELS = {
       endpoint: "sparql-endpoint",
       "endpoint-data": "sparql-endpoint-data",
       "result-format": "sparql-result-format",
+    },
+  },
+  // Infer (rudof 0.3.49 or later): the engine first, as it sets the formats
+  // of the rules
+  inference: {
+    section: "infer",
+    params: {
+      engine: "inference-engine",
+      data: "inference-data",
+      "data-format": "inference-data-format",
+      "data-extraction": "inference-data-extraction",
+      rules: "inference-rules",
+      "rules-format": "inference-rules-format",
+      "result-format": "inference-result-format",
     },
   },
   "compare-data": {
@@ -203,7 +220,7 @@ export function unpackParams(params) {
 // The tab of parameters without a fragment: the first one with a parameter
 // only it has, or the RDF converter for data alone. Links of shex.js
 // (?schema=…&data=…&shape-map=…) open the ShEx tab.
-const DISTINCTIVE = [["data2", "compare-data"], ["schema2", "compare-schemas"], ["to", "convert"], ["dctap", "dctap"], ["shape-map", "shex"], ["shapes", "shacl"], ["type-map", "pgschema"], ["query", "sparql"], ["endpoint", "sparql"], ["schema", "shex"], ["data", "rdf"]];
+const DISTINCTIVE = [["data2", "compare-data"], ["schema2", "compare-schemas"], ["to", "convert"], ["dctap", "dctap"], ["shape-map", "shex"], ["shapes", "shacl"], ["type-map", "pgschema"], ["rules", "inference"], ["query", "sparql"], ["endpoint", "sparql"], ["schema", "shex"], ["data", "rdf"]];
 
 export function panelOfParams(params) {
   const names = new Set([...params.keys()].map(baseName));

@@ -24,6 +24,8 @@
 //   fills it, or the textarea refers to its own menu (data-format-select, an
 //   element with data-head).
 // - data-input="query": a query, in data-language (sparql).
+// - data-input="rules": the rules of the Infer tab (infer.js). The page fills
+//   the menu of their formats with the formats of the rule engine chosen.
 //
 // The example of an input is a file in examples/
 // (data-example="person/data.ttl"). All the tabs use the same examples.
@@ -60,7 +62,7 @@ export function fillExamples(doc = document) {
   }
 }
 
-export const INPUT_KINDS = ["rdf", "schema", "query"];
+export const INPUT_KINDS = ["rdf", "schema", "query", "rules"];
 
 // The languages of queries, and their formats: [value, label]
 export const QUERY_LANGUAGES = { sparql: { label: "SPARQL", formats: [["sparql", "SPARQL"]] } };

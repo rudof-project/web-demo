@@ -9,6 +9,7 @@ const INPUTS = [
   "rdf-data", "pg-data", "convert-schema", "convert-prefixes", "shex-data", "shex-schema", "shex-shapemap", "shacl-data", "shacl-shapes", "shacl-targets",
   "dctap-data", "dctap-schema", "dctap-shapemap", "dctap-prefixes",
   "pgschema-data", "pgschema-schema", "pgschema-typemap", "gen-schema", "gen-data", "gen-config", "sparql-data", "sparql-query",
+  "inference-data", "inference-rules",
   "compare-data-1", "compare-data-2", "compare-schemas-1", "compare-schemas-2",
   // The settings of rudof, in their dialog
   "settings-toml",
@@ -39,9 +40,11 @@ test.describe("the page", () => {
 // Each input has its label and Text | URL. It also has Visualize when the page
 // can draw it.
 const COMPONENT_INPUTS = {
-  rdf: ["rdf-data", "shex-data", "shacl-data", "shacl-targets", "dctap-data", "sparql-data", "compare-data-1", "compare-data-2"],
+  rdf: ["rdf-data", "shex-data", "shacl-data", "shacl-targets", "dctap-data", "sparql-data", "inference-data", "compare-data-1", "compare-data-2"],
   schema: ["convert-schema", "shex-schema", "shacl-shapes", "dctap-schema", "pgschema-schema", "compare-schemas-1", "compare-schemas-2", "gen-schema"],
   query: ["sparql-query"],
+  // The rules of Infer (rudof 0.3.49 or later)
+  rules: ["inference-rules"],
 };
 // The schemas that Visualize draws: ShEx, and (rudof 0.3.48 or later) SHACL and PG-Schema
 const DRAWN = ["shex-schema", "shacl-shapes", "pgschema-schema", "compare-schemas-1", "compare-schemas-2"];

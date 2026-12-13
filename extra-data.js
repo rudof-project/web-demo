@@ -1,5 +1,5 @@
-// More RDF data in a tab. Below the RDF data of the RDF, ShEx, SHACL, DCTAP
-// and SPARQL tabs, "Add RDF data" adds one more editor with its own format.
+// More RDF data in a tab. Below the RDF data of the RDF, ShEx, SHACL, DCTAP,
+// SPARQL and Infer tabs, "Add RDF data" adds one more editor with its own format.
 // rudof merges all the data (readData with merge) before it converts,
 // validates or queries it.
 
@@ -7,7 +7,7 @@ import { elementIn as el } from "./dom.js";
 import { setupEditors, editorFor } from "./codemirror-setup.js";
 import { expandInput, extractionOf } from "./inputs.js";
 
-export const DATA_TABS = ["rdf", "shex", "shacl", "dctap", "sparql"];
+export const DATA_TABS = ["rdf", "shex", "shacl", "dctap", "sparql", "inference"];
 
 // The editors added to each tab: [{ block, textarea, select }]
 const extras = new Map(DATA_TABS.map((prefix) => [prefix, []]));

@@ -35,6 +35,8 @@ export const FORMATS = {
   compact: "yarspg",
   pgschema: "pgschema",
   typemap: "typemap",
+  // SPARQL 1.2 RL rules (RULE { … } WHERE { … }), highlighted as SPARQL
+  srl: "sparql",
   // The settings of rudof (rudof.toml)
   toml: "toml",
   // RDF data in HTML: Microdata, RDFa and JSON-LD (in its scripts)

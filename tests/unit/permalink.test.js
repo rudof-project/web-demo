@@ -112,6 +112,30 @@ describe("queryString", () => {
   });
 });
 
+describe("the permalinks of SHACL", () => {
+  it("have the choice to show the inferred triples (a checkbox), and their format", () => {
+    const { params } = PANELS.shacl;
+    expect(document.getElementById(params.inferred).type).toBe("checkbox");
+    expect(document.getElementById(params.inferred).checked).toBe(false);
+    expect(document.getElementById(params["inferred-format"]).value).toBe("turtle");
+  });
+});
+
+describe("the permalinks of Infer", () => {
+  it("have the engine, the data, the rules and their formats, and the format of the result", () => {
+    expect(PANELS.inference.section).toBe("infer");
+    expect(PANELS.inference.params).toEqual({
+      engine: "inference-engine",
+      data: "inference-data",
+      "data-format": "inference-data-format",
+      "data-extraction": "inference-data-extraction",
+      rules: "inference-rules",
+      "rules-format": "inference-rules-format",
+      "result-format": "inference-result-format",
+    });
+  });
+});
+
 describe("reading a URL", () => {
   it("knows when a URL has inputs", () => {
     expect(hasState(new URLSearchParams("manifestURL=x&example=1"))).toBe(false);
@@ -123,6 +147,7 @@ describe("reading a URL", () => {
     ["shapes=s&data=d", "shacl"],
     ["schema=s&data=d&type-map=t", "pgschema"],
     ["data=d&query=q", "sparql"],
+    ["data=d&rules=r&engine=srl", "inference"],
     ["data=d", "rdf"],
     ["manifestURL=x", undefined],
   ])("?%s is for the tab %s", (query, panel) => {

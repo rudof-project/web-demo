@@ -93,6 +93,21 @@ describe("an input of RDF data in HTML", () => {
   });
 });
 
+// Since rudof 0.3.49, the Infer tab applies rules to RDF data
+describe("an input of rules", () => {
+  it("is a kind of input, with a menu of formats that the page fills for its engine", () => {
+    expect(INPUT_KINDS).toContain("rules");
+    const doc = page(['<textarea id="r" data-input="rules" data-label="Rules"></textarea>']);
+    expandInputs(doc);
+    expect(inputsOf(doc, "rules")).toEqual(["r"]);
+    const select = doc.getElementById("r-format");
+    expect(select).not.toBeNull();
+    expect(optionsOf(select)).toEqual([]);
+    expect(doc.getElementById("r").dataset.formatSelect).toBe("r-format");
+    expect(visualOf(doc.getElementById("r"))).toBeUndefined();
+  });
+});
+
 describe("a property graph", () => {
   it("is drawn when it says so (data-visual), although it is not an input of RDF data", () => {
     const doc = page(['<textarea id="g" data-editor data-language="yarspg" data-visual="pg"></textarea>', '<textarea id="t" data-editor data-language="typemap"></textarea>']);

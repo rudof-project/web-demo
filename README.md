@@ -9,6 +9,7 @@ The demo runs in the browser. It can do these operations:
 - Validate them with ShEx, SHACL, DCTAP or PGSchema.
 - Generate synthetic data from a SHACL, ShEx or PGSchema schema.
 - Query RDF data with SPARQL.
+- Infer new triples from RDF data with SHACL 1.2 rules or SPARQL 1.2 RL.
 - Compare RDF graphs and schemas.
 
 When the page runs, it loads rudof
@@ -55,8 +56,8 @@ ShEx schemas, the SHACL shapes graphs and the PG-Schemas also get
 
 - `data-input="rdf"`: RDF data, in the RDF formats or in HTML (`DATA_FORMATS`
   of [`html-data.js`](html-data.js)). These inputs are the RDF data of the
-  RDF, ShEx, SHACL, DCTAP and SPARQL tabs and the target declarations of
-  SHACL. The two inputs of Compare and the RDF data added to a tab (**+ Add
+  RDF, ShEx, SHACL, DCTAP, SPARQL and Infer tabs and the target
+  declarations of SHACL. The two inputs of Compare and the RDF data added to a tab (**+ Add
   RDF data**) are also RDF inputs. Each one also has the menu of the RDF data
   to extract from HTML (`<id>-extraction`, see
   [RDF data in HTML](#rdf-data-in-html)).
@@ -67,6 +68,9 @@ ShEx schemas, the SHACL shapes graphs and the PG-Schemas also get
   menu is empty and the page fills it. Or the textarea refers to its own menu
   (`data-format-select`).
 - `data-input="query"`: a query (`data-language="sparql"`): the SPARQL query.
+- `data-input="rules"`: the rules of the Infer tab. The menu of their formats
+  is empty, and the page fills it with the formats of the rule engine (see
+  [Infer](#infer)).
 
 The other inputs (property graphs, shape maps, type maps, the prefixes of a
 DCTAP profile, the configuration of Generate) are editors as before.
@@ -554,6 +558,35 @@ the configuration.
   own heights, because the data can be long. Their handle, or Full screen,
   makes them bigger.
 
+## Infer
+
+The **Infer** section (after Query) applies rules to RDF data. The rules
+infer new triples ([`infer.js`](infer.js), rudof 0.3.49 or later). The tab
+has the RDF data, as in the other tabs (formats, HTML, URLs and **+ Add RDF
+data**), and the rules. **Apply** shows a box with only the inferred
+triples, not the triples of the data. The verdict says how many there are:
+"4 triples inferred with SHACL 1.2 rules → Turtle". **Result format** writes
+them in another RDF format, without applying the rules again.
+
+The tabs of the section choose the engine of the rules. They share one panel,
+as the languages of Generate. They set the hidden menu `inference-engine`:
+
+| Engine | Rules | rudof |
+|--------|-------|-------|
+| SHACL 1.2 rules (default) | A shapes graph with [inference rules](https://www.w3.org/TR/shacl12-rules/) (`sh:rule`, `sh:TripleRule`, `sh:SPARQLRule`…), in an RDF format | `readShacl`, `inferShacl(format)` |
+| SPARQL 1.2 RL | A [SPARQL 1.2 RL](https://www.w3.org/TR/sparql12-rl/) rule set: `RULE { head } WHERE { body }` | `readRules(rules, "srl")`, `infer(format)` |
+
+The menu of the formats of the rules has the formats of the engine. Each
+engine has an example for the person data of the other tabs
+(`examples/person/rules.ttl` and `examples/person/rules.srl`). Both examples
+infer the same 4 triples: each person is an `:Agent`, and `:carol :knows
+:alice`. When you choose another engine, the rules change to its example,
+unless you edited them or they come from a URL.
+
+To add an engine, add it to `INFER_ENGINES` in `infer.js`: its label, the
+formats of its rules, its example, and the functions of rudof that read and
+apply them. Then add its tab to the section in `index.html`.
+
 ## SPARQL endpoints
 
 In the SPARQL, ShEx, SHACL and DCTAP tabs, the **Endpoint** field runs the
@@ -764,8 +797,8 @@ endpoint). The settings replace the values of this configuration
 
 ## More RDF data
 
-**+ Add RDF data** is below the RDF data of the RDF, ShEx, SHACL, DCTAP and
-SPARQL tabs. It adds one more editor of RDF data, with its own format
+**+ Add RDF data** is below the RDF data of the RDF, ShEx, SHACL, DCTAP,
+SPARQL and Infer tabs. It adds one more editor of RDF data, with its own format
 ([`extra-data.js`](extra-data.js)). rudof merges all the data (`readData` with
 `merge`) before it converts, validates or queries it. This is also true with
 the data of an endpoint. **Remove** removes an editor. Permalinks have the
@@ -905,6 +938,21 @@ Only the native engine of SHACL reads triples. The SPARQL engine reads the
 data with queries, thus the option is disabled with this engine. In
 permalinks, the option and the format are `read-triples` and
 `read-triples-format`.
+
+### Inferred triples
+
+A SHACL shapes graph can have [SHACL 1.2 inference
+rules](https://www.w3.org/TR/shacl12-rules/). If it has `sh:entailment
+sh:RulesEntailment`, rudof (0.3.49 or later) applies the rules before the
+validation, and the validation also sees the inferred triples. **Inferred
+triples**, next to **Read triples** in the SHACL tab, shows a box below the
+result with the triples that the rules infer from the data. rudof applies
+the rules again in the session of the validation (`inferShacl`), with or
+without `sh:entailment`. The box has its own format menu. The box is hidden
+by default, because most shapes graphs have no rules. When the shapes graph
+has no rules, the box says that no triples were inferred. The box follows
+each validation, and it is hidden after an error. In permalinks, the option
+and the format are `inferred` and `inferred-format`.
 
 ## Layout
 
@@ -1112,10 +1160,11 @@ has the parameters of each tab:
 | RDF      | `data`, `data-format`, `data-extraction`, `result-format` |
 | Property graph | `data`, `result-format` |
 | ShEx     | `schema`, `data`, `shape-map`, `endpoint`, `endpoint-data`, `schema-format`, `data-format`, `result-format`, `schema-result-format` |
-| SHACL    | `shapes`, `data`, `endpoint`, `endpoint-data`, `shapes-format`, `data-format`, `mode`, `recursion`, `errors`, `evidences`, `evidences-shapes`, `result-format`, `schema-result-format` |
+| SHACL    | `shapes`, `data`, `endpoint`, `endpoint-data`, `shapes-format`, `data-format`, `mode`, `recursion`, `errors`, `evidences`, `evidences-shapes`, `read-triples`, `read-triples-format`, `inferred`, `inferred-format`, `result-format`, `schema-result-format` |
 | DCTAP    | `dctap`, `prefixes`, `picklist`, `data`, `endpoint`, `endpoint-data`, `shape-map`, `data-format`, `engine`, `result-format`, `schema-result-format` |
 | PGSchema | `schema`, `data`, `type-map`, `result-format` |
 | SPARQL   | `data`, `data-format`, `query`, `endpoint`, `endpoint-data`, `result-format` |
+| Infer    | `engine`, `data`, `data-format`, `rules`, `rules-format`, `result-format` |
 
 The extraction of an input in HTML (`data-extraction`, `data2-extraction`,
 `targets-extraction`) is in the permalink only when the input is in HTML (see
@@ -1124,7 +1173,7 @@ to a tab are `data-2`, `data-2-format`…
 (see [More RDF data](#more-rdf-data)). Checkboxes (such as `errors` of SHACL)
 are `true` or `false`. The page keeps `manifestURL` and `example`. A URL
 without a fragment opens the tab of its parameters (ShEx for `shape-map` or
-`schema`). Thus links in the style of shex.js (`?schema=…&data=…&shape-map=…`)
+`schema`, Infer for `rules`). Thus links in the style of shex.js (`?schema=…&data=…&shape-map=…`)
 open the ShEx tab. When a URL has an `example` and also inputs, the page uses
 the inputs of the URL, because they are the example with your changes.
 
