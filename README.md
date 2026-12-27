@@ -75,25 +75,67 @@ ShEx schemas, the SHACL shapes graphs and the PG-Schemas also get
 The other inputs (property graphs, shape maps, type maps, the prefixes of a
 DCTAP profile, the configuration of Generate) are editors as before.
 
-All the tabs use the same examples: the files of
-[`examples/person/`](examples/person/). A textarea refers to a file with
-`data-example="person/data.ttl"`, and all textareas can do this. The examples
-are persons with a name and possibly a birth date. The persons know other
-persons:
+## Examples of the inputs
 
-| File | Example of |
-|------|------------|
-| `data.ttl` | the RDF data of the RDF, ShEx, SHACL, DCTAP, SPARQL and Compare tabs |
-| `schema.shex` | the ShEx schema of the ShEx, Schema and Compare tabs |
-| `shapes.ttl`, `profile.csv`, `schema.pgs` | the same schema in SHACL, DCTAP and PGSchema |
-| `shapemap.txt` | the shape map of ShEx and DCTAP |
-| `data.pg`, `typemap.txt` | the same data as a property graph (Data and PGSchema), and its type map |
-| `query.rq` | the SPARQL query (the first of its examples) |
+The inputs are empty when the page starts. An empty input shows its
+suggested example in faded text. Press **Tab** in the input to write the
+example. Type something else to write your own text.
+
+Each input has a **Load examples** menu. It shows all the examples of the kind
+of the input, and writes the example that you select (with its format). The
+menu also has the preference **Start with the examples in all the inputs**.
+With this preference, the inputs have their examples when the page starts, as
+before. The browser keeps the preference.
+
+The examples are files, not text in the HTML or in the JavaScript. Each folder
+of [`examples/inputs/`](examples/inputs/) is a kind of input, and each file in
+it is an example in the menus of the inputs of that kind:
+
+| Folder | Examples of |
+|--------|-------------|
+| `rdf/` | RDF data, in all the RDF formats (Turtle, RDF/XML, N-Triples, N-Quads, N3, TriG, JSON-LD, HTML) |
+| `shex/` | ShEx schemas (ShExC and ShExJ) |
+| `shacl/` | SHACL shapes |
+| `shapemap/` | shape maps |
+| `dctap/`, `dctap-prefixes/` | DCTAP profiles, and the prefixes of a profile |
+| `pg/`, `pgschema/`, `typemap/` | property graphs, PG-Schemas and type maps |
+| `sparql/` | SPARQL queries |
+| `shacl-rules/`, `srl-rules/` | the rules of Infer (SHACL 1.2 rules, SPARQL 1.2 RL) |
+| `coshamo/`, `rdf-config/` | CoShaMo and rdf-config schemas (Schema tab) |
+
+To add an example, add a file to the folder of its kind:
+
+- The extension of the file gives its format (`.ttl`, `.rdf`, `.shex`,
+  `.shexj`, `.rq`…, see `EXTENSION_FORMATS` in [`examples.js`](examples.js)).
+- The label in the menu is the first line of the file, when it is a comment
+  (`# SELECT: names and birth dates`). Otherwise it is the name of the file:
+  `blank-nodes.ttl` is "Blank nodes".
+- For a new kind of input, add a folder, and add the check of its kind to
+  [`tests/unit/examples.test.js`](tests/unit/examples.test.js).
+
+The tests read every file of `examples/inputs/` with rudof, so each example
+must be valid. They also make sure that the page has no example text of its
+own.
+
+An input names its suggested example by its path in `examples/inputs/`
+(`data-example="rdf/person.ttl"`). All the tabs suggest the same examples,
+the `person` files. They are persons with a name and possibly a birth date.
+The persons know other persons:
+
+| File | Suggested example of |
+|------|----------------------|
+| `rdf/person.ttl` | the RDF data of the RDF, ShEx, SHACL, DCTAP, SPARQL, Infer and Compare tabs |
+| `shex/person.shex` | the ShEx schema of the ShEx, Schema and Compare tabs |
+| `shacl/person.ttl`, `dctap/person.csv`, `pgschema/person.pgs` | the same schema in SHACL, DCTAP and PGSchema |
+| `shapemap/person.sm` | the shape map of ShEx and DCTAP |
+| `pg/person.pg`, `typemap/person.tm` | the same data as a property graph (Data and PGSchema), and its type map |
+| `sparql/person.rq` | the SPARQL query |
+| `shacl-rules/person.ttl`, `srl-rules/person.srl` | the rules of Infer |
 
 All the schemas give the same result. Alice and Carol conform. Bob does not
 conform, because he has two names and a birth date that is not a date. The
 Generate tab uses these schemas as its first example. The build publishes
-`examples/person/` with the page.
+`examples/inputs/` with the page.
 
 ## RDF data in HTML
 
@@ -127,7 +169,7 @@ The editor highlights HTML (`@codemirror/lang-html`), with the JSON of its
 scripts. A URL that ends in `.html`, `.htm` or `.xhtml` is in HTML. Permalinks
 have the extraction of an input in HTML (`data-extraction`, `data2-extraction`,
 `targets-extraction`, `data-2-extraction`…), and only for an input in HTML.
-[`examples/html/person.html`](examples/html/person.html) has Alice in
+[`examples/inputs/rdf/person.html`](examples/inputs/rdf/person.html) has Alice in
 Microdata, Bob in RDFa and Carol in JSON-LD: each extraction gives a
 different person.
 
@@ -397,8 +439,8 @@ to each other through [CoShaMo](https://github.com/rudof-project/rudof), the
 Common Shapes Model (`convertSchemas`). CoShaMo is one data model for ShEx
 schemas and SHACL shapes graphs, with a YAML syntax. rdf-config models are
 YAML too. The examples are
-[`examples/person/schema.coshamo.yaml`](examples/person/schema.coshamo.yaml)
-and [`examples/person/rdf-config.yaml`](examples/person/rdf-config.yaml). If
+[`examples/inputs/coshamo/person.yaml`](examples/inputs/coshamo/person.yaml)
+and [`examples/inputs/rdf-config/person.yaml`](examples/inputs/rdf-config/person.yaml). If
 the target language cannot represent a part of the schema, rudof gives an
 error that lists these parts.
 
@@ -469,9 +511,10 @@ you cannot select them.
   rudof. Each schema has its own language: ShEx or SHACL. Since rudof 0.3.51,
   rudof compares SHACL shapes graphs through CoShaMo, also a ShEx shape with a
   SHACL shape. When the languages are different, the verdict names them. When
-  you change the language of a schema that is the example, the example of the
-  new language replaces it
-  ([`examples/person/shapes-2.ttl`](examples/person/shapes-2.ttl) is the
+  you change the language of a schema, the input suggests the example of the
+  new language. It replaces the schema when the schema is the example of the
+  other language
+  ([`examples/inputs/shacl/person-email.ttl`](examples/inputs/shacl/person-email.ttl) is the
   second SHACL example). **Shape** is the shape of each schema (a prefixed
   name with the prefixes of the schema, or an IRI). When it is empty, the page
   uses the first shape of the schema. For SHACL, this is the first shape of
@@ -569,7 +612,7 @@ the configuration.
   its schema and its configuration. An example with `action: generate` from a
   different manifest also goes to the tab. help.html documents the keys.
 - At the start, the tab has the first example. This is the example of the
-  other tabs (persons, [`examples/person/`](examples/person/)), in SHACL, ShEx
+  other tabs (persons, [`examples/inputs/`](examples/inputs/)), in SHACL, ShEx
   and PGSchema. It is a small schema that you can change to write your own
   schema. The other examples are six models, each in the three languages:
   references, keys, facets, labels, LUBM and LDBC SNB. They use the RDF
@@ -627,10 +670,11 @@ as the languages of Generate. They set the hidden menu `inference-engine`:
 
 The menu of the formats of the rules has the formats of the engine. Each
 engine has an example for the person data of the other tabs
-(`examples/person/rules.ttl` and `examples/person/rules.srl`). Both examples
+(`examples/inputs/shacl-rules/person.ttl` and `examples/inputs/srl-rules/person.srl`). Both examples
 infer the same 4 triples: each person is an `:Agent`, and `:carol :knows
-:alice`. When you choose another engine, the rules change to its example,
-unless you edited them or they come from a URL.
+:alice`. When you choose another engine, the input suggests its example. The
+rules change to its example when they are the example of the other engine
+(not when you edited them or they come from a URL).
 
 To add an engine, add it to `INFER_ENGINES` in `infer.js`: its label, the
 formats of its rules, its example, and the functions of rudof that read and
@@ -1058,10 +1102,12 @@ runs a tab and waits for its result.
 
 ## Examples
 
-[`examples/`](examples/) has examples of all the input formats (RDF/XML,
-Turtle, TriG, N-Triples, N-Quads, N3, JSON-LD, HTML, SPARQL, ShExC and ShExJ). You
-can use them to try the editors. The tests make sure that rudof accepts all of
-them.
+[`examples/inputs/`](examples/inputs/) has the examples of the inputs, in all
+the input formats (RDF/XML, Turtle, TriG, N-Triples, N-Quads, N3, JSON-LD,
+HTML, SPARQL, ShExC, ShExJ…). The **Load examples** menus of the inputs show
+them (see [Examples of the inputs](#examples-of-the-inputs)). The tests make
+sure that rudof accepts all of them.
+[`examples/generate/`](examples/generate/) has the examples of Generate.
 
 ## Manifests
 

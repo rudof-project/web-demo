@@ -8,7 +8,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect, open, setInput, run, editor } from "./fixtures.js";
 
-const PERSON = readFileSync(new URL("../../examples/html/person.html", import.meta.url), "utf8");
+const PERSON = readFileSync(new URL("../../examples/inputs/rdf/person.html", import.meta.url), "utf8");
 
 // Puts the example in HTML in an input, with an extraction
 async function useHtml(page, id, extraction = "any") {

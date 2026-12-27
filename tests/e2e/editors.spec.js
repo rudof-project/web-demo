@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect, editor, open, setInput } from "./fixtures.js";
 
-const example = (path) => readFileSync(new URL(`../../examples/${path}`, import.meta.url), "utf8");
+const example = (path) => readFileSync(new URL(`../../examples/inputs/${path}`, import.meta.url), "utf8");
 
 const INPUTS = [
   "rdf-data", "pg-data", "convert-schema", "convert-prefixes", "convert-shapemap", "shex-data", "shex-schema", "shex-shapemap", "shacl-data", "shacl-shapes", "shacl-targets",
@@ -130,7 +130,7 @@ test.describe("languages", () => {
   test("choosing another format loads its language", async ({ page }) => {
     await open(page);
     const loaded = page.waitForRequest(/assets\/.*\.js$/);
-    await setInput(page, "rdf-data", example("rdfxml/basic.rdf"));
+    await setInput(page, "rdf-data", example("rdf/basic.rdf"));
     await page.locator("#rdf-data-format").selectOption("rdfxml");
     await loaded;
     await expect(editor(page, "rdf-data")).toHaveAttribute("data-format", "rdfxml");
@@ -150,12 +150,12 @@ test.describe("the demo uses the editors", () => {
   const verdict = (page, prefix) => page.locator(`#${prefix}-result .verdict`);
 
   for (const [path, format] of [
-    ["turtle/basic.ttl", "turtle"],
-    ["turtle/collections.ttl", "turtle"],
-    ["rdfxml/collections.rdf", "rdfxml"],
-    ["trig/trig.trig", "trig"],
-    ["jsonld/basic.jsonld", "jsonld"],
-    ["n3/basic.n3", "n3"],
+    ["rdf/basic.ttl", "turtle"],
+    ["rdf/collections.ttl", "turtle"],
+    ["rdf/collections.rdf", "rdfxml"],
+    ["rdf/named-graphs.trig", "trig"],
+    ["rdf/basic.jsonld", "jsonld"],
+    ["rdf/basic.n3", "n3"],
   ]) {
     test(`converts ${path}`, async ({ page }) => {
       await open(page);
@@ -178,7 +178,7 @@ test.describe("the demo uses the editors", () => {
 
   test("validates what is typed", async ({ page }) => {
     await open(page, "#validate/shex");
-    await setInput(page, "shex-schema", example("shexc/basic.shex"));
+    await setInput(page, "shex-schema", example("shex/basic.shex"));
     await setInput(page, "shex-shapemap", ":alice@:Person");
     await page.locator("#shex-validate").click();
     await expect(verdict(page, "shex")).toHaveText(/^Conforms: 1 node validated/);
@@ -186,7 +186,8 @@ test.describe("the demo uses the editors", () => {
 
   test("the examples of the query menu go into the editor", async ({ page }) => {
     await open(page, "#query/sparql");
-    await page.locator("#sparql-example").selectOption("ask");
+    await page.locator('details.examples-menu[data-for="sparql-query"] > summary').click();
+    await page.locator('details.examples-menu[data-for="sparql-query"] button', { hasText: "ASK: was anyone born in 2000 or later?" }).click();
     await expect(editor(page, "sparql-query").locator(".cm-content")).toContainText("ASK { ?person :birthDate ?date");
     await expect(editor(page, "sparql-query").locator(".cm-content")).toBeFocused();
     await page.locator("#sparql-validate").click();
@@ -195,7 +196,7 @@ test.describe("the demo uses the editors", () => {
 
   test("runs the SPARQL examples", async ({ page }) => {
     await open(page, "#query/sparql");
-    await setInput(page, "sparql-data", example("turtle/basic.ttl"));
+    await setInput(page, "sparql-data", example("rdf/basic.ttl"));
     for (const [file, expected] of [["select.rq", /^3 results$/], ["aggregates.rq", /^2 results$/], ["ask.rq", "ASK: false"]]) {
       await setInput(page, "sparql-query", example(`sparql/${file}`));
       await page.locator("#sparql-validate").click();

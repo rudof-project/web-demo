@@ -147,7 +147,7 @@
       <section id="panel-rdf" role="tabpanel" aria-labelledby="tab-rdf" class="panel">
         <div class="inputs two">
           <div class="field">
-            <textarea id="rdf-data" data-example="person/data.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <textarea id="rdf-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
           </div>
           <div class="field">
             <div class="field-head">
@@ -193,7 +193,7 @@
               <label for="pg-data">Property graph</label>
               <span class="format-tag" title="The only property graph format supported for now">YARS-PG</span>
             </div>
-            <textarea id="pg-data" data-example="person/data.pg" data-editor data-language="yarspg" data-visual="pg" spellcheck="false"></textarea>
+            <textarea id="pg-data" data-example="pg/person.pg" data-editor data-language="yarspg" data-visual="pg" spellcheck="false"></textarea>
           </div>
           <div class="field">
             <div class="field-head">
@@ -251,7 +251,7 @@
               <button type="button" data-view="csv" aria-pressed="true">CSV</button>
               <button type="button" data-view="table" aria-pressed="false">Table</button>
             </div>
-            <textarea id="convert-schema" data-example="person/schema.shex" data-input="schema" data-label="Schema" data-format-select="convert-format"></textarea>
+            <textarea id="convert-schema" data-example="shex/person.shex" data-input="schema" data-label="Schema" data-format-select="convert-format"></textarea>
             <div class="table-view-cells" id="convert-table" hidden></div>
           </div>
           <div class="field">
@@ -290,9 +290,7 @@
               </select>
             </label>
           </div>
-          <textarea id="convert-prefixes" data-editor data-language="turtle" class="short" spellcheck="false">BASE &lt;http://example.org/&gt;
-PREFIX : &lt;http://example.org/&gt;
-PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
+          <textarea id="convert-prefixes" data-example="dctap-prefixes/person.ttl" data-editor data-language="turtle" class="short" spellcheck="false"></textarea>
         </div>
         <div class="toolbar">
           <button class="primary" id="convert-validate" disabled>Convert</button>
@@ -333,10 +331,10 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
         <div class="inputs two">
           <div class="field">
             <span data-head class="hint" id="shex-data-unused" hidden>Not used: the validation runs on the endpoint</span>
-            <textarea id="shex-data" data-example="person/data.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <textarea id="shex-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
           </div>
           <div class="field">
-            <textarea id="shex-schema" data-example="person/schema.shex" data-input="schema" data-language="shex" data-label="ShEx schema"></textarea>
+            <textarea id="shex-schema" data-example="shex/person.shex" data-input="schema" data-language="shex" data-label="ShEx schema"></textarea>
           </div>
         </div>
         <div class="field">
@@ -344,7 +342,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
             <label for="shex-shapemap">Shape map</label>
             <span class="hint">e.g. <code>:alice@:Person</code> or <code>{FOCUS :name _}@:Person</code></span>
           </div>
-          <textarea id="shex-shapemap" data-example="person/shapemap.txt" data-editor data-language="shapemap" class="short"
+          <textarea id="shex-shapemap" data-example="shapemap/person.sm" data-editor data-language="shapemap" class="short"
             spellcheck="false"></textarea>
         </div>
         <div class="toolbar">
@@ -449,11 +447,11 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
         <div class="inputs two">
           <div class="field">
             <span data-head class="hint" id="shacl-data-unused" hidden>Not used: the validation runs on the endpoint</span>
-            <textarea id="shacl-data" data-example="person/data.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <textarea id="shacl-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
           </div>
           <div class="field">
             <span data-head class="hint" id="shacl-shapes-from-data" hidden>Empty: the shapes are taken from the RDF data</span>
-            <textarea id="shacl-shapes" data-example="person/shapes.ttl" data-input="schema" data-language="shacl" data-label="Shapes graph" placeholder="Optional: without a shapes graph, the shapes are taken from the RDF data"></textarea>
+            <textarea id="shacl-shapes" data-example="shacl/person.ttl" data-input="schema" data-language="shacl" data-label="Shapes graph" placeholder="Optional: without a shapes graph, the shapes are taken from the RDF data"></textarea>
             <!-- Optional: merged with the shapes graph before the validation -->
             <div class="sub-field" id="shacl-targets-field">
               <span data-head class="hint" id="shacl-targets-used" hidden>Merged with the shapes graph</span>
@@ -611,7 +609,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
         <div class="inputs two">
           <div class="field">
             <span data-head class="hint" id="dctap-data-unused" hidden>Not used: the validation runs on the endpoint</span>
-            <textarea id="dctap-data" data-example="person/data.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <textarea id="dctap-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
           </div>
           <div class="field">
             <div data-head class="view-switch" id="dctap-view" role="group" aria-label="View of the profile"
@@ -619,7 +617,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
               <button type="button" data-view="csv" aria-pressed="true">CSV</button>
               <button type="button" data-view="table" aria-pressed="false">Table</button>
             </div>
-            <textarea id="dctap-schema" data-example="person/profile.csv" data-input="schema" data-language="dctap" data-label="DCTAP profile" data-format-tag="none"></textarea>
+            <textarea id="dctap-schema" data-example="dctap/person.csv" data-input="schema" data-language="dctap" data-label="DCTAP profile" data-format-tag="none"></textarea>
             <!-- The profile as a table (table-view.js) -->
             <div class="table-view-cells" id="dctap-table" hidden></div>
           </div>
@@ -630,7 +628,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
               <label for="dctap-shapemap">Shape map</label>
               <span class="hint">e.g. <code>:alice@:Person</code></span>
             </div>
-            <textarea id="dctap-shapemap" data-example="person/shapemap.txt" data-editor data-language="shapemap" class="short"
+            <textarea id="dctap-shapemap" data-example="shapemap/person.sm" data-editor data-language="shapemap" class="short"
               spellcheck="false"></textarea>
           </div>
           <div class="field">
@@ -643,9 +641,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
                 </select>
               </label>
             </div>
-            <textarea id="dctap-prefixes" data-editor data-language="turtle" class="short" spellcheck="false">BASE &lt;http://example.org/&gt;
-PREFIX : &lt;http://example.org/&gt;
-PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
+            <textarea id="dctap-prefixes" data-example="dctap-prefixes/person.ttl" data-editor data-language="turtle" class="short" spellcheck="false"></textarea>
           </div>
         </div>
         <div class="toolbar">
@@ -715,10 +711,10 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
               <label for="pgschema-data">Property graph</label>
               <span class="format-tag" title="The only property graph format supported for now">YARS-PG</span>
             </div>
-            <textarea id="pgschema-data" data-example="person/data.pg" data-editor data-language="yarspg" data-visual="pg" spellcheck="false"></textarea>
+            <textarea id="pgschema-data" data-example="pg/person.pg" data-editor data-language="yarspg" data-visual="pg" spellcheck="false"></textarea>
           </div>
           <div class="field">
-            <textarea id="pgschema-schema" data-example="person/schema.pgs" data-input="schema" data-language="pgschema" data-label="PGSchema"></textarea>
+            <textarea id="pgschema-schema" data-example="pgschema/person.pgs" data-input="schema" data-language="pgschema" data-label="PGSchema"></textarea>
           </div>
         </div>
         <div class="field">
@@ -727,7 +723,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
             <span class="hint">node or edge id <code>:</code> type, e.g.
               <code>n1: PersonType, e1: KnowsType</code></span>
           </div>
-          <textarea id="pgschema-typemap" data-example="person/typemap.txt" data-editor data-language="typemap" class="medium" spellcheck="false"></textarea>
+          <textarea id="pgschema-typemap" data-example="typemap/person.tm" data-editor data-language="typemap" class="medium" spellcheck="false"></textarea>
         </div>
         <div class="toolbar">
           <button class="primary" id="pgschema-validate" disabled>Validate</button>
@@ -779,18 +775,10 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
         <div class="inputs two">
           <div class="field">
             <span data-head class="hint" id="sparql-data-unused" hidden>Not used: the query runs on the endpoint</span>
-            <textarea id="sparql-data" data-example="person/data.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <textarea id="sparql-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
           </div>
           <div class="field">
-            <select data-head id="sparql-example" aria-label="Example queries">
-              <option value="">Examples…</option>
-              <option value="select">SELECT: names and birth dates</option>
-              <option value="count">SELECT: how many people each one knows</option>
-              <option value="ask">ASK: was anyone born in 2000 or later?</option>
-              <option value="construct">CONSTRUCT: who is known by whom</option>
-              <option value="describe">DESCRIBE: Carol</option>
-            </select>
-            <textarea id="sparql-query" data-example="person/query.rq" data-input="query" data-language="sparql" data-label="SPARQL query"></textarea>
+            <textarea id="sparql-query" data-example="sparql/person.rq" data-input="query" data-language="sparql" data-label="SPARQL query"></textarea>
           </div>
         </div>
         <div class="toolbar">
@@ -827,14 +815,14 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
       <section id="panel-inference" role="tabpanel" aria-labelledby="tab-infer-shacl" class="panel">
         <div class="inputs two">
           <div class="field">
-            <textarea id="inference-data" data-example="person/data.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <textarea id="inference-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
           </div>
           <div class="field">
             <select data-head id="inference-engine" aria-label="Rule engine" hidden>
               <option value="shacl">SHACL 1.2 rules</option>
               <option value="srl">SPARQL 1.2 RL</option>
             </select>
-            <textarea id="inference-rules" data-example="person/rules.ttl" data-input="rules" data-label="Rules"></textarea>
+            <textarea id="inference-rules" data-example="shacl-rules/person.ttl" data-input="rules" data-label="Rules"></textarea>
           </div>
         </div>
         <div class="toolbar">
@@ -878,24 +866,10 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
         </div>
         <div class="inputs two">
           <div class="field">
-            <textarea id="compare-data-1" data-example="person/data.ttl" data-input="rdf" data-label="First RDF data"></textarea>
+            <textarea id="compare-data-1" data-example="rdf/person.ttl" data-input="rdf" data-label="First RDF data"></textarea>
           </div>
           <div class="field">
-            <textarea id="compare-data-2" data-input="rdf" data-label="Second RDF data">prefix : &lt;http://example.org/&gt;
-prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
-
-:alice a :Person ;
-       :name "Alice" ;
-       :birthDate "1995-03-12"^^xsd:date ;
-       :knows :carol .
-
-:bob   a :Person ;
-       :name "Robert", "Bob" ;
-       :birthDate "unknown" .
-
-:carol a :Person ;
-       :name "Carol" ;
-       :birthDate "2001-07-04"^^xsd:date .</textarea>
+            <textarea id="compare-data-2" data-example="rdf/person-carol-birth-date.ttl" data-input="rdf" data-label="Second RDF data"></textarea>
           </div>
         </div>
         <div class="toolbar">
@@ -926,14 +900,14 @@ prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
         <div class="inputs two">
           <div class="field">
             <select data-head id="compare-schemas-1-language" aria-label="Language of the first schema"></select>
-            <textarea id="compare-schemas-1" data-example="person/schema.shex" data-input="schema" data-label="First schema" data-visual="shex"></textarea>
+            <textarea id="compare-schemas-1" data-example="shex/person.shex" data-input="schema" data-label="First schema" data-visual="shex"></textarea>
             <label class="inline compare-shape">Shape
               <input type="text" id="compare-schemas-1-label" spellcheck="false" autocomplete="off" placeholder="The first one" aria-label="Shape of the first schema">
             </label>
           </div>
           <div class="field">
             <select data-head id="compare-schemas-2-language" aria-label="Language of the second schema"></select>
-            <textarea id="compare-schemas-2" data-example="person/schema-2.shex" data-input="schema" data-label="Second schema" data-visual="shex"></textarea>
+            <textarea id="compare-schemas-2" data-example="shex/person-email.shex" data-input="schema" data-label="Second schema" data-visual="shex"></textarea>
             <label class="inline compare-shape">Shape
               <input type="text" id="compare-schemas-2-label" spellcheck="false" autocomplete="off" placeholder="The first one" aria-label="Shape of the second schema">
             </label>

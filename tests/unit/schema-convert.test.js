@@ -8,7 +8,7 @@ import { LANGUAGES, TARGETS, CONVERSIONS, DEFAULT_TARGET, canConvert, readSchema
 import { dctapConfig } from "../../dctap.js";
 import { isDiagram, diagramSource } from "../../diagram-engine.js";
 import { textarea } from "./page.js";
-import { exampleText } from "../../inputs.js";
+import { exampleText } from "../../examples.js";
 
 
 // The examples of the page, as the Schema tab takes them
@@ -18,8 +18,8 @@ const SOURCES = {
   dctap: { format: "dctap", text: textarea("dctap-schema"), config: () => RudofConfig.fromToml(dctapConfig(textarea("dctap-prefixes"))) },
   pgschema: { format: "pgschema", text: textarea("pgschema-schema") },
   // rudof 0.3.51: CoShaMo, the common model of the languages, and rdf-config
-  coshamo: { format: "yaml", text: exampleText("person/schema.coshamo.yaml") },
-  "rdf-config": { format: "yaml", text: exampleText("person/rdf-config.yaml") },
+  coshamo: { format: "yaml", text: exampleText("coshamo/person.yaml") },
+  "rdf-config": { format: "yaml", text: exampleText("rdf-config/person.yaml") },
 };
 
 function convert(language, to, format, options) {

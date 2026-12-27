@@ -1,111 +1,141 @@
-// Step 1: the examples used to try the editors with every input format. Each
-// example must exist, must not be empty and rudof must accept it. The tests
-// use the version of rudof that the demo loads. Thus we know that the examples
-// are valid.
+// The examples of the inputs (examples.js): the files of
+// examples/inputs/<kind>/. Each file is an example in the Load examples menu
+// of the inputs of its kind. Every example must be valid: rudof reads it with
+// the version of rudof that the demo loads, as the page would.
 
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { Rudof, RudofConfig } from "@rudof/rudof";
-import { BASE_CONFIG } from "../../dctap.js";
+import { BASE_CONFIG, dctapConfig, parsePrefixes } from "../../dctap.js";
+import { EXAMPLE_KINDS, examplesOf, exampleOf, exampleText, labelOf } from "../../examples.js";
+import { html } from "./page.js";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
+const INPUTS = "examples/inputs";
+const folders = readdirSync(new URL(INPUTS, root), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+const files = folders.flatMap((folder) => readdirSync(new URL(`${INPUTS}/${folder}`, root)).sort().map((file) => `${folder}/${file}`));
 
-// The examples asked for, and the rudof format each one is read with.
-const RDF = {
-  "examples/rdfxml/basic.rdf": "rdfxml",
-  "examples/rdfxml/namespaces.rdf": "rdfxml",
-  "examples/rdfxml/blank-nodes.rdf": "rdfxml",
-  "examples/rdfxml/collections.rdf": "rdfxml",
-  "examples/rdfxml/literals.rdf": "rdfxml",
-  "examples/turtle/basic.ttl": "turtle",
-  "examples/turtle/prefixes.ttl": "turtle",
-  "examples/turtle/blank-nodes.ttl": "turtle",
-  "examples/turtle/collections.ttl": "turtle",
-  "examples/turtle/literals.ttl": "turtle",
-  "examples/trig/trig.trig": "trig",
-  // Other formats of the demo
-  "examples/ntriples/basic.nt": "ntriples",
-  "examples/nquads/basic.nq": "nquads",
-  "examples/n3/basic.n3": "n3",
-  "examples/jsonld/basic.jsonld": "jsonld",
-  // RDF data in HTML (rudof 0.3.43 or later): Microdata, RDFa and JSON-LD
-  "examples/html/person.html": "html",
+const BASE = "http://example.org/";
+const person = (kind) => exampleText(`${kind}/person.${{ rdf: "ttl", shex: "shex", "dctap-prefixes": "ttl" }[kind]}`);
+const withData = () => {
+  const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
+  rudof.readData(person("rdf"), "turtle");
+  return rudof;
 };
 
-const SPARQL_QUERIES = [
-  "examples/sparql/select.rq",
-  "examples/sparql/construct.rq",
-  "examples/sparql/ask.rq",
-  "examples/sparql/paths.rq",
-  "examples/sparql/aggregates.rq",
-];
-const SPARQL_UPDATES = ["examples/sparql/update.ru"];
-
-const SHEX = {
-  "examples/shexc/basic.shex": "shexc",
-  "examples/shexc/shapes.shex": "shexc",
-  "examples/shexc/constraints.shex": "shexc",
-  "examples/shexj/basic.shexj": "shexj",
-};
-
-const ALL = [...Object.keys(RDF), ...SPARQL_QUERIES, ...SPARQL_UPDATES, ...Object.keys(SHEX)];
-
-describe("examples folder", () => {
-  it.each(ALL)("%s exists and is not empty", (path) => {
-    expect(existsSync(new URL(path, root)), `${path} is missing`).toBe(true);
-    expect(read(path).trim().length).toBeGreaterThan(0);
-  });
-});
-
-describe("RDF examples are valid", () => {
-  it.each(Object.entries(RDF))("%s is read as %s", (path, format) => {
-    // rudof needs a base IRI to extract RDF from HTML
+// How rudof checks an example of each kind: (text, format) => nothing, or an
+// error. A new kind of examples needs a check here.
+const CHECKS = {
+  rdf: (text, format) => {
     const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
-    rudof.readData(read(path), format);
-    const triples = rudof.serializeData("nquads").split("\n").filter((l) => l.trim());
-    expect(triples.length).toBeGreaterThan(0);
-  });
-
-  it("the TriG example has named graphs", () => {
-    // rudof reads them into a single graph, so the syntax is checked
-    const trig = read("examples/trig/trig.trig");
-    expect(trig).toMatch(/^:\w+\s*\{/m);
-    expect(trig).toMatch(/^GRAPH\s+:\w+\s*\{/m);
-  });
-});
-
-describe("SPARQL examples are valid", () => {
-  const data = () => {
+    rudof.readData(text, format);
+    expect(rudof.serializeData("nquads").trim().length).toBeGreaterThan(0);
+  },
+  shex: (text, format) => {
     const rudof = new Rudof();
-    rudof.readData(read("examples/turtle/basic.ttl"), "turtle");
-    return rudof;
-  };
-
-  it.each(SPARQL_QUERIES)("%s is parsed and runs", (path) => {
-    const rudof = data();
-    rudof.readQuery(read(path));
-    expect(() => rudof.runQuery()).not.toThrow();
-  });
-
-  it("each query form has an example", () => {
-    expect(read("examples/sparql/select.rq")).toMatch(/\bSELECT\b/i);
-    expect(read("examples/sparql/construct.rq")).toMatch(/\bCONSTRUCT\b/i);
-    expect(read("examples/sparql/ask.rq")).toMatch(/\bASK\b/i);
-    expect(read("examples/sparql/paths.rq")).toMatch(/[/|*+^]\s*\w*:/);
-    expect(read("examples/sparql/aggregates.rq")).toMatch(/\b(COUNT|SUM|AVG|MIN|MAX)\s*\(/i);
-  });
-
-  it.each(SPARQL_UPDATES)("%s is a SPARQL Update", (path) => {
-    expect(read(path)).toMatch(/\b(INSERT|DELETE)\b/i);
-  });
-});
-
-describe("ShEx examples are valid", () => {
-  it.each(Object.entries(SHEX))("%s is read as %s", (path, format) => {
-    const rudof = new Rudof();
-    expect(() => rudof.readShex(read(path), format)).not.toThrow();
+    rudof.readShex(text, format);
     expect(rudof.serializeCurrentShex("shexc").trim().length).toBeGreaterThan(0);
+  },
+  shacl: (text, format) => new Rudof().readShacl(text, format),
+  shapemap: (text) => {
+    const rudof = withData();
+    rudof.readShex(person("shex"), "shexc");
+    rudof.readShapemap(text);
+  },
+  dctap: (text) => new Rudof(RudofConfig.fromToml(dctapConfig(person("dctap-prefixes")))).readDctap(text, "csv"),
+  "dctap-prefixes": (text) => {
+    expect(Object.keys(parsePrefixes(text).prefixes ?? parsePrefixes(text)).length).toBeGreaterThan(0);
+    RudofConfig.fromToml(dctapConfig(text));
+  },
+  pg: (text) => new Rudof().readData(text, "pg"),
+  pgschema: (text) => new Rudof().readPgschema(text),
+  typemap: (text) => new Rudof().readTypemap(text),
+  sparql: (text) => {
+    const rudof = withData();
+    rudof.readQuery(text);
+    rudof.runQuery();
+  },
+  "shacl-rules": (text, format) => {
+    const rudof = withData();
+    rudof.readShacl(text, format);
+    expect(rudof.inferShacl("ntriples").trim().length).toBeGreaterThan(0);
+  },
+  "srl-rules": (text) => {
+    const rudof = withData();
+    rudof.readRules(text, "srl");
+    expect(rudof.infer("ntriples").trim().length).toBeGreaterThan(0);
+  },
+  coshamo: (text) => expect(new Rudof().convertSchemas(text, "coshamo", "shex", "yaml", "shexc", BASE)).toMatch(/\{/),
+  "rdf-config": (text) => expect(new Rudof().convertSchemas(text, "rdf-config", "shex", "yaml", "shexc", BASE)).toMatch(/\{/),
+};
+
+describe("the folders of examples", () => {
+  it("are the kinds of examples, and rudof can check each kind", () => {
+    expect(EXAMPLE_KINDS).toEqual(folders);
+    expect(Object.keys(CHECKS).sort()).toEqual(folders);
+  });
+
+  it("have every file in the catalog, with its text", () => {
+    expect(folders.flatMap((kind) => examplesOf(kind).map((e) => e.path)).sort()).toEqual([...files].sort());
+    for (const path of files) expect(exampleText(path), path).toBe(read(`${INPUTS}/${path}`).replace(/\r?\n$/, ""));
+    expect(exampleText("rdf/missing.ttl")).toBeUndefined();
+  });
+});
+
+describe("every example", () => {
+  it.each(files)("%s is valid for rudof", (path) => {
+    const { kind, format, text } = exampleOf(path);
+    expect(text.trim().length).toBeGreaterThan(0);
+    expect(format, `the format of ${path}`).toBeTruthy();
+    CHECKS[kind](text, format);
+  });
+});
+
+describe("the labels of the menu", () => {
+  it("come from the first line (# label), or else from the name of the file", () => {
+    expect(exampleOf("sparql/person.rq").label).toBe("SELECT: names and birth dates");
+    expect(exampleOf("shacl/person.ttl").label).toBe("Person");
+    expect(exampleOf("shex/person.shex").label).toBe("Person (ShExC)");
+    expect(exampleOf("rdf/person-carol-birth-date.ttl").label).toBe("The persons, with a birth date for Carol (Turtle)");
+    expect(labelOf("blank-nodes.ttl", "")).toBe("Blank nodes");
+    expect(labelOf("person_with-email.shex", "# A person with an email\n:P {}")).toBe("A person with an email");
+  });
+
+  it("say the format, in a folder with several formats", () => {
+    expect(exampleOf("rdf/blank-nodes.rdf").label).toBe("Blank nodes (RDF/XML)");
+    expect(exampleOf("rdf/person.html").label).toBe("Person (HTML)");
+    expect(exampleOf("shacl/person.ttl").label).toBe("Person");
+  });
+
+  it("are in the order of the labels", () => {
+    const labels = examplesOf("sparql").map((e) => e.label);
+    expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b)));
+  });
+});
+
+// The page has no input for SPARQL Update: its example is a fixture of the
+// tests, and not an example of an input
+describe("the SPARQL Update example", () => {
+  it("is an update", () => {
+    expect(read("tests/unit/fixtures/update.ru")).toMatch(/\b(INSERT|DELETE)\b/i);
+  });
+});
+
+describe("the page", () => {
+  const references = [...html.matchAll(/data-example="([^"]+)"/g)].map((m) => m[1]);
+
+  it("names the examples of its inputs, which exist", () => {
+    expect(references.length).toBeGreaterThan(20);
+    for (const path of references) expect(exampleOf(path), path).toBeDefined();
+  });
+
+  it("has no example in its HTML: the textareas are empty", () => {
+    for (const [, id, text] of html.matchAll(/<textarea id="([^"]+)"[^>]*>([\s\S]*?)<\/textarea>/g)) expect(text.trim(), id).toBe("");
+  });
+
+  it("has no example query in its JavaScript", () => {
+    expect(read("demo.js")).not.toMatch(/PREFIX : <http:\/\/example\.org\/>/);
   });
 });
 

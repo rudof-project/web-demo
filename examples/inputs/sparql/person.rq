@@ -1,3 +1,4 @@
+# SELECT: names and birth dates
 PREFIX : <http://example.org/>
 
 SELECT ?name ?birthDate WHERE {

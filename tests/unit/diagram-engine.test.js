@@ -33,8 +33,8 @@ const pkg = JSON.parse(read("package.json"));
 
 function person() {
   const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
-  rudof.readData(read("examples/person/data.ttl"), "turtle");
-  rudof.readShex(read("examples/person/schema.shex"), "shexc");
+  rudof.readData(read("examples/inputs/rdf/person.ttl"), "turtle");
+  rudof.readShex(read("examples/inputs/shex/person.shex"), "shexc");
   return rudof;
 }
 
@@ -147,8 +147,8 @@ describe("the libraries of the interactive pages", () => {
 describe("the options of the interactive pages", () => {
   const withViz = (viz) => {
     const rudof = new Rudof(RudofConfig.fromToml(`${BASE_CONFIG}\n${viz}`));
-    rudof.readData(read("examples/person/data.ttl"), "turtle");
-    rudof.readShex(read("examples/person/schema.shex"), "shexc");
+    rudof.readData(read("examples/inputs/rdf/person.ttl"), "turtle");
+    rudof.readShex(read("examples/inputs/shex/person.shex"), "shexc");
     return rudof;
   };
 
@@ -201,7 +201,7 @@ describe("the options of the interactive pages", () => {
 // (serializeShacl), with PlantUML and the interactive engines.
 describe("the diagram of a property graph", () => {
   const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
-  rudof.readData(read("examples/person/data.pg"), "pg");
+  rudof.readData(read("examples/inputs/pg/person.pg"), "pg");
   const diagram = pgDiagram(rudof);
 
   it("has a box for each node and edge, with its labels and keys", () => {
@@ -220,7 +220,7 @@ describe("the diagram of a property graph", () => {
 
 describe("the diagram of a PG-Schema", () => {
   const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
-  rudof.readPgschema(read("examples/person/schema.pgs"));
+  rudof.readPgschema(read("examples/inputs/pgschema/person.pgs"));
   const diagram = pgschemaDiagram(rudof);
 
   it("has a box for each node type and edge type", () => {
@@ -237,7 +237,7 @@ describe("the diagram of a PG-Schema", () => {
 
 describe("the diagram of a SHACL shapes graph", () => {
   const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
-  rudof.readShacl(read("examples/person/shapes.ttl"), "turtle");
+  rudof.readShacl(read("examples/inputs/shacl/person.ttl"), "turtle");
   const diagram = shaclDiagram(rudof);
 
   it("has a box for each shape, with its targets and property shapes", () => {
@@ -282,9 +282,9 @@ describe("the settings of a diagram", () => {
   it("change the diagrams of property graphs, PG-Schemas and SHACL shapes graphs", () => {
     const toml = `${BASE_CONFIG}\n[pg.visualization]\nshow_ids = false\n[pg.visualization.node_style]\nline_color = "black"\nline_thickness = 1\nbackground_color = "yellow"\nround_corner = 0\nline_style = "normal"\n[shacl.visualization.shape_style]\nline_color = "red"\nline_thickness = 1\nbackground_color = "light_gray"\nround_corner = 10\nline_style = "normal"\n`;
     const rudof = new Rudof(RudofConfig.fromToml(toml));
-    rudof.readData(read("examples/person/data.pg"), "pg");
-    rudof.readPgschema(read("examples/person/schema.pgs"));
-    rudof.readShacl(read("examples/person/shapes.ttl"), "turtle");
+    rudof.readData(read("examples/inputs/pg/person.pg"), "pg");
+    rudof.readPgschema(read("examples/inputs/pgschema/person.pgs"));
+    rudof.readShacl(read("examples/inputs/shacl/person.ttl"), "turtle");
     const pg = pgDiagram(rudof).plantuml;
     expect(pg).not.toContain("alice : Person");
     expect(pg).toMatch(/\.pg_node \{\s*BackGroundColor Yellow/);

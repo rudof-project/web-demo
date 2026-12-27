@@ -27,11 +27,12 @@
 // - data-input="rules": the rules of the Infer tab (infer.js). The page fills
 //   the menu of their formats with the formats of the rule engine chosen.
 //
-// The example of an input is a file in examples/
-// (data-example="person/data.ttl"). All the tabs use the same examples.
-// examples/person/ has the RDF data, the schemas in each language, the shape
-// map, the property graph, its type map and the query. Any textarea can have
-// one, also those that are not one of these inputs.
+// The suggested example of an input is a file in examples/inputs/
+// (data-example="rdf/person.ttl", see examples.js). All the tabs suggest the
+// same person examples. Any textarea can have one, also those that are not
+// one of these inputs. By default, the inputs are empty, and their editors
+// show the example as a suggestion (Tab writes it). With the preference
+// "start with the examples" (PREFILL_KEY), the inputs have their examples.
 //
 // Other attributes: data-label-title (the title of the label),
 // data-format-tag="none" (do not show the name of the only format) and
@@ -43,22 +44,23 @@
 import { elementIn as el } from "./dom.js";
 import { LANGUAGES, RDF_FORMATS } from "./schema-convert.js";
 import { DATA_FORMATS, HTML_EXTRACTIONS, DEFAULT_EXTRACTION, isHtml } from "./html-data.js";
+import { exampleText } from "./examples.js";
+import { stored } from "./storage.js";
 
-// The examples of the inputs, by their path in examples/
-const EXAMPLE_FILES = import.meta.glob("./examples/person/*", { query: "?raw", import: "default", eager: true });
+export { exampleText };
 
-// The text of an example of examples/ (person/data.ttl), without its last
-// line end, or undefined
-export function exampleText(path) {
-  return EXAMPLE_FILES[`./examples/${path}`]?.replace(/\r?\n$/, "");
-}
+// The key of the preference that fills the inputs with their examples when
+// the page starts ("fill"), in the storage of the browser
+export const PREFILL_KEY = "rudof-demo-examples";
+export const prefilled = () => stored(PREFILL_KEY) === "fill";
 
-// Gives each textarea with data-example the text of its example
-export function fillExamples(doc = document) {
+// Checks that each textarea with data-example has its example, and gives it
+// the text of its example when `fill` is true
+export function fillExamples(doc = document, { fill = prefilled() } = {}) {
   for (const textarea of doc.querySelectorAll("textarea[data-example]")) {
     const text = exampleText(textarea.dataset.example);
     if (text === undefined) throw new Error(`No example ${textarea.dataset.example} for #${textarea.id}`);
-    textarea.textContent = text;
+    if (fill) textarea.textContent = text;
   }
 }
 
@@ -145,8 +147,8 @@ export function expandInput(textarea) {
 }
 
 // The fields of all the inputs of a page, and their examples
-export function expandInputs(doc = document) {
-  fillExamples(doc);
+export function expandInputs(doc = document, options = {}) {
+  fillExamples(doc, options);
   return [...doc.querySelectorAll("textarea[data-input]")].map(expandInput);
 }
 

@@ -19,7 +19,7 @@ const PERSON_INFERRED = [
 ];
 const lines = (ntriples) => ntriples.split("\n").filter((l) => l.trim()).sort();
 
-function withData(data = read("examples/person/data.ttl")) {
+function withData(data = read("examples/inputs/rdf/person.ttl")) {
   const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
   rudof.readData(data, "turtle");
   return rudof;
@@ -41,14 +41,14 @@ describe("the engines of the rules", () => {
   });
 
   it("have examples, for the person data of the other tabs", () => {
-    for (const engine of Object.values(INFER_ENGINES)) expect(read(`examples/${engine.example}`)).toContain("Agent");
+    for (const engine of Object.values(INFER_ENGINES)) expect(read(`examples/inputs/${engine.example}`)).toContain("Agent");
   });
 });
 
 describe("the inferred triples", () => {
   it.each([
-    ["shacl", "examples/person/rules.ttl", "turtle"],
-    ["srl", "examples/person/rules.srl", "srl"],
+    ["shacl", "examples/inputs/shacl-rules/person.ttl", "turtle"],
+    ["srl", "examples/inputs/srl-rules/person.srl", "srl"],
   ])("with %s, are only the new triples", (engine, rules, format) => {
     const rudof = withData();
     readRules(rudof, engine, read(rules), format);
@@ -59,7 +59,7 @@ describe("the inferred triples", () => {
 
   it("are in the formats of RDF", () => {
     const rudof = withData();
-    readRules(rudof, "shacl", read("examples/person/rules.ttl"), "turtle");
+    readRules(rudof, "shacl", read("examples/inputs/shacl-rules/person.ttl"), "turtle");
     expect(INFER_RESULT_FORMATS.map(([value]) => value)).toEqual(RDF_FORMATS.map(([value]) => value));
     for (const [format] of INFER_RESULT_FORMATS) expect(inferredTriples(rudof, "shacl", format), format).toContain("Agent");
     expect(inferredTriples(rudof, "shacl", "turtle")).toMatch(/:alice a :Agent|:Agent/);
@@ -67,7 +67,7 @@ describe("the inferred triples", () => {
 
   it("are none when the shapes graph has no rules", () => {
     const rudof = withData();
-    readRules(rudof, "shacl", read("examples/person/shapes.ttl"), "turtle");
+    readRules(rudof, "shacl", read("examples/inputs/shacl/person.ttl"), "turtle");
     expect(countTriples(inferredTriples(rudof, "shacl", "ntriples"))).toBe(0);
   });
 

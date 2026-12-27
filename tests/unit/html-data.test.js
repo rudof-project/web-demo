@@ -23,7 +23,7 @@ import {
 import { RDF_FORMATS } from "../../schema-convert.js";
 import { BASE_CONFIG } from "../../dctap.js";
 
-const PERSON = readFileSync(new URL("../../examples/html/person.html", import.meta.url), "utf8");
+const PERSON = readFileSync(new URL("../../examples/inputs/rdf/person.html", import.meta.url), "utf8");
 const EX = "http://example.org/";
 const RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
 
@@ -127,7 +127,7 @@ describe("the RDF data extracted from HTML", () => {
     expect(trig).toMatch(/^PREFIX : <http:\/\/example\.org\/>$/m);
     const rudof = new Rudof(rudofModule.RudofConfig.fromToml(BASE_CONFIG));
     rudof.readData(trig, "trig");
-    rudof.readShex(readFileSync(new URL("../../examples/person/schema.shex", import.meta.url), "utf8"), "shexc");
+    rudof.readShex(readFileSync(new URL("../../examples/inputs/shex/person.shex", import.meta.url), "utf8"), "shexc");
     rudof.readShapemap(":alice@:Person, :carol@:Person", "compact");
     expect(rudof.validateShex().conforms).toBe(true);
   });

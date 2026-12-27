@@ -25,7 +25,10 @@ import { BASE, LANGUAGES, TARGETS, DEFAULT_TARGET, canConvert, readSchema as rea
 import { DATA_MODES, DATA_KINDS, SCHEMA_LANGUAGES, SCHEMA_FORMATS, readComparedSchema, compareShapes, dataVerdict, differencesView, compactTerm, shapeIri } from "./compare.js";
 import { INFER_ENGINES, rulesFormats, readRules, inferredTriples, countTriples, inferVerdict } from "./infer.js";
 import { GENERATE_LANGUAGES, GENERATE_TARGETS, GENERATE_MANIFEST, generateCatalog, generateData, validateWith, serializeGenerated, generatedFile } from "./generate.js";
-import { INPUT_KINDS, inputsOf, visualOf, exampleText, extractionOf } from "./inputs.js";
+import { INPUT_KINDS, inputsOf, visualOf, extractionOf } from "./inputs.js";
+import { exampleText, exampleOf } from "./examples.js";
+import { setupExamplesMenus, formatFor } from "./examples-menu.js";
+import { setSuggestionHandler, refreshSuggestion } from "./codemirror-setup.js";
 import { rdfInput, isHtml, extractionLabel } from "./html-data.js";
 import { ENGINES, readEngine, storeEngine, engineLabel, isInteractive, dataDiagram, shexDiagram, pgDiagram, pgschemaDiagram, shaclDiagram, isDiagram, diagramSource, diagramFile, optionSections } from "./diagram-engine.js";
 import { exportFormats, exportName, withExport, requestExport, svgToPng, dataUrlBlob } from "./diagram-export.js";
@@ -96,6 +99,39 @@ function setInputText(id, text) {
   if (id in VISUAL_INPUTS) setVisual(id, false);
   if (URL_INPUTS.includes(id)) setText(document, id, text);
   else $(id).value = text;
+}
+
+// Writes an example of examples/inputs/ (examples.js) in an input, and
+// chooses its format in the menu of formats of the input, when it has one
+function loadExample(id, path) {
+  const textarea = $(id);
+  const select = textarea.dataset.formatSelect ? $(textarea.dataset.formatSelect) : null;
+  const format = formatFor(select, path);
+  if (format && select.value !== format) {
+    select.value = format;
+    select.dispatchEvent(new Event("change"));
+  }
+  setInputText(id, exampleText(path));
+  textarea.focus();
+}
+
+// Writes in each empty input its suggested example (the preference "start
+// with the examples" was turned on)
+function fillEmptyInputs() {
+  for (const textarea of document.querySelectorAll("textarea[data-example]")) {
+    if (!textarea.value && !isUrlSource(textarea.id)) loadExample(textarea.id, textarea.dataset.example);
+  }
+}
+
+// Another suggested example of an input (its language changed). The input
+// gets the new example when it has the example before.
+function changeSuggestion(id, path) {
+  const textarea = $(id);
+  const before = textarea.dataset.example;
+  if (before === path) return;
+  textarea.dataset.example = path;
+  refreshSuggestion(textarea);
+  if (!isUrlSource(id) && before && textarea.value && textarea.value === exampleText(before)) loadExample(id, path);
 }
 
 // The fetch of the requests to endpoints, which logs them: rudof's
@@ -321,13 +357,14 @@ function restoreInputs() {
 const NOT_YET = " (not in rudof yet)";
 
 // The example of each language: the schemas of the Validate tabs
+// The suggested example of each language of the Schema tab (examples.js)
 const SCHEMA_EXAMPLES = {
-  shex: [$("shex-schema").textContent, "shexc"],
-  shacl: [$("shacl-shapes").textContent, "turtle"],
-  dctap: [$("dctap-schema").textContent, "dctap"],
-  pgschema: [$("pgschema-schema").textContent, "pgschema"],
-  coshamo: [exampleText("person/schema.coshamo.yaml"), "yaml"],
-  "rdf-config": [exampleText("person/rdf-config.yaml"), "yaml"],
+  shex: "shex/person.shex",
+  shacl: "shacl/person.ttl",
+  dctap: "dctap/person.csv",
+  pgschema: "pgschema/person.pgs",
+  coshamo: "coshamo/person.yaml",
+  "rdf-config": "rdf-config/person.yaml",
 };
 
 const option = (value, text, enabled = true) => {
@@ -380,19 +417,14 @@ function updateTargets() {
 // Sets a new language of the schema: its formats, its example and its
 // conversions. The example replaces the schema only when the schema is the
 // example of the previous language.
-let convertLanguage = $("convert-language").value;
 function changeConvertLanguage() {
   const language = $("convert-language").value;
-  const before = SCHEMA_EXAMPLES[convertLanguage];
-  if (!isUrlSource("convert-schema") && (!$("convert-schema").value.trim() || (before && $("convert-schema").value === before[0]))) {
-    $("convert-schema").value = SCHEMA_EXAMPLES[language][0];
-  }
-  convertLanguage = language;
   setOptions(
     $("convert-format"),
     LANGUAGES[language].formats.map(([value, text]) => option(value, text)),
-    SCHEMA_EXAMPLES[language][1],
+    exampleOf(SCHEMA_EXAMPLES[language])?.format,
   );
+  changeSuggestion("convert-schema", SCHEMA_EXAMPLES[language]);
   $("convert-dctap-options").hidden = language !== "dctap";
   $("convert-view").hidden = language !== "dctap";
   if (language !== "dctap") convertTable.setView("csv");
@@ -497,6 +529,10 @@ setupDctapEngine();
 setupCompare();
 setupGenerate();
 setupInfer();
+// The suggested examples of the inputs: Tab writes them, and the Load
+// examples menus (examples-menu.js) write any example of their kind
+setSuggestionHandler((textarea, path) => loadExample(textarea.id, path));
+setupExamplesMenus(document, { load: loadExample, onPrefill: fillEmptyInputs });
 setupShaclInferred();
 restoreInputs();
 // The examples of Generate, and the first one, unless a permalink gave the
@@ -1094,7 +1130,7 @@ let crashed = false;
 // "too much recursion" (Firefox)
 const isStackOverflow = (e) => (e instanceof RangeError && /call stack/i.test(e.message)) || e?.name === "InternalError";
 
-function showError(prefix, e) {
+function showError(prefix, e, hint = "") {
   // A panic in Rust aborts the WebAssembly module, and a stack overflow in
   // it leaves its objects in use: it cannot be used again. The page loads
   // rudof again.
@@ -1112,8 +1148,19 @@ function showError(prefix, e) {
   showResult(prefix, {
     verdict: e.name && e.name !== "Error" ? e.name : "Error",
     kind: "error",
-    output: e.message ?? String(e),
+    output: (e.message ?? String(e)) + hint,
   });
+}
+
+// What an error says when inputs of the tab are empty, but suggest an
+// example (the inputs are empty when the page starts, see examples-menu.js)
+function emptyInputsHint(panel) {
+  const empty = [...(panel?.querySelectorAll("textarea[data-example]") ?? [])].filter(
+    (textarea) => !textarea.value.trim() && !isUrlSource(textarea.id) && !textarea.parentElement.closest("[hidden]"),
+  );
+  if (!empty.length) return "";
+  const names = empty.map((textarea) => textarea.dataset.label ?? document.querySelector(`label[for="${textarea.id}"]`)?.textContent.trim() ?? textarea.id);
+  return `\n\nEmpty ${empty.length === 1 ? "input" : "inputs"}: ${names.join(", ")}. Press Tab in an empty input to write its example, or choose an example in its Load examples menu.`;
 }
 
 // Tables are made for terminals: remove their colors (ANSI escape codes) and
@@ -2021,34 +2068,6 @@ const SPARQL_FORMATS = {
   ],
 };
 
-// The examples of queries, on the RDF data of the example (examples/person/):
-// the first one is the query of the example
-const SPARQL_EXAMPLES = {
-  select: exampleText("person/query.rq"),
-  count: `PREFIX : <http://example.org/>
-
-SELECT ?name (COUNT(?friend) AS ?friends) WHERE {
-  ?person :name ?name .
-  OPTIONAL { ?person :knows ?friend }
-}
-GROUP BY ?name
-ORDER BY DESC(?friends)`,
-  ask: `PREFIX : <http://example.org/>
-PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
-
-ASK { ?person :birthDate ?date FILTER (?date >= "2000-01-01"^^xsd:date) }`,
-  construct: `PREFIX : <http://example.org/>
-
-CONSTRUCT { ?b :isKnownBy ?a } WHERE { ?a :knows ?b }`,
-  describe: `DESCRIBE <http://example.org/carol>`,
-};
-
-$("sparql-example").addEventListener("change", (e) => {
-  if (!e.target.value) return;
-  setInputText("sparql-query", SPARQL_EXAMPLES[e.target.value]);
-  e.target.value = "";
-  $("sparql-query").focus();
-});
 
 function setSparqlFormats(kind) {
   const select = $("sparql-result-format");
@@ -2361,10 +2380,10 @@ function serializeCompareData() {
   return JSON.stringify(rest, null, 2);
 }
 
-// The examples of the schemas of Compare, by language
+// The suggested examples of the schemas of Compare, by language
 function compareExample(n, language) {
-  if (language === "shacl") return exampleText(n === 1 ? "person/shapes.ttl" : "person/shapes-2.ttl");
-  return exampleText(n === 1 ? "person/schema.shex" : "person/schema-2.shex");
+  if (language === "shacl") return n === 1 ? "shacl/person.ttl" : "shacl/person-email.ttl";
+  return n === 1 ? "shex/person.shex" : "shex/person-email.shex";
 }
 
 // The formats of the language of a schema
@@ -2384,7 +2403,7 @@ function changeCompareLanguage(n) {
   compareSchemaFormats(n);
   setVisual(id, false);
   $(id).dataset.visual = language;
-  if (!isUrlSource(id) && before !== language && (!$(id).value.trim() || $(id).value === compareExample(n, before))) setInputText(id, compareExample(n, language));
+  if (before !== language) changeSuggestion(id, compareExample(n, language));
   // Not while a permalink is read
   if (last["compare-schemas"]) updatePermalink();
 }
@@ -2652,14 +2671,11 @@ function setupInfer() {
   };
   engine.addEventListener("change", () => {
     if (engine.value === shown) return;
-    // The example of the other engine, unless the rules were edited or come
-    // from a URL
-    const rules = $("inference-rules").value;
-    if (!isUrlSource("inference-rules") && (!rules.trim() || rules === exampleText(INFER_ENGINES[shown].example))) {
-      setInputText("inference-rules", exampleText(INFER_ENGINES[engine.value].example));
-    }
     shown = engine.value;
     fillFormats();
+    // The example of the other engine, unless the rules were edited or come
+    // from a URL
+    changeSuggestion("inference-rules", INFER_ENGINES[engine.value].example);
     // The engine of a permalink selects its tab
     const tab = document.querySelector(`#panel-infer [role="tab"][data-value="${engine.value}"]`);
     if (tab && tab.getAttribute("aria-selected") !== "true") selectTab(tab);
@@ -2970,7 +2986,7 @@ async function run(prefix) {
   } catch (e) {
     if (running[prefix] !== token) return;
     delete last[prefix];
-    showError(prefix, e);
+    showError(prefix, e, emptyInputsHint($(`${prefix}-result`).closest('[role="tabpanel"]')));
   } finally {
     if (prefix === "shacl") showShaclInferred();
     log?.finish();

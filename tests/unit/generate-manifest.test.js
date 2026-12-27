@@ -69,7 +69,7 @@ describe("the manifest of the Generate tab", () => {
   it("has the example of the other tabs first: their schemas", () => {
     const [person] = catalog;
     const files = Object.fromEntries(GENERATE_LANGUAGES.map((language) => [language, person.kinds[0].inputs[language].url.split("/examples/")[1]]));
-    expect(files).toEqual({ shacl: "person/shapes.ttl", shex: "person/schema.shex", pgschema: "person/schema.pgs" });
+    expect(files).toEqual({ shacl: "inputs/shacl/person.ttl", shex: "inputs/shex/person.shex", pgschema: "inputs/pgschema/person.pgs" });
   });
 
   it("generates valid data from each example, in each language", async () => {

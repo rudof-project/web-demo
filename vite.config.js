@@ -15,10 +15,11 @@ function commit() {
 }
 
 // The examples of Generate, as files of the site. examples/generate/ has the
-// manifest and the schemas. examples/person/ has the example of all the tabs,
-// and the manifest also uses it. The page reads these files, and the Examples
-// menu opens them. The dev server serves them from the repository.
-const PUBLISHED_EXAMPLES = ["examples/generate", "examples/person"];
+// manifest and the schemas. examples/inputs/<kind>/ has the examples of the
+// inputs (examples.js), and the manifest also uses them. The page reads these
+// files, and the Examples menu opens them. The dev server serves them from
+// the repository.
+const PUBLISHED_EXAMPLES = ["examples/generate", ...readdirSync("examples/inputs").map((kind) => `examples/inputs/${kind}`)];
 function generateExamples() {
   return {
     name: "generate-examples",

@@ -285,12 +285,12 @@ describe("the settings of the triple terms of RDF diagrams", () => {
 // Since rudof 0.3.48, rudof draws property graphs and PG-Schemas
 // ([pg.visualization]) and SHACL shapes graphs ([shacl.visualization])
 describe("the settings of property graph and SHACL diagrams", () => {
-  const ex = (name) => readFileSync(new URL(`../../examples/person/${name}`, import.meta.url), "utf8");
+  const ex = (name) => readFileSync(new URL(`../../examples/inputs/${name}`, import.meta.url), "utf8");
   const rudofWith = (values) => {
     const rudof = new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values })));
-    rudof.readData(ex("data.pg"), "pg");
-    rudof.readPgschema(ex("schema.pgs"));
-    rudof.readShacl(ex("shapes.ttl"), "turtle");
+    rudof.readData(ex("pg/person.pg"), "pg");
+    rudof.readPgschema(ex("pgschema/person.pgs"));
+    rudof.readShacl(ex("shacl/person.ttl"), "turtle");
     return rudof;
   };
 

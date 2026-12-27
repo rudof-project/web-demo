@@ -47,7 +47,25 @@ const TYPES = { js: "text/javascript", wasm: "application/wasm" };
 
 export const test = base.extend({
   rudofEndpoints: [true, { option: true }],
-  page: async ({ page, rudofEndpoints }, use) => {
+  // Whether the inputs start with their examples (the preference of the Load
+  // examples menus, examples-menu.js). Most tests use the examples, so it is
+  // on. It is set once in a tab: a test can turn it off and load the page
+  // again. Tests of the empty inputs ask for test.use({ prefillExamples:
+  // false }).
+  prefillExamples: [true, { option: true }],
+  page: async ({ page, rudofEndpoints, prefillExamples }, use) => {
+    if (prefillExamples) {
+      await page.addInitScript(() => {
+        // Not in the frames of the diagrams, which have no storage
+        try {
+          if (sessionStorage.getItem("e2e-prefilled")) return;
+          sessionStorage.setItem("e2e-prefilled", "yes");
+          localStorage.setItem("rudof-demo-examples", "fill");
+        } catch {
+          // No storage
+        }
+      });
+    }
     // Nothing else is loaded from outside (PlantUML is only needed by
     // diagrams). The routes added last are tried first.
     await page.route(/^https?:\/\/(?!localhost)/, (route) => route.abort());

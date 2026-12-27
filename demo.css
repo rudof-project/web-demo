@@ -1128,3 +1128,15 @@ ul.compare-bnodes code { font-size: 0.9em; }
    option ("… (not in rudof yet)"), which pushes the format to a new line. */
 #compare-schemas-1-language, #compare-schemas-2-language,
 #compare-schemas-1-format, #compare-schemas-2-format { max-width: 7rem; }
+
+/* The Load examples menus of the inputs (examples-menu.js) */
+.examples-menu > summary { font-size: 0.85rem; font-weight: normal; white-space: nowrap; }
+.examples-menu .menu-panel { left: 0; right: auto; min-width: 16rem; max-height: 60vh; overflow: auto; }
+.examples-menu .menu-panel button { display: block; width: 100%; padding: 0.35rem 0.6rem; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer; }
+.examples-menu .menu-panel button:hover, .examples-menu .menu-panel button:focus-visible { background: var(--surface); }
+.examples-menu .menu-panel button.suggested::after { content: " · suggested"; color: var(--muted); font-size: 0.85em; }
+.examples-menu .examples-prefill-label { margin-top: 0.3rem; padding-top: 0.5rem; border-top: 1px solid var(--border); border-radius: 0; color: var(--muted); font-size: 0.85rem; }
+/* With the menu, the heads of the inputs have one more item: their menus of
+   formats are narrower, so that the head stays on one line */
+.field-head:has(.examples-menu) { gap: 0.4rem; }
+.field-head:has(.examples-menu) > select { max-width: 9rem; }

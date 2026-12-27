@@ -28,6 +28,7 @@ import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { tags as t } from "@lezer/highlight";
 import { loadLanguage } from "./languages/index.js";
 import { prefixCompletion } from "./prefix-completion.js";
+import { exampleText } from "./examples.js";
 
 // The colors and font are those of the page (demo.css), so the editors follow
 // its light and dark schemes.
@@ -46,6 +47,10 @@ const theme = EditorView.theme({
   "&.short": { minHeight: "3.5rem" },
   "&.medium": { minHeight: "7.5rem" },
   "&.cm-focused": { outline: "2px solid var(--accent)", outlineOffset: "1px" },
+  // The suggested example of an empty editor: faded, with a hint
+  ".cm-placeholder": { whiteSpace: "pre-wrap" },
+  ".cm-suggestion": { opacity: "0.55" },
+  ".cm-suggestion-hint": { fontFamily: "var(--sans, system-ui)", fontStyle: "italic", color: "var(--accent)" },
   ".cm-scroller": { fontFamily: "inherit", lineHeight: "inherit" },
   ".cm-content": { padding: "0.6rem 0", caretColor: "var(--text)" },
   ".cm-cursor, .cm-dropCursor": { borderLeftColor: "var(--text)" },
@@ -199,6 +204,48 @@ function textareaSync(textarea) {
   ];
 }
 
+// The suggestion of an empty editor: the example of its input
+// (data-example, examples.js), shown faded, as a placeholder. Tab in the
+// empty editor accepts it: the page writes the example (and chooses its
+// format) with the handler of setSuggestionHandler, or else the editor
+// writes its text. Other text replaces the suggestion. Without an example,
+// the editor shows the placeholder of its textarea, if it has one.
+const suggestions = new WeakMap();
+let suggestionHandler;
+
+// handler(textarea, path) writes the example `path` in the input of `textarea`
+export function setSuggestionHandler(handler) {
+  suggestionHandler = handler;
+}
+
+function suggestionOf(textarea) {
+  const path = textarea.dataset.example;
+  const text = path ? exampleText(path) : undefined;
+  if (text === undefined) return textarea.placeholder ? placeholder(textarea.placeholder) : [];
+  const doc = textarea.ownerDocument;
+  const box = doc.createElement("span");
+  box.className = "cm-suggestion";
+  const hint = doc.createElement("span");
+  hint.className = "cm-suggestion-hint";
+  hint.textContent = "Tab: write this example, or type your own";
+  box.append(hint, "\n", text);
+  const accept = (view) => {
+    if (view.state.doc.length) return false;
+    if (suggestionHandler) suggestionHandler(textarea, path);
+    else view.dispatch({ changes: { from: 0, insert: text } });
+    return true;
+  };
+  return [placeholder(box), Prec.highest(keymap.of([{ key: "Tab", run: accept }]))];
+}
+
+// Shows the example of the textarea (data-example) as the suggestion of its
+// editor again, after the page changed it
+export function refreshSuggestion(textarea) {
+  const view = editors.get(textarea.id);
+  const compartment = view && suggestions.get(view);
+  if (compartment) view.dispatch({ effects: compartment.reconfigure(suggestionOf(textarea)) });
+}
+
 // The text of the label of an element, if it has one.
 function labelOf(element) {
   return element.labels?.[0]?.textContent.trim() ?? element.getAttribute("aria-label");
@@ -207,6 +254,7 @@ function labelOf(element) {
 export function createEditor(textarea, { format, extensions = [] } = {}) {
   const label = labelOf(textarea);
   const language = new Compartment();
+  const suggestion = new Compartment();
   const view = new EditorView({
     state: EditorState.create({
       doc: textarea.value,
@@ -215,8 +263,9 @@ export function createEditor(textarea, { format, extensions = [] } = {}) {
         language.of([]),
         textareaSync(textarea),
         label ? EditorView.contentAttributes.of({ "aria-label": label }) : [],
-        // What the textarea shows when it is empty
-        textarea.placeholder ? placeholder(textarea.placeholder) : [],
+        // What the editor shows when it is empty: the suggested example, or
+        // the placeholder of the textarea
+        suggestion.of(suggestionOf(textarea)),
         // The height of the textarea (classes short and medium). CodeMirror
         // writes the classes of its element, so they are given to it.
         textarea.classList.length ? EditorView.editorAttributes.of({ class: [...textarea.classList].join(" ") }) : [],
@@ -228,6 +277,7 @@ export function createEditor(textarea, { format, extensions = [] } = {}) {
   textarea.after(view.dom);
   textarea.hidden = true;
   languages.set(view, { compartment: language, format: null });
+  suggestions.set(view, suggestion);
   if (format) setFormat(view, format);
   return view;
 }

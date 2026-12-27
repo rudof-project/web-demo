@@ -18,14 +18,14 @@ export const INFER_ENGINES = {
   shacl: {
     label: "SHACL 1.2 rules",
     formats: RDF_FORMATS,
-    example: "person/rules.ttl",
+    example: "shacl-rules/person.ttl",
     read: (rudof, text, format) => rudof.readShacl(text, format),
     infer: (rudof, format) => rudof.inferShacl(format),
   },
   srl: {
     label: "SPARQL 1.2 RL",
     formats: [["srl", "SPARQL 1.2 RL"]],
-    example: "person/rules.srl",
+    example: "srl-rules/person.srl",
     read: (rudof, text) => rudof.readRules(text, "srl"),
     infer: (rudof, format) => rudof.infer(format),
   },
