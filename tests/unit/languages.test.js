@@ -40,9 +40,11 @@ describe("formats and languages", () => {
     const fixed = [...html.matchAll(/data-language="([^"]+)"/g)].map((m) => m[1]);
     // The selects of the input formats, and the examples of the SPARQL query
     // Diagrams: of ShEx, RDF data and property graphs (plantuml), and of SHACL
-    const outputs = ["plantuml", "shacl-diagram", "compact", "details", "json", "csv", "minimal", "table", "native", "sparql", "select", "count", "ask", "construct", "describe", "text",
+    const outputs = ["plantuml", "shacl-diagram", "coshamo-uml", "compact", "details", "json", "csv", "minimal", "table", "native", "sparql", "select", "count", "ask", "construct", "describe", "text",
       // DCTAP: what rudof writes of a profile, the engines it is validated with, and the separators of picklists
       "internal", "shex", "shacl", " ", "|",
+      // The languages of the Schema tab that are not a format
+      "rdf-config",
       // The recursion semantics of SHACL
       "lfp", "gfp", "none",
       // The report of a comparison, and the tables of the Generate tab: its

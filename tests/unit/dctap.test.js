@@ -66,7 +66,7 @@ describe("the profile of the page, in rudof", () => {
   it("converts to ShEx, with the prefixes of the profile", () => {
     const shexc = rudofWith(PREFIXES).convertSchemas(PROFILE, "dctap", "shex", "csv", "shexc");
     expect(shexc).toContain(":Person {");
-    expect(shexc).toContain(":knows @:Person *");
+    expect(shexc).toContain(":knows IRI AND @:Person *");
   });
 
   it("validates the data of the page as expected: Bob has two names and no date", () => {

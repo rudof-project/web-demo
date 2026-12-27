@@ -21,7 +21,7 @@ import { DATA_TABS, setupExtraData, addData, extraData, clearExtraData } from ".
 import { parseBoxTable, parseShexDetails } from "./box-table.js";
 import { setupInputSources, setSource, setText, isUrlSource, urlOf, resolvedUrlOf, urlInputsIn, readUrlInput, readUrlInputs, showResolved } from "./input-source.js";
 import { startLog, loggingFetch, logSummary, logTime, limitsText, renderQueries, isStopping } from "./endpoint-log.js";
-import { LANGUAGES, TARGETS, DEFAULT_TARGET, canConvert, readSchema as readAnySchema, readShexSchema, hasShexImports, hasRelativeImports, convertSchema, sourceLabel, targetLabel, asSource } from "./schema-convert.js";
+import { BASE, LANGUAGES, TARGETS, DEFAULT_TARGET, canConvert, readSchema as readAnySchema, readShexSchema, hasShexImports, hasRelativeImports, convertSchema, sourceLabel, targetLabel, asSource } from "./schema-convert.js";
 import { DATA_MODES, DATA_KINDS, SCHEMA_LANGUAGES, SHEX_FORMATS, dataVerdict, differencesView, compactTerm, shapeIri } from "./compare.js";
 import { INFER_ENGINES, rulesFormats, readRules, inferredTriples, countTriples, inferVerdict } from "./infer.js";
 import { GENERATE_LANGUAGES, GENERATE_TARGETS, GENERATE_MANIFEST, generateCatalog, generateData, validateWith, serializeGenerated, generatedFile } from "./generate.js";
@@ -326,6 +326,8 @@ const SCHEMA_EXAMPLES = {
   shacl: [$("shacl-shapes").textContent, "turtle"],
   dctap: [$("dctap-schema").textContent, "dctap"],
   pgschema: [$("pgschema-schema").textContent, "pgschema"],
+  coshamo: [exampleText("person/schema.coshamo.yaml"), "yaml"],
+  "rdf-config": [exampleText("person/rdf-config.yaml"), "yaml"],
 };
 
 const option = (value, text, enabled = true) => {
@@ -350,6 +352,16 @@ function convertSource() {
     language === "dctap" ? dctapConfig($("convert-prefixes").value, { picklistSeparator: $("convert-picklist").value }) : BASE_CONFIG,
   );
   return { language, format: $("convert-format").value, text, config };
+}
+
+// The shape map of the conversion from ShEx to SHACL: it gives the targets of
+// the shapes
+function convertsTargets() {
+  return $("convert-language").value === "shex" && $("convert-to").value === "shacl";
+}
+
+function showConvertShapemap() {
+  $("convert-shapemap-options").hidden = !convertsTargets();
 }
 
 function updateTargetFormats() {
@@ -385,11 +397,13 @@ function changeConvertLanguage() {
   $("convert-view").hidden = language !== "dctap";
   if (language !== "dctap") convertTable.setView("csv");
   updateTargets();
+  showConvertShapemap();
 }
 
 $("convert-language").addEventListener("change", changeConvertLanguage);
 $("convert-to").addEventListener("change", () => {
   updateTargetFormats();
+  showConvertShapemap();
   reformat("convert");
 });
 
@@ -418,7 +432,8 @@ function convertVerdict() {
 function serializeConversion() {
   last.convert.verdict = convertVerdict();
   const target = { to: $("convert-to").value, format: $("convert-result-format").value };
-  return convertSchema(session("convert"), session("convert-shex"), last.convert.source, target);
+  const shapemap = convertsTargets() ? $("convert-shapemap").value : undefined;
+  return convertSchema(session("convert"), session("convert-shex"), last.convert.source, target, { shapemap });
 }
 
 // The result, read back as the schema: when it is a schema in a format of its language
@@ -1620,7 +1635,7 @@ function dctapToShex(rudof, format = "shexj") {
 
 function validateDctap() {
   const engine = $("dctap-engine").value;
-  if (engine !== "shex") throw new Error(`rudof can't convert DCTAP to ${engine.toUpperCase()} yet, so this demo can only validate it with ShEx`);
+  if (engine !== "shex") throw new Error(`This demo validates DCTAP profiles only with ShEx for now. The Schema tab converts them to ${engine.toUpperCase()} (rudof 0.3.51 or later)`);
   const start = performance.now();
   const declarations = $("dctap-prefixes").value;
   const config = dctapConfig(declarations, { picklistSeparator: $("dctap-picklist").value });
@@ -1654,6 +1669,9 @@ function serializeDctapSchema() {
   const rudof = session("dctap-schema");
   const format = $("dctap-schema-result-format").value;
   last["dctap-schema"].verdict = dctapVerdict();
+  // Through CoShaMo (rudof 0.3.51 or later)
+  if (format === "shacl-turtle") return rudof.convertSchemas($("dctap-schema").value, "dctap", "shacl", "csv", "turtle", BASE);
+  if (format === "coshamo") return rudof.convertSchemas($("dctap-schema").value, "dctap", "coshamo", "csv", "yaml", BASE);
   if (format === "internal") return rudof.serializeDctap("internal");
   if (format === "dctap-json") return rudof.serializeDctap("json");
   if (format === "plantuml") return shexDiagram(rudof);
@@ -2152,10 +2170,36 @@ function shaclToShex(format) {
   return session("shacl-convert").convertSchemas(turtle, "shacl", "shex", "turtle", format);
 }
 
+// The conversions of rudof through CoShaMo (rudof 0.3.51): the results of
+// the ShEx and SHACL tabs in other languages, and their targets. The value of
+// the menu → the target of schema-convert.js, and whether the shape map of
+// the ShEx tab gives the targets of the SHACL shapes.
+const THROUGH_COSHAMO = {
+  "shacl-turtle": { to: "shacl", format: "turtle" },
+  "shacl-targets": { to: "shacl", format: "turtle", targets: true },
+  coshamo: { to: "coshamo", format: "yaml" },
+  "dctap-csv": { to: "dctap", format: "dctap-csv" },
+  shapemap: { to: "shapemap", format: "shapemap" },
+  "coshamo-uml": { to: "coshamo-uml", format: "plantuml" },
+};
+
+// The schema of a tab converted through CoShaMo. ShEx: the schema of the tab
+// (rudof reads it again when it has imports). SHACL: the shapes that rudof
+// read, in Turtle.
+function schemaThroughCoshamo(language, rudof, { to, format, targets }) {
+  const source =
+    language === "shex"
+      ? { language, format: $("shex-schema-format").value, text: $("shex-schema").value }
+      : { language, format: "turtle", text: rudof.serializeShacl("turtle") };
+  const shapemap = targets ? $("shex-shapemap").value : undefined;
+  return convertSchema(rudof, session(`${language}-convert`), source, { to, format }, { shapemap });
+}
+
 function serializeSchema(language) {
   const rudof = session(`${language}-schema`);
   const format = $(`${language}-schema-result-format`).value;
   last[`${language}-schema`].verdict = schemaVerdict(language);
+  if (THROUGH_COSHAMO[format]) return schemaThroughCoshamo(language, rudof, THROUGH_COSHAMO[format]);
   if (language === "shex") {
     if (format === "plantuml") return shexDiagram(rudof);
     if (format === "sparql") {

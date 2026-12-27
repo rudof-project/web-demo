@@ -8,6 +8,7 @@ import { LANGUAGES, TARGETS, CONVERSIONS, DEFAULT_TARGET, canConvert, readSchema
 import { dctapConfig } from "../../dctap.js";
 import { isDiagram, diagramSource } from "../../diagram-engine.js";
 import { textarea } from "./page.js";
+import { exampleText } from "../../inputs.js";
 
 
 // The examples of the page, as the Schema tab takes them
@@ -16,14 +17,17 @@ const SOURCES = {
   shacl: { format: "turtle", text: textarea("shacl-shapes") },
   dctap: { format: "dctap", text: textarea("dctap-schema"), config: () => RudofConfig.fromToml(dctapConfig(textarea("dctap-prefixes"))) },
   pgschema: { format: "pgschema", text: textarea("pgschema-schema") },
+  // rudof 0.3.51: CoShaMo, the common model of the languages, and rdf-config
+  coshamo: { format: "yaml", text: exampleText("person/schema.coshamo.yaml") },
+  "rdf-config": { format: "yaml", text: exampleText("person/rdf-config.yaml") },
 };
 
-function convert(language, to, format) {
+function convert(language, to, format, options) {
   const { config, ...rest } = SOURCES[language];
   const source = { language, ...rest, config: config?.() };
   const rudof = new Rudof();
   readSchema(rudof, source);
-  return convertSchema(rudof, new Rudof(), source, { to, format });
+  return convertSchema(rudof, new Rudof(), source, { to, format }, options);
 }
 
 const available = Object.keys(LANGUAGES).flatMap((language) =>
@@ -59,12 +63,31 @@ describe("the imports of ShEx schemas", () => {
   });
 });
 
+// What the examples have that the target cannot represent: rudof reports it
+// (an error that lists the obstacles), or the result is empty
+const LIMITS = {
+  // The profile says that :knows is an IRI and a :Person, and rdf-config has
+  // only one of the two
+  "dctap rdf-config": /no conversion to rdf-config/,
+  // rdf-config has no targets, so the shape map is empty
+  "rdf-config shapemap": "",
+};
+
+describe("the limits of the examples", () => {
+  it.each(Object.entries(LIMITS))("%s", (pair, limit) => {
+    const [language, to] = pair.split(" ");
+    const format = TARGETS[to].formats[0][0];
+    if (limit === "") expect(convert(language, to, format).trim()).toBe("");
+    else expect(() => convert(language, to, format)).toThrow(limit);
+  });
+});
+
 describe("the conversions rudof can do", () => {
-  it.each(available)("%s → %s (%s)", (language, to, format) => {
+  it.each(available.filter(([language, to]) => !(`${language} ${to}` in LIMITS)))("%s → %s (%s)", (language, to, format) => {
     const result = convert(language, to, format);
     const text = typeof result === "string" ? result : result.plantuml;
     expect(text.trim().length).toBeGreaterThan(0);
-    if (to === "uml" || to === "diagram") expect(text).toMatch(/^@startuml/);
+    if (["uml", "coshamo-uml", "diagram"].includes(to)) expect(text).toMatch(/^@startuml/);
     if (to === "sparql") expect(text).toMatch(/SELECT/);
   });
 
@@ -90,6 +113,14 @@ describe("the conversions rudof can do", () => {
     expect(asSource({ to: "diagram", format: "plantuml" })).toBeUndefined();
   });
 
+  it.each(available.filter(([, to]) => to === "coshamo-uml"))("%s → UML via CoShaMo is a diagram for each engine", (language) => {
+    const diagram = convert(language, "coshamo-uml", "plantuml");
+    expect(isDiagram(diagram)).toBe(true);
+    expect(diagram.kind).toBe("schema");
+    expect(diagram.plantuml).toContain(":name");
+    for (const engine of ["d3", "cytoscape", "jointjs"]) expect(diagramSource(diagram, engine), engine).toMatch(/^<!DOCTYPE html>/);
+  });
+
   it("the ShEx of a SHACL schema and of a DCTAP profile has their shapes", () => {
     expect(convert("shacl", "shex", "shexc")).toContain("PersonShape");
     expect(convert("dctap", "shex", "shexc")).toContain(":Person");
@@ -103,12 +134,76 @@ describe("the conversions rudof can do", () => {
   });
 });
 
+// rudof 0.3.51 converts each language to the others through CoShaMo
+describe("the conversions through CoShaMo", () => {
+  const LANGUAGES_OF_COSHAMO = ["shex", "shacl", "dctap", "coshamo", "rdf-config"];
+
+  it("each language converts to all the others, to UML and to SPARQL", () => {
+    for (const from of LANGUAGES_OF_COSHAMO) {
+      for (const to of [...LANGUAGES_OF_COSHAMO, "coshamo-uml", "sparql"]) expect(canConvert(from, to), `${from} → ${to}`).toBe(true);
+    }
+  });
+
+  it("ShEx converts to SHACL", () => {
+    const turtle = convert("shex", "shacl", "turtle");
+    expect(turtle).toContain("sh:NodeShape");
+    expect(turtle).not.toContain("sh:targetNode");
+    // In the other RDF formats too
+    expect(convert("shex", "shacl", "ntriples")).toContain("<http://www.w3.org/ns/shacl#NodeShape>");
+  });
+
+  it("a shape map becomes the targets of the SHACL shapes of a ShEx schema", () => {
+    const turtle = convert("shex", "shacl", "turtle", { shapemap: ":alice@:Person, :bob@:Person" });
+    expect(turtle).toMatch(/sh:targetNode (:alice , :bob|:bob , :alice)/);
+    // An empty shape map adds no targets
+    expect(convert("shex", "shacl", "turtle", { shapemap: "  " })).not.toContain("sh:targetNode");
+    // Only from ShEx to SHACL
+    expect(convert("shex", "coshamo", "yaml", { shapemap: ":alice@:Person" })).not.toContain("alice");
+    expect(() => convert("shex", "shacl", "turtle", { shapemap: "{ FOCUS :p :o }@:Person" })).toThrow(/node selector/);
+  });
+
+  it("the targets of SHACL shapes become a shape map", () => {
+    expect(canConvert("shacl", "shapemap", "shapemap")).toBe(true);
+    expect(canConvert("coshamo", "shapemap", "shapemap-json")).toBe(true);
+    expect(canConvert("shex", "shapemap")).toBe(false);
+    expect(canConvert("dctap", "shapemap")).toBe(false);
+    expect(convert("shacl", "shapemap", "shapemap")).toContain("@<http://example.org/PersonShape>");
+    expect(JSON.parse(convert("shacl", "shapemap", "shapemap-json")).associations).toHaveLength(1);
+    expect(targetLabel({ to: "shapemap", format: "shapemap" })).toBe("Shape map, from the targets (Compact)");
+  });
+
+  it("CoShaMo reads back as a schema", () => {
+    const yaml = convert("shex", "coshamo", "yaml");
+    expect(yaml).toContain('":Person":');
+    expect(asSource({ to: "coshamo", format: "yaml" })).toEqual({ language: "coshamo", format: "yaml" });
+    const rudof = new Rudof();
+    readSchema(rudof, { language: "coshamo", format: "yaml", text: yaml });
+    expect(convertSchema(rudof, new Rudof(), { language: "coshamo", format: "yaml", text: yaml }, { to: "shex", format: "shexc" })).toContain(":Person {");
+  });
+
+  it("an invalid CoShaMo model is an error when it is read", () => {
+    expect(() => readSchema(new Rudof(), { language: "coshamo", format: "yaml", text: "bad: [" })).toThrow(/CoShaMo/);
+  });
+
+  it("DCTAP is written in CSV", () => {
+    expect(canConvert("dctap", "dctap", "dctap-csv")).toBe(true);
+    expect(convert("shex", "dctap", "dctap-csv")).toMatch(/^shapeID,/);
+    expect(convert("shacl", "dctap", "internal").length).toBeGreaterThan(0);
+    expect(asSource({ to: "dctap", format: "dctap-csv" })).toEqual({ language: "dctap", format: "dctap" });
+  });
+
+  it("the two UML diagrams say how rudof makes them", () => {
+    expect(targetLabel({ to: "uml", format: "plantuml" })).toBe("UML diagram (via ShEx)");
+    expect(targetLabel({ to: "coshamo-uml", format: "plantuml" })).toBe("UML diagram (via CoShaMo)");
+  });
+});
+
 describe("the conversions rudof can't do yet", () => {
   it.each([
-    ["shex", "shacl"],
-    ["shex", "dctap"],
-    ["shacl", "dctap"],
-    ["dctap", "shacl"],
+    ["shex", "shapemap"],
+    ["dctap", "shapemap"],
+    ["coshamo", "diagram"],
+    ["pgschema", "coshamo"],
     ["pgschema", "shex"],
     ["pgschema", "uml"],
     ["shex", "diagram"],
@@ -119,7 +214,6 @@ describe("the conversions rudof can't do yet", () => {
   });
 
   it("some formats are not available", () => {
-    expect(canConvert("dctap", "dctap", "dctap-csv")).toBe(false);
     expect(canConvert("pgschema", "pgschema", "pgschemac")).toBe(false);
     expect(canConvert("dctap", "dctap", "dctap-json")).toBe(true);
   });
@@ -133,7 +227,6 @@ describe("the menus", () => {
   it("names the source and the target", () => {
     expect(sourceLabel({ language: "shex", format: "turtle" })).toBe("ShEx (ShExR (Turtle))");
     expect(sourceLabel({ language: "dctap", format: "dctap" })).toBe("DCTAP");
-    expect(targetLabel({ to: "uml", format: "plantuml" })).toBe("UML diagram");
     expect(targetLabel({ to: "shacl", format: "ntriples" })).toBe("SHACL (N-Triples)");
   });
 
@@ -142,6 +235,8 @@ describe("the menus", () => {
     expect(asSource({ to: "shacl", format: "jsonld" })).toEqual({ language: "shacl", format: "jsonld" });
     expect(asSource({ to: "uml", format: "plantuml" })).toBeUndefined();
     expect(asSource({ to: "dctap", format: "internal" })).toBeUndefined();
+    expect(asSource({ to: "rdf-config", format: "yaml" })).toEqual({ language: "rdf-config", format: "yaml" });
+    expect(asSource({ to: "shapemap", format: "shapemap" })).toBeUndefined();
     // ShExR in N3 is written, not read
     expect(asSource({ to: "shex", format: "n3" })).toBeUndefined();
   });

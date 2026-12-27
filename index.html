@@ -86,7 +86,7 @@
     <p class="intro">
       Convert RDF data and property graphs between formats, validate them with
       <strong>ShEx</strong>, <strong>SHACL</strong>, <strong>DCTAP</strong> or <strong>PGSchema</strong>,
-      generate synthetic data from their schemas, query RDF data with <strong>SPARQL</strong>, infer new triples with <strong>SHACL 1.2 rules</strong> or <strong>SPARQL 1.2 RL</strong>, and compare RDF graphs and schemas.
+      convert schemas between languages through <strong>CoShaMo</strong>, generate synthetic data from their schemas, query RDF data with <strong>SPARQL</strong>, infer new triples with <strong>SHACL 1.2 rules</strong> or <strong>SPARQL 1.2 RL</strong>, and compare RDF graphs and schemas.
       Everything runs in your browser: rudof is compiled to WebAssembly, and
       nothing you type is sent anywhere, except the queries to the SPARQL endpoint you give.
       <span id="status" class="status loading" role="status">Loading rudof…</span>
@@ -240,6 +240,8 @@
               <option value="shex">ShEx</option>
               <option value="shacl">SHACL</option>
               <option value="dctap">DCTAP</option>
+              <option value="coshamo">CoShaMo</option>
+              <option value="rdf-config">rdf-config</option>
               <option value="pgschema">PGSchema</option>
             </select>
             <select data-head id="convert-format" aria-label="Schema format">
@@ -270,6 +272,13 @@
               </div>
             </div>
           </div>
+        </div>
+        <div class="field" id="convert-shapemap-options" hidden>
+          <div class="field-head">
+            <label for="convert-shapemap">Shape map</label>
+            <span class="hint">Optional: rudof converts it to the targets of the SHACL shapes</span>
+          </div>
+          <textarea id="convert-shapemap" data-editor data-language="shapemap" class="short" spellcheck="false"></textarea>
         </div>
         <div class="field" id="convert-dctap-options" hidden>
           <div class="field-head">
@@ -398,7 +407,12 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
               <option value="turtle">ShExR (Turtle)</option>
               <option value="ntriples">ShExR (N-Triples)</option>
               <option value="rdfxml">ShExR (RDF/XML)</option>
-              <option value="plantuml" selected>UML diagram</option>
+              <option value="shacl-turtle">SHACL (Turtle, via CoShaMo)</option>
+              <option value="shacl-targets">SHACL, with the shape map as targets</option>
+              <option value="coshamo">CoShaMo (YAML)</option>
+              <option value="dctap-csv">DCTAP (CSV)</option>
+              <option value="plantuml" selected>UML diagram (via ShEx)</option>
+              <option value="coshamo-uml">UML diagram (via CoShaMo)</option>
               <option value="sparql">SPARQL query</option>
             </select>
           </label>
@@ -556,8 +570,12 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
               <option value="n3">N3</option>
               <option value="nquads">N-Quads</option>
               <option value="shexc" selected>ShEx (ShExC)</option>
+              <option value="coshamo">CoShaMo (YAML)</option>
+              <option value="dctap-csv">DCTAP (CSV)</option>
+              <option value="shapemap">Shape map, from the targets</option>
               <option value="shacl-diagram">Diagram</option>
               <option value="plantuml">UML diagram (via ShEx)</option>
+              <option value="coshamo-uml">UML diagram (via CoShaMo)</option>
             </select>
           </label>
           <button class="secondary" id="shacl-schema-validate" disabled>Convert schema</button>
@@ -635,7 +653,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
           <label class="inline">Validate with
             <select id="dctap-engine" title="The DCTAP profile is converted to a schema of this engine">
               <option value="shex">ShEx (converted from DCTAP)</option>
-              <option value="shacl" disabled>SHACL (not in rudof yet)</option>
+              <option value="shacl" disabled>SHACL (not in this demo yet)</option>
             </select>
           </label>
           <label class="inline">Result format
@@ -666,7 +684,8 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
               <option value="shexc" selected>ShEx (ShExC)</option>
               <option value="shexj">ShEx (ShExJ)</option>
               <option value="turtle">ShEx (ShExR, Turtle)</option>
-              <option value="shacl" disabled>SHACL (not in rudof yet)</option>
+              <option value="shacl-turtle">SHACL (Turtle, via CoShaMo)</option>
+              <option value="coshamo">CoShaMo (YAML)</option>
               <option value="plantuml">UML diagram</option>
               <option value="sparql">SPARQL query</option>
               <option value="internal">DCTAP (as rudof reads it)</option>

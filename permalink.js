@@ -24,6 +24,7 @@ export const PANELS = {
       picklist: "convert-picklist",
       to: "convert-to",
       "to-format": "convert-result-format",
+      shapemap: "convert-shapemap",
     },
   },
   rdf: {

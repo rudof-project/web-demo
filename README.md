@@ -377,29 +377,63 @@ that text.
 ## Schema
 
 The **Schema** section (between Data and Validate) converts a schema in ShEx,
-SHACL, DCTAP or PGSchema. It converts the schema to a different format, to a
-different schema language, to a diagram, to a UML diagram or to a SPARQL
-query. [`schema-convert.js`](schema-convert.js) has the conversions of each
+SHACL, DCTAP, CoShaMo, rdf-config or PGSchema. It converts the schema to a
+different format, to a different schema language, to a diagram, to a UML
+diagram, to a SPARQL query or to a shape map.
+[`schema-convert.js`](schema-convert.js) has the conversions of each
 language:
 
-| From \ To | ShEx | SHACL | DCTAP | PGSchema | Diagram | UML | SPARQL |
-|---|---|---|---|---|---|---|---|
-| ShEx | ✓ | – | – | – | – | ✓ | ✓ |
-| SHACL | ✓ | ✓ | – | – | ✓ | ✓ | ✓ |
-| DCTAP | ✓ | – | ✓ | – | – | ✓ | ✓ |
-| PGSchema | – | – | – | ✓ | ✓ | – | – |
+| From \ To | ShEx | SHACL | DCTAP | CoShaMo | rdf-config | PGSchema | Shape map | Diagram | UML (ShEx) | UML (CoShaMo) | SPARQL |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ShEx | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | ✓ | ✓ | ✓ |
+| SHACL | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | ✓ | ✓ | ✓ | ✓ |
+| DCTAP | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | ✓ | ✓ | ✓ |
+| CoShaMo | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | – | ✓ | ✓ |
+| rdf-config | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | – | ✓ | ✓ |
+| PGSchema | – | – | – | – | – | ✓ | – | ✓ | – | – | – |
 
-The conversions to ShEx, UML and SPARQL go through ShEx (ShExJ). **Diagram**
-(rudof 0.3.48 or later) is the diagram that rudof draws of the SHACL shapes
-graph or the PG-Schema itself (`serializeShacl` and `serializePgschema`),
-without ShEx. The SHACL tab also has it, beside **UML diagram (via ShEx)**. For SHACL,
-DCTAP and PGSchema, rudof writes the schema again as it reads it: DCTAP as
-text or JSON, and PGSchema as text. rudof 0.3.25 cannot write DCTAP CSV or
-PGSchemaC. The menus show the conversions that rudof cannot do (–) with the
-text "not in rudof yet", and you cannot select them. A DCTAP profile has its
-prefixes and its table view, as in the DCTAP tab of Validate. If the result is
-a schema in a format that the tab reads, **Use as input** reads the result as
-the schema.
+Since rudof 0.3.51, rudof converts ShEx, SHACL, DCTAP, CoShaMo and rdf-config
+to each other through [CoShaMo](https://github.com/rudof-project/rudof), the
+Common Shapes Model (`convertSchemas`). CoShaMo is one data model for ShEx
+schemas and SHACL shapes graphs, with a YAML syntax. rdf-config models are
+YAML too. The examples are
+[`examples/person/schema.coshamo.yaml`](examples/person/schema.coshamo.yaml)
+and [`examples/person/rdf-config.yaml`](examples/person/rdf-config.yaml). If
+the target language cannot represent a part of the schema, rudof gives an
+error that lists these parts.
+
+- **UML diagram (via CoShaMo)** is the UML diagram that rudof draws from
+  CoShaMo. **UML diagram (via ShEx)** is the UML diagram of the ShEx schema,
+  as before. SPARQL queries come from CoShaMo.
+- **Shape map, from the targets** converts the targets of SHACL shapes (and
+  of CoShaMo and rdf-config models) to a ShEx shape map, in the compact syntax
+  or in JSON.
+- From ShEx to SHACL, the optional **Shape map** field is shown. rudof
+  converts its associations to the targets of the shapes (`sh:targetNode`,
+  `sh:targetClass`…). rudof gives an error for a node selector that SHACL has
+  no target for, such as `{ FOCUS :p :o }` or a SPARQL query.
+- rudof converts SHACL in Turtle only. The page converts SHACL in other RDF
+  formats through Turtle. In the same way, ShExR and DCTAP as rudof reads it
+  come from a schema that rudof reads again.
+
+**Diagram** (rudof 0.3.48 or later) is the diagram that rudof draws of the
+SHACL shapes graph or the PG-Schema itself (`serializeShacl` and
+`serializePgschema`). For the same language, rudof writes the schema again as
+it reads it: DCTAP as text, JSON or CSV, and PGSchema as text. rudof cannot
+write PGSchemaC. The menus show the conversions that rudof cannot do (–) with
+the text "not in rudof yet", and you cannot select them. A DCTAP profile has
+its prefixes and its table view, as in the DCTAP tab of Validate. If the
+result is a schema in a format that the tab reads, **Use as input** reads the
+result as the schema.
+
+The **Convert the schema to** menus of the ShEx and SHACL tabs of Validate
+also use CoShaMo:
+
+- ShEx: **SHACL (Turtle, via CoShaMo)**, **SHACL, with the shape map as
+  targets** (the shape map of the tab gives the targets), **CoShaMo (YAML)**,
+  **DCTAP (CSV)** and **UML diagram (via CoShaMo)**.
+- SHACL: **CoShaMo (YAML)**, **DCTAP (CSV)**, **Shape map, from the targets**
+  and **UML diagram (via CoShaMo)**.
 
 ## Compare
 
@@ -480,11 +514,13 @@ in rudof. [`dctap.js`](dctap.js) changes the prefixes into the configuration
 of rudof (TOML).
 
 - **Validate** converts the profile to ShEx and validates the data with it,
-  for the shape map. rudof cannot convert DCTAP to SHACL. The SHACL option of
-  **Validate with** is for a future version of rudof that can do this.
+  for the shape map. The SHACL option of **Validate with** is not available
+  yet. rudof 0.3.51 converts DCTAP to SHACL, in the Schema tab, but a profile
+  has no targets.
 - **Convert the profile to** converts the profile to ShEx (ShExC, ShExJ or
   ShExR), a UML diagram, a SPARQL query, or DCTAP as rudof reads it (text or
-  JSON). A future version of rudof will add SHACL.
+  JSON). Since rudof 0.3.51, it also converts the profile to SHACL (Turtle)
+  and CoShaMo. The Schema tab also converts it to rdf-config.
 
 The editor highlights the profile by column
 ([`languages/dctap/`](languages/dctap/)). The header gives the column of each
@@ -1156,7 +1192,7 @@ has the parameters of each tab:
 
 | Tab      | Parameters |
 |----------|------------|
-| Convert (Schema) | `schema-language`, `schema-format`, `schema`, `prefixes`, `picklist`, `to`, `to-format` |
+| Convert (Schema) | `schema-language`, `schema-format`, `schema`, `prefixes`, `picklist`, `to`, `to-format`, `shapemap` |
 | RDF      | `data`, `data-format`, `data-extraction`, `result-format` |
 | Property graph | `data`, `result-format` |
 | ShEx     | `schema`, `data`, `shape-map`, `endpoint`, `endpoint-data`, `schema-format`, `data-format`, `result-format`, `schema-result-format` |

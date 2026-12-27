@@ -25,12 +25,13 @@ test("converts ShExC to ShExR", async ({ page }) => {
   await expect(verdict(page)).toHaveText("ShEx (ShExC) → ShEx (ShExR (RDF/XML))");
 });
 
-test("ShEx to SHACL is in the menu, but can't be chosen yet", async ({ page }) => {
+test("PGSchema to ShEx is in the menu, but can't be chosen yet", async ({ page }) => {
   await open(page, "#schema/convert");
-  const shacl = page.locator('#convert-to option[value="shacl"]');
-  await expect(shacl).toHaveJSProperty("disabled", true);
-  await expect(shacl).toHaveText("SHACL (not in rudof yet)");
-  await expect(page.locator('#convert-to option[value="sparql"]')).toHaveJSProperty("disabled", false);
+  await page.locator("#convert-language").selectOption("pgschema");
+  const shex = page.locator('#convert-to option[value="shex"]');
+  await expect(shex).toHaveJSProperty("disabled", true);
+  await expect(shex).toHaveText("ShEx (not in rudof yet)");
+  await expect(page.locator('#convert-to option[value="diagram"]')).toHaveJSProperty("disabled", false);
 });
 
 test("converts SHACL to ShEx, and the SHACL example comes with the language", async ({ page }) => {
@@ -67,7 +68,7 @@ test("draws UML diagrams of the schemas", async ({ page }) => {
   await page.locator("#convert-to").selectOption("uml");
   await page.locator("#convert-validate").click();
   await expect(page.locator("#convert-result .diagram")).toBeVisible();
-  await expect(verdict(page)).toHaveText("ShEx (ShExC) → UML diagram");
+  await expect(verdict(page)).toHaveText("ShEx (ShExC) → UML diagram (via ShEx)");
 });
 
 test("PGSchema is only written as rudof reads it", async ({ page }) => {

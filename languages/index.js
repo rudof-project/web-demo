@@ -37,6 +37,14 @@ export const FORMATS = {
   typemap: "typemap",
   // SPARQL 1.2 RL rules (RULE { … } WHERE { … }), highlighted as SPARQL
   srl: "sparql",
+  // CoShaMo models and rdf-config models (rudof 0.3.51), and the results of
+  // the ShEx and SHACL tabs that are in other languages
+  yaml: "yaml",
+  coshamo: "yaml",
+  "shacl-turtle": "turtle",
+  "shacl-targets": "turtle",
+  "dctap-csv": "dctap",
+  "shapemap-json": "json",
   // The settings of rudof (rudof.toml)
   toml: "toml",
   // RDF data in HTML: Microdata, RDFa and JSON-LD (in its scripts)
@@ -54,6 +62,7 @@ const LOADERS = {
   json: async () => (await import("@codemirror/lang-json")).json(),
   html: async () => (await import("@codemirror/lang-html")).html(),
   toml: async () => stream((await import("@codemirror/legacy-modes/mode/toml")).toml),
+  yaml: async () => stream((await import("@codemirror/legacy-modes/mode/yaml")).yaml),
   // Lezer grammars, in their own folders
   dctap: async () => stream((await import("./dctap/index.js")).dctap),
   csv: async () => stream((await import("./csv.js")).csv),

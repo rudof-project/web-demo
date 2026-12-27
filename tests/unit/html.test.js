@@ -26,7 +26,7 @@ describe("index.html", () => {
   });
 
   it("has input textareas", () => {
-    expect(textareas.length).toBe(29);
+    expect(textareas.length).toBe(30);
   });
 
   it("gives every textarea a unique id", () => {
@@ -58,6 +58,7 @@ describe("index.html", () => {
       "rdf-data": "rdf-data-format",
       "convert-schema": "convert-format",
       "convert-prefixes": "turtle",
+      "convert-shapemap": "shapemap",
       "pg-data": "yarspg",
       "shex-data": "shex-data-format",
       "shex-schema": "shex-schema-format",

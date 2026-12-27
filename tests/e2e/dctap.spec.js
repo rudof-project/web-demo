@@ -22,10 +22,15 @@ test("validates the data with the profile, converted to ShEx", async ({ page }) 
   await expect(page.locator("#dctap-result .output")).toContainText("nonconformant");
 });
 
-test("SHACL is not an engine yet", async ({ page }) => {
+test("SHACL is not an engine yet, but the profile converts to SHACL and CoShaMo", async ({ page }) => {
   await open(page, "#validate/dctap");
   await expect(page.locator('#dctap-engine option[value="shacl"]')).toHaveJSProperty("disabled", true);
-  await expect(page.locator('#dctap-schema-result-format option[value="shacl"]')).toHaveJSProperty("disabled", true);
+  await page.locator("#dctap-schema-result-format").selectOption("shacl-turtle");
+  await page.locator("#dctap-schema-validate").click();
+  await expect(verdict(page, "dctap-schema")).toHaveText("DCTAP → SHACL (Turtle, via CoShaMo)");
+  await expect(viewer(page).locator(".cm-content")).toContainText("sh:NodeShape");
+  await page.locator("#dctap-schema-result-format").selectOption("coshamo");
+  await expect(viewer(page).locator(".cm-content")).toContainText("shapes:");
 });
 
 test("converts the profile to ShEx, SPARQL and DCTAP", async ({ page }) => {

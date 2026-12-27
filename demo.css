@@ -521,6 +521,9 @@ button.secondary:disabled { opacity: 0.5; cursor: default; }
    the focus. The read-only viewers keep their size. */
 @media (max-width: 760px) {
   input, select, textarea, .cm-editor[data-editor-for] .cm-content { font-size: 16px; }
+  /* A menu with long options shrinks to the screen */
+  select { max-width: 100%; }
+  label.inline:has(> select) { max-width: 100%; flex-wrap: wrap; }
 }
 /* Touch screens: controls of at least 24 × 24 px (WCAG 2.5.8) */
 @media (pointer: coarse) {

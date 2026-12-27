@@ -86,6 +86,12 @@ export const pgschemaDiagram = (rudof) => diagramOf("pgschema", (format, engine)
 // shape, with its targets and property shapes (rudof 0.3.48 or later)
 export const shaclDiagram = (rudof) => diagramOf("shacl", (format, engine) => rudof.serializeShacl(format, engine));
 
+// The UML diagram of a schema, drawn by rudof from CoShaMo (rudof 0.3.51 or
+// later): the schema is text in a mode of convertSchemas (shex, shacl, dctap,
+// coshamo, rdf-config) and its format
+export const coshamoDiagram = (rudof, text, mode, format, base) =>
+  diagramOf("schema", (result, engine) => rudof.convertSchemas(text, mode, "uml", format, result, base, null, null, engine ?? null));
+
 export const isDiagram = (value) => typeof value === "object" && value !== null && typeof value.plantuml === "string" && typeof value.pages === "object";
 
 // The sections of the settings (settings.js) that change a diagram of a kind:
