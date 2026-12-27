@@ -210,10 +210,16 @@ function textareaSync(textarea) {
 // format) with the handler of setSuggestionHandler, or else the editor
 // writes its text. Other text replaces the suggestion. Without an example,
 // the editor shows the placeholder of its textarea, if it has one.
+//
+// Phones and tablets often have no Tab key: the empty editor also has a
+// button "Use example", which accepts the suggestion. The hint names Tab
+// with a keyboard, and the button on touch screens (demo.css).
 const suggestions = new WeakMap();
 let suggestionHandler;
 
-// handler(textarea, path) writes the example `path` in the input of `textarea`
+// handler(textarea, path, { focus }) writes the example `path` in the input
+// of `textarea`, and gives it the focus when `focus` is true (not after a tap
+// on Use example)
 export function setSuggestionHandler(handler) {
   suggestionHandler = handler;
 }
@@ -227,15 +233,47 @@ function suggestionOf(textarea) {
   box.className = "cm-suggestion";
   const hint = doc.createElement("span");
   hint.className = "cm-suggestion-hint";
-  hint.textContent = "Tab: write this example, or type your own";
+  const keyboard = doc.createElement("span");
+  keyboard.className = "hint-keyboard";
+  keyboard.textContent = "Tab: write this example, or type your own";
+  const touch = doc.createElement("span");
+  touch.className = "hint-touch";
+  touch.textContent = "Tap Use example, or type your own";
+  hint.append(keyboard, touch);
   box.append(hint, "\n", text);
-  const accept = (view) => {
+  const accept = (view, focus = true) => {
     if (view.state.doc.length) return false;
-    if (suggestionHandler) suggestionHandler(textarea, path);
+    if (suggestionHandler) suggestionHandler(textarea, path, { focus });
     else view.dispatch({ changes: { from: 0, insert: text } });
     return true;
   };
-  return [placeholder(box), Prec.highest(keymap.of([{ key: "Tab", run: accept }]))];
+  return [placeholder(box), Prec.highest(keymap.of([{ key: "Tab", run: accept }])), useExampleButton(accept)];
+}
+
+// The button "Use example" of an empty editor with a suggestion. It is out
+// of the text of the editor, in its corner, and it is hidden when the editor
+// has text. A tap does not give the focus to the editor, so the keyboard of a
+// phone does not open over the example.
+function useExampleButton(accept) {
+  return ViewPlugin.define((view) => {
+    const button = view.dom.ownerDocument.createElement("button");
+    button.type = "button";
+    button.className = "cm-use-example";
+    button.textContent = "Use example";
+    button.title = "Write the suggested example in this input";
+    button.addEventListener("mousedown", (e) => e.preventDefault());
+    button.addEventListener("click", () => accept(view, false));
+    button.hidden = view.state.doc.length > 0;
+    view.dom.append(button);
+    return {
+      update(update) {
+        if (update.docChanged) button.hidden = update.state.doc.length > 0;
+      },
+      destroy() {
+        button.remove();
+      },
+    };
+  });
 }
 
 // Shows the example of the textarea (data-example) as the suggestion of its

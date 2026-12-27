@@ -4,6 +4,7 @@
 // examples/inputs/<kind>/, and have the preference to start with them.
 
 import { readdirSync } from "node:fs";
+import { devices } from "@playwright/test";
 import { test, expect, open, run, editor } from "./fixtures.js";
 
 test.use({ prefillExamples: false });
@@ -126,4 +127,36 @@ test("the preference to start with the examples, which the browser keeps", async
   await page.reload();
   await expect(page.locator("#status")).toHaveClass(/ready/, { timeout: 30_000 });
   await expect(page.locator("#shex-schema")).toHaveValue("");
+});
+
+test("Use example writes the suggested example, and is hidden with text", async ({ page }) => {
+  await open(page, "#validate/shex");
+  const use = (id) => editor(page, id).locator("button.cm-use-example");
+  await expect(use("shex-schema")).toBeVisible();
+  await expect(editor(page, "shex-schema").locator(".hint-keyboard")).toBeVisible();
+  await expect(editor(page, "shex-schema").locator(".hint-touch")).toBeHidden();
+  for (const id of ["shex-data", "shex-schema", "shex-shapemap"]) await use(id).click();
+  await expect(page.locator("#shex-schema")).toHaveValue(/:Person \{/);
+  await expect(use("shex-schema")).toBeHidden();
+  await run(page, "shex");
+  await expect(verdict(page, "shex")).toHaveText(/Does not conform: 1 of 3 nodes failed/);
+  await page.locator("#shex-shapemap").evaluate((textarea) => (textarea.value = ""));
+  await expect(use("shex-shapemap")).toBeVisible();
+});
+
+test.describe("on a phone", () => {
+  const { defaultBrowserType, ...phone } = devices["Pixel 7"];
+  test.use(phone);
+
+  test("a tap on Use example writes the example, without the keyboard", async ({ page }) => {
+    await open(page, "#query/sparql");
+    const use = editor(page, "sparql-query").locator("button.cm-use-example");
+    await expect(editor(page, "sparql-query").locator(".hint-touch")).toBeVisible();
+    await expect(editor(page, "sparql-query").locator(".hint-keyboard")).toBeHidden();
+    // A target for a finger
+    expect((await use.boundingBox()).height).toBeGreaterThanOrEqual(40);
+    await use.tap();
+    await expect(page.locator("#sparql-query")).toHaveValue(/SELECT/);
+    await expect(editor(page, "sparql-query").locator(".cm-content")).not.toBeFocused();
+  });
 });

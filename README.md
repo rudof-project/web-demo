@@ -78,8 +78,11 @@ DCTAP profile, the configuration of Generate) are editors as before.
 ## Examples of the inputs
 
 The inputs are empty when the page starts. An empty input shows its
-suggested example in faded text. Press **Tab** in the input to write the
-example. Type something else to write your own text.
+suggested example in faded text. Press **Tab** in the input, or click
+**Use example** in its corner, to write the example. Type something else to
+write your own text. On phones and tablets, which often have no Tab key, the
+hint says to tap **Use example**, and the button is bigger. A tap on the
+button does not open the keyboard of the phone.
 
 Each input has a **Load examples** menu. It shows all the examples of the kind
 of the input, and writes the example that you select (with its format). The

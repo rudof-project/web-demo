@@ -197,3 +197,53 @@ describe("setupViewers", () => {
     expect(view.dom.dataset.format).toBe("text");
   });
 });
+
+// An empty editor with a suggested example (data-example) has a button
+// "Use example", for phones and tablets, where Tab is hard to type
+describe("the button of the suggested example", () => {
+  const SUGGESTED = `<div class="field"><label for="ex">RDF data</label><textarea id="ex" data-editor data-language="turtle" data-example="rdf/person.ttl"></textarea></div>`;
+  const button = () => document.querySelector('.cm-editor[data-editor-for="ex"] button.cm-use-example');
+
+  it("is in an empty editor with an example, and writes the example", () => {
+    page(SUGGESTED);
+    setupEditors();
+    expect(button()).not.toBeNull();
+    expect(button().textContent).toBe("Use example");
+    expect(button().hidden).toBe(false);
+    button().click();
+    expect(document.getElementById("ex").value).toMatch(/^prefix : <http:\/\/example\.org\/>/);
+    expect(button().hidden).toBe(true);
+  });
+
+  it("is hidden when the editor has text, and is back when it is empty", () => {
+    page(SUGGESTED);
+    setupEditors();
+    const textarea = document.getElementById("ex");
+    textarea.value = ":a :b :c .";
+    expect(button().hidden).toBe(true);
+    textarea.value = "";
+    expect(button().hidden).toBe(false);
+  });
+
+  it("is not in editors without an example", () => {
+    page(FIELDS);
+    setupEditors();
+    expect(document.querySelector("button.cm-use-example")).toBeNull();
+  });
+
+  it("does not take the focus from the page (the keyboard of a phone stays closed)", () => {
+    page(SUGGESTED);
+    setupEditors();
+    const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    button().dispatchEvent(down);
+    expect(down.defaultPrevented).toBe(true);
+  });
+
+  it("says both ways in the hint: Tab with a keyboard, the button on touch screens", () => {
+    page(SUGGESTED);
+    setupEditors();
+    const hint = document.querySelector('.cm-editor[data-editor-for="ex"] .cm-suggestion-hint');
+    expect(hint.querySelector(".hint-keyboard").textContent).toBe("Tab: write this example, or type your own");
+    expect(hint.querySelector(".hint-touch").textContent).toBe("Tap Use example, or type your own");
+  });
+});

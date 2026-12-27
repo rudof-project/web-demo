@@ -102,8 +102,10 @@ function setInputText(id, text) {
 }
 
 // Writes an example of examples/inputs/ (examples.js) in an input, and
-// chooses its format in the menu of formats of the input, when it has one
-function loadExample(id, path) {
+// chooses its format in the menu of formats of the input, when it has one.
+// The input gets the focus, but not on touch screens, where the focus opens
+// the keyboard over the example.
+function loadExample(id, path, { focus = !matchMedia("(pointer: coarse)").matches } = {}) {
   const textarea = $(id);
   const select = textarea.dataset.formatSelect ? $(textarea.dataset.formatSelect) : null;
   const format = formatFor(select, path);
@@ -112,14 +114,14 @@ function loadExample(id, path) {
     select.dispatchEvent(new Event("change"));
   }
   setInputText(id, exampleText(path));
-  textarea.focus();
+  if (focus) textarea.focus();
 }
 
 // Writes in each empty input its suggested example (the preference "start
 // with the examples" was turned on)
 function fillEmptyInputs() {
   for (const textarea of document.querySelectorAll("textarea[data-example]")) {
-    if (!textarea.value && !isUrlSource(textarea.id)) loadExample(textarea.id, textarea.dataset.example);
+    if (!textarea.value && !isUrlSource(textarea.id)) loadExample(textarea.id, textarea.dataset.example, { focus: false });
   }
 }
 
@@ -531,7 +533,7 @@ setupGenerate();
 setupInfer();
 // The suggested examples of the inputs: Tab writes them, and the Load
 // examples menus (examples-menu.js) write any example of their kind
-setSuggestionHandler((textarea, path) => loadExample(textarea.id, path));
+setSuggestionHandler((textarea, path, { focus }) => loadExample(textarea.id, path, focus ? {} : { focus: false }));
 setupExamplesMenus(document, { load: loadExample, onPrefill: fillEmptyInputs });
 setupShaclInferred();
 restoreInputs();
