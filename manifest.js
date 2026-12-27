@@ -224,11 +224,14 @@ export const TARGETS = {
     ],
   },
 };
+// DCTAP validated with SHACL (rudof 0.3.51 or later): the DCTAP tab, with
+// the SHACL engine
+TARGETS["dctap-shacl"] = { ...TARGETS.dctap, what: "DCTAP (with SHACL)", validator: "dctap", selects: { "dctap-engine": "shacl" } };
 
 export const ACTIONS = ["data", "validate", "query", "schema", "generate"];
 const VALIDATION_ENGINES = ["shex", "shacl", "pgschema"];
 // The languages of schemas, and the engines that can validate with each one
-const SCHEMA_LANGUAGES = { shex: ["shex"], shacl: ["shacl"], pgschema: ["pgschema"], dctap: ["shex"] };
+const SCHEMA_LANGUAGES = { shex: ["shex"], shacl: ["shacl"], pgschema: ["pgschema"], dctap: ["shex", "shacl"] };
 const QUERY_ENGINES = ["sparql"];
 
 function text(value) {
@@ -305,14 +308,15 @@ function targetOf(entry, isPg, manifestURL) {
         problem: problem(
           `validates a ${language} schema with ${engine}, which this demo can't do`,
           language === "dctap"
-            ? `The demo converts DCTAP to ShEx to validate (rudof can't convert DCTAP to SHACL yet): write validationEngine: shex, or leave it out.`
+            ? `The demo converts DCTAP to ShEx or to SHACL to validate: write validationEngine: shex or shacl, or leave it out.`
             : `Write validationEngine: ${engines.join(", ")}, or leave it out.`,
           language === "dctap" ? "example-dctap" : "keys",
         ),
       };
     }
-    // DCTAP has its own tab, which validates with ShEx
-    return { target: language === "dctap" ? "dctap" : engine };
+    // DCTAP has its own tab, which validates with ShEx, or with SHACL
+    if (language === "dctap") return { target: engine === "shacl" ? "dctap-shacl" : "dctap" };
+    return { target: engine };
   }
   // shex.js named kinds of examples with `type:`
   const engine = lower(entry.validationEngine ?? entry.type) ?? defaultEngine(entry, isPg, manifestURL);

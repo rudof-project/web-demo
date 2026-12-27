@@ -653,7 +653,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
           <label class="inline">Validate with
             <select id="dctap-engine" title="The DCTAP profile is converted to a schema of this engine">
               <option value="shex">ShEx (converted from DCTAP)</option>
-              <option value="shacl" disabled>SHACL (not in this demo yet)</option>
+              <option value="shacl">SHACL (converted from DCTAP)</option>
             </select>
           </label>
           <label class="inline">Result format
@@ -920,28 +920,20 @@ prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
       <!-- Two schemas -->
       <section id="panel-compare-schemas" role="tabpanel" aria-labelledby="tab-compare-schemas" class="panel" hidden>
         <div class="toolbar compare-options">
-          <label class="inline">Language
-            <select id="compare-schemas-language" aria-label="Language of the schemas"></select>
-          </label>
-          <span class="hint">rudof compares two shapes, property by property. It doesn't say yet whether the schemas are
+          <span class="hint">rudof compares two shapes, property by property, also a ShEx shape with a SHACL shape. It doesn't say yet whether the schemas are
             equivalent, or one contains the other.</span>
         </div>
         <div class="inputs two">
           <div class="field">
+            <select data-head id="compare-schemas-1-language" aria-label="Language of the first schema"></select>
             <textarea id="compare-schemas-1" data-example="person/schema.shex" data-input="schema" data-label="First schema" data-visual="shex"></textarea>
             <label class="inline compare-shape">Shape
               <input type="text" id="compare-schemas-1-label" spellcheck="false" autocomplete="off" placeholder="The first one" aria-label="Shape of the first schema">
             </label>
           </div>
           <div class="field">
-            <textarea id="compare-schemas-2" data-input="schema" data-label="Second schema" data-visual="shex">prefix : &lt;http://example.org/&gt;
-prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
-
-:Person {
-  :name   xsd:string ;
-  :email  xsd:string ;
-  :knows  @:Person *
-}</textarea>
+            <select data-head id="compare-schemas-2-language" aria-label="Language of the second schema"></select>
+            <textarea id="compare-schemas-2" data-example="person/schema-2.shex" data-input="schema" data-label="Second schema" data-visual="shex"></textarea>
             <label class="inline compare-shape">Shape
               <input type="text" id="compare-schemas-2-label" spellcheck="false" autocomplete="off" placeholder="The first one" aria-label="Shape of the second schema">
             </label>

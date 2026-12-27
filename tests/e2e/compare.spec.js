@@ -1,8 +1,8 @@
 // The Compare tab (compare.js): two RDF graphs (rudof 0.3.36, diffData), or
-// two shapes of two ShEx schemas (compareSchemas). What rudof cannot compare
+// two shapes of two schemas in ShEx or SHACL (compareSchemas). What rudof cannot compare
 // yet is in the menus, and cannot be chosen.
 
-import { test, expect, open, setInput } from "./fixtures.js";
+import { test, expect, open, setInput, editor } from "./fixtures.js";
 
 const result = (page, prefix) => page.locator(`#${prefix}-result`);
 const PREFIXES = "prefix : <http://example.org/>\n";
@@ -122,8 +122,46 @@ test.describe("Compare schemas", () => {
 
   test("has the languages and formats that rudof can't compare yet in its menus, which can't be chosen", async ({ page }) => {
     await open(page, "#compare/compare-schemas");
-    await expect(page.locator("#compare-schemas-language option")).toHaveText(["ShEx", "SHACL (not in rudof yet)", "DCTAP (not in rudof yet)", "PGSchema (not in rudof yet)"]);
-    await expect(page.locator("#compare-schemas-language option:disabled")).toHaveCount(3);
-    await expect(page.locator("#compare-schemas-1-format option:disabled")).toHaveText(["ShExJ (not in rudof yet)", "ShExR (Turtle) (not in rudof yet)"]);
+    for (const n of [1, 2]) {
+      await expect(page.locator(`#compare-schemas-${n}-language option`)).toHaveText(["ShEx", "SHACL", "DCTAP (not in rudof yet)", "PGSchema (not in rudof yet)"]);
+      await expect(page.locator(`#compare-schemas-${n}-language option:disabled`)).toHaveCount(2);
+    }
+    await expect(page.locator("#compare-schemas-1-format option:disabled")).toHaveText(["ShExR (Turtle) (not in rudof yet)"]);
+  });
+
+  // rudof 0.3.51 compares SHACL shapes graphs, also with ShEx schemas
+  test("compares a ShEx shape with a SHACL shape, and two SHACL shapes", async ({ page }) => {
+    await open(page, "#compare/compare-schemas");
+    await page.locator("#compare-schemas-2-language").selectOption("shacl");
+    // The SHACL example replaces the ShEx example
+    await expect(page.locator("#compare-schemas-2-format")).toHaveValue("turtle");
+    await expect(editor(page, "compare-schemas-2")).toContainText("sh:NodeShape");
+    await page.locator("#compare-schemas-validate").click();
+    await expect(result(page, "compare-schemas").locator(".verdict")).toHaveText("The shape :Person of the first schema (ShEx) compared with the shape :PersonShape of the second one (SHACL)");
+    await expect(page.locator("#compare-schemas-output")).toContainText("http://example.org/email");
+    expect(new URL(page.url()).searchParams.get("schema2-language")).toBe("shacl");
+    // Two SHACL shapes graphs
+    await page.locator("#compare-schemas-1-language").selectOption("shacl");
+    await expect(editor(page, "compare-schemas-1")).toContainText("sh:targetClass :Person");
+    await page.locator("#compare-schemas-validate").click();
+    await expect(result(page, "compare-schemas").locator(".verdict")).toHaveText("The shape :PersonShape of the first schema compared with the shape :PersonShape of the second one");
+    // Swap keeps the languages with their schemas
+    await page.locator("#compare-schemas-1-language").selectOption("shex");
+    await page.locator("#compare-schemas-swap").click();
+    await expect(page.locator("#compare-schemas-1-language")).toHaveValue("shacl");
+    await expect(page.locator("#compare-schemas-2-language")).toHaveValue("shex");
+    await expect(editor(page, "compare-schemas-2")).toContainText(":Person {");
+  });
+
+  test("a permalink keeps the language of each schema", async ({ page }) => {
+    await open(page, "#compare/compare-schemas");
+    await page.locator("#compare-schemas-1-language").selectOption("shacl");
+    await page.locator("#compare-schemas-validate").click();
+    const url = new URL(page.url());
+    await open(page, `${url.search}${url.hash}`);
+    await expect(page.locator("#compare-schemas-1-language")).toHaveValue("shacl");
+    await expect(page.locator("#compare-schemas-1-format")).toHaveValue("turtle");
+    await page.locator("#compare-schemas-validate").click();
+    await expect(result(page, "compare-schemas").locator(".verdict")).toContainText("(SHACL)");
   });
 });

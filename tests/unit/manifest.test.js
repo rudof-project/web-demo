@@ -349,10 +349,15 @@ describe("DCTAP examples", () => {
     });
   });
 
-  it("are validated with ShEx, the only engine for DCTAP for now", () => {
-    const shacl = one("- schemaURL: p.csv\n  validationEngine: shacl\n  data: ''\n");
-    expect(shacl.unsupported).toBe("validates a dctap schema with shacl, which this demo can't do");
-    expect(shacl).toMatchObject({ help: "example-dctap", hint: expect.stringMatching(/validationEngine: shex/) });
+  it("are validated with ShEx by default, or with SHACL (rudof 0.3.51 or later)", () => {
+    expect(one("- schemaURL: p.csv\n  data: ''\n  queryMap: ''\n").target).toBe("dctap");
+    const shacl = one("- schemaURL: p.csv\n  validationEngine: shacl\n  data: ''\n  queryMap: ''\n");
+    expect(shacl.unsupported).toBeUndefined();
+    expect(shacl.target).toBe("dctap-shacl");
+    expect(TARGETS["dctap-shacl"]).toMatchObject({ tab: "validate/dctap", validator: "dctap", selects: { "dctap-engine": "shacl" } });
+    const pg = one("- schemaURL: p.csv\n  validationEngine: pgschema\n  data: ''\n");
+    expect(pg.unsupported).toBe("validates a dctap schema with pgschema, which this demo can't do");
+    expect(pg).toMatchObject({ help: "example-dctap", hint: expect.stringMatching(/validationEngine: shex or shacl/) });
   });
 
   it("need a shape map", () => {

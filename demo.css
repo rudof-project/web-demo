@@ -1123,3 +1123,8 @@ ul.compare-bnodes code { font-size: 0.9em; }
 .cm-editor[data-editor-for="gen-schema"], .cm-editor[data-editor-for="gen-data"] { height: 22rem; min-height: 7.5rem; }
 .cm-editor[data-editor-for="gen-config"] { height: 10rem; min-height: 5rem; }
 #gen-result { height: 22rem; min-height: 8rem; }
+
+/* Compare: the language and the format of each schema. A menu is as wide as its longest
+   option ("… (not in rudof yet)"), which pushes the format to a new line. */
+#compare-schemas-1-language, #compare-schemas-2-language,
+#compare-schemas-1-format, #compare-schemas-2-format { max-width: 7rem; }

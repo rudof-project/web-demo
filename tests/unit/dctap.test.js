@@ -5,7 +5,7 @@
 import { describe, it, expect } from "vitest";
 import { StringStream } from "@codemirror/language";
 import { Rudof, RudofConfig } from "@rudof/rudof";
-import { parsePrefixes, dctapConfig, BASIC_PREFIXES } from "../../dctap.js";
+import { parsePrefixes, dctapConfig, BASIC_PREFIXES, profileToShacl } from "../../dctap.js";
 import { dctap } from "../../languages/dctap/index.js";
 import { textarea } from "./page.js";
 
@@ -135,5 +135,32 @@ Person,:name,false,literal,,"a ""quoted"" note"`);
       '"a ""quoted"" note"',
     ]);
     expect(PROFILE_TOKENS.at(-4)).toEqual(["literal", "keyword"]);
+  });
+});
+
+// rudof 0.3.51 converts DCTAP to SHACL. A profile has no targets: the page
+// converts it to ShEx, and then to SHACL with the shape map as targets.
+describe("the profile validated with SHACL", () => {
+  const SHAPEMAP = textarea("dctap-shapemap");
+
+  it("is a SHACL shapes graph, with the shape map as targets", () => {
+    const turtle = profileToShacl(rudofWith(PREFIXES), PROFILE, SHAPEMAP);
+    expect(turtle).toContain("sh:NodeShape");
+    expect(turtle).toMatch(/sh:targetNode .*:alice/);
+    expect(turtle).toContain('sh:name "Name"');
+  });
+
+  it("validates the data with the targets", () => {
+    const rudof = rudofWith(PREFIXES);
+    const turtle = profileToShacl(rudof, PROFILE, SHAPEMAP);
+    rudof.readData(textarea("dctap-data"), "turtle");
+    rudof.readShacl(turtle, "turtle");
+    const report = rudof.validateShacl();
+    expect(report.conforms).toBe(false);
+    expect(rudof.serializeShaclValidationResults("compact")).toContain(":bob");
+  });
+
+  it("says when a node selector of the shape map has no SHACL target", () => {
+    expect(() => profileToShacl(rudofWith(PREFIXES), PROFILE, "{ FOCUS :p :o }@:Person")).toThrow(/SHACL target/);
   });
 });

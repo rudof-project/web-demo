@@ -8,7 +8,7 @@ import { storageOrNone, stored, store } from "./storage.js";
 import { PANELS, hasState, panelOfParams, stateParams, queryString, inputsOfParams, permalinkQuery, unpackParams, PACKED_PARAM } from "./permalink.js";
 import { setupLayout } from "./layout.js";
 import { queryEndpoint, queryPrefixes, solutionsCsv, endpointError, endpointConfig, PAGE_ENDPOINT, KNOWN_ENDPOINTS } from "./endpoint.js";
-import { dctapConfig, columnClass, parsePrefixes, BASIC_PREFIXES, BASE_CONFIG } from "./dctap.js";
+import { dctapConfig, columnClass, parsePrefixes, BASIC_PREFIXES, BASE_CONFIG, profileToShacl } from "./dctap.js";
 import { setupTableView } from "./table-view.js";
 import { parseCsv } from "./csv.js";
 import { makeTableTools } from "./table-tools.js";
@@ -22,7 +22,7 @@ import { parseBoxTable, parseShexDetails } from "./box-table.js";
 import { setupInputSources, setSource, setText, isUrlSource, urlOf, resolvedUrlOf, urlInputsIn, readUrlInput, readUrlInputs, showResolved } from "./input-source.js";
 import { startLog, loggingFetch, logSummary, logTime, limitsText, renderQueries, isStopping } from "./endpoint-log.js";
 import { BASE, LANGUAGES, TARGETS, DEFAULT_TARGET, canConvert, readSchema as readAnySchema, readShexSchema, hasShexImports, hasRelativeImports, convertSchema, sourceLabel, targetLabel, asSource } from "./schema-convert.js";
-import { DATA_MODES, DATA_KINDS, SCHEMA_LANGUAGES, SHEX_FORMATS, dataVerdict, differencesView, compactTerm, shapeIri } from "./compare.js";
+import { DATA_MODES, DATA_KINDS, SCHEMA_LANGUAGES, SCHEMA_FORMATS, readComparedSchema, compareShapes, dataVerdict, differencesView, compactTerm, shapeIri } from "./compare.js";
 import { INFER_ENGINES, rulesFormats, readRules, inferredTriples, countTriples, inferVerdict } from "./infer.js";
 import { GENERATE_LANGUAGES, GENERATE_TARGETS, GENERATE_MANIFEST, generateCatalog, generateData, validateWith, serializeGenerated, generatedFile } from "./generate.js";
 import { INPUT_KINDS, inputsOf, visualOf, exampleText, extractionOf } from "./inputs.js";
@@ -493,6 +493,7 @@ setupInputSources(document, URL_INPUTS, { prefixesOf: urlPrefixes, onChange: upd
 setupVisualInputs();
 setupDiagramEngines();
 // The menus of the Compare tab, which the inputs of a permalink choose in
+setupDctapEngine();
 setupCompare();
 setupGenerate();
 setupInfer();
@@ -1633,22 +1634,77 @@ function dctapToShex(rudof, format = "shexj") {
   return rudof.convertSchemas($("dctap-schema").value, "dctap", "shex", "csv", format);
 }
 
-function validateDctap() {
+// The formats of the results of an engine of the DCTAP tab: [value, label].
+// A function, because the page can change the engine while it starts.
+function dctapResultFormatsOf(engine) {
+  if (engine === "shacl") return [["table", "Table"], ["compact", "Compact"], ["details", "Details"], ["minimal", "Minimal"], ["turtle", "Turtle"], ["ntriples", "N-Triples"], ["rdfxml", "RDF/XML"]];
+  return [["table", "Table"], ["compact", "Compact"], ["details", "Details"], ["json", "JSON"], ["csv", "CSV"]];
+}
+
+// The menu of the result formats has the formats of the engine
+function dctapResultFormats() {
   const engine = $("dctap-engine").value;
-  if (engine !== "shex") throw new Error(`This demo validates DCTAP profiles only with ShEx for now. The Schema tab converts them to ${engine.toUpperCase()} (rudof 0.3.51 or later)`);
+  const select = $("dctap-result-format");
+  if (select.dataset.engine === engine) return;
+  select.dataset.engine = engine;
+  setOptions(select, dctapResultFormatsOf(engine).map(([value, text]) => option(value, text)), select.value);
+}
+
+// Another engine: the result of the other engine is not shown. The
+// permalink changes only after a result (not while a permalink is read).
+function changeDctapEngine() {
+  dctapResultFormats();
+  if (last.dctap) {
+    delete last.dctap;
+    $("dctap-result").hidden = true;
+    updatePermalink();
+  }
+}
+
+function validateDctap() {
+  dctapResultFormats();
+  const engine = $("dctap-engine").value;
   const start = performance.now();
   const declarations = $("dctap-prefixes").value;
   const config = dctapConfig(declarations, { picklistSeparator: $("dctap-picklist").value });
   const data = dataSession("dctap", { config, prefixes: { ...BASIC_PREFIXES, ...schemaPrefixes(declarations) } });
+  if (engine === "shacl") {
+    // The profile as SHACL shapes (rudof 0.3.51 or later), with the shape map
+    // as targets
+    let shapes;
+    try {
+      shapes = profileToShacl(data.rudof, $("dctap-schema").value, $("dctap-shapemap").value);
+    } catch (e) {
+      throw new Error(`The profile can't be converted to SHACL: ${e.message ?? e}`, { cause: e });
+    }
+    data.rudof.readShacl(shapes, "turtle");
+    return validation(data, () => data.rudof.validateShacl(), () => data.rudof.validateShaclAsync(), (report) => ({ ...dctapShaclResult(report, start), engine }));
+  }
   data.rudof.readShex(dctapToShex(data.rudof), "shexj");
   data.rudof.readShapemap($("dctap-shapemap").value);
-  return validation(data, () => data.rudof.validateShex(), () => data.rudof.validateShexAsync(), (report) => shexResult(report, start));
+  return validation(data, () => data.rudof.validateShex(), () => data.rudof.validateShexAsync(), (report) => ({ ...shexResult(report, start), engine }));
+}
+
+// The verdict of a SHACL validation of the DCTAP tab
+function dctapShaclResult(report, start) {
+  const violations = report.entries.filter((e) => e.severity === "Violation").length;
+  const others = report.entries.length - violations;
+  return {
+    verdict: report.conforms ? "Conforms (SHACL)" : `Does not conform (SHACL): ${count(violations, "violation")}${others ? `, ${count(others, "other result")}` : ""}`,
+    kind: report.conforms ? "ok" : "fail",
+    millis: performance.now() - start,
+  };
 }
 
 function serializeDctap() {
   const format = $("dctap-result-format").value;
-  if (format === "table") return validationTable(session("dctap").serializeShexValidationResults("details"), tabPrefixes("dctap"));
-  return session("dctap").serializeShexValidationResults(format);
+  const rudof = session("dctap");
+  if (last.dctap?.engine === "shacl") {
+    if (format === "table") return validationTable(rudof.serializeShaclValidationResults("details"), tabPrefixes("dctap"));
+    return rudof.serializeShaclValidationResults(format);
+  }
+  if (format === "table") return validationTable(rudof.serializeShexValidationResults("details"), tabPrefixes("dctap"));
+  return rudof.serializeShexValidationResults(format);
 }
 
 // The profile converted: to ShEx (and what rudof makes from ShEx: diagrams,
@@ -2224,14 +2280,24 @@ function serializeSchema(language) {
 // compare yet (property graphs, the schemas of other languages) is in the
 // menus, and cannot be chosen.
 
+function setupDctapEngine() {
+  $("dctap-engine").addEventListener("change", changeDctapEngine);
+}
+
 function setupCompare() {
   setOptions($("compare-data-kind"), DATA_KINDS.map(([value, text, enabled]) => option(value, text, enabled)));
   setOptions($("compare-data-mode"), DATA_MODES.map(([value, text, title]) => Object.assign(option(value, text), { title })));
-  setOptions($("compare-schemas-language"), SCHEMA_LANGUAGES.map(([value, text, enabled]) => option(value, text, enabled)));
-  for (const n of [1, 2]) setOptions($(`compare-schemas-${n}-format`), SHEX_FORMATS.map(([value, text, enabled]) => option(value, text, enabled)));
+  // Each schema has its language (rudof 0.3.51 compares ShEx with SHACL)
+  for (const n of [1, 2]) {
+    const language = $(`compare-schemas-${n}-language`);
+    setOptions(language, SCHEMA_LANGUAGES.map(([value, text, enabled]) => option(value, text, enabled)));
+    language.dataset.shown = language.value;
+    compareSchemaFormats(n);
+    language.addEventListener("change", () => changeCompareLanguage(n));
+  }
   // Swap the two inputs, their formats (and the extraction of HTML), where
   // they come from and the shapes
-  for (const [prefix, ids] of [["compare-data", ["", "-format", "-extraction"]], ["compare-schemas", ["", "-format", "-label"]]]) {
+  for (const [prefix, ids] of [["compare-data", ["", "-format", "-extraction"]], ["compare-schemas", ["", "-language", "-format", "-label"]]]) {
     $(`${prefix}-swap`).addEventListener("click", () => {
       const state = (n) => ({ url: isUrlSource(`${prefix}-${n}`) ? urlOf(`${prefix}-${n}`) : undefined, values: ids.map((id) => $(`${prefix}-${n}${id}`).value) });
       const [first, second] = [state(1), state(2)];
@@ -2295,36 +2361,63 @@ function serializeCompareData() {
   return JSON.stringify(rest, null, 2);
 }
 
-// The shape of a schema that is compared: the one written, or its first one.
-// The schema is read first, to say which one has an error.
+// The examples of the schemas of Compare, by language
+function compareExample(n, language) {
+  if (language === "shacl") return exampleText(n === 1 ? "person/shapes.ttl" : "person/shapes-2.ttl");
+  return exampleText(n === 1 ? "person/schema.shex" : "person/schema-2.shex");
+}
+
+// The formats of the language of a schema
+function compareSchemaFormats(n) {
+  const language = $(`compare-schemas-${n}-language`).value;
+  setOptions($(`compare-schemas-${n}-format`), SCHEMA_FORMATS[language].map(([value, text, enabled]) => option(value, text, enabled)));
+}
+
+// Another language of a schema: its formats, how Visualize draws it, and its
+// example, when the schema is the example of the language before
+function changeCompareLanguage(n) {
+  const id = `compare-schemas-${n}`;
+  const select = $(`${id}-language`);
+  const before = select.dataset.shown;
+  const language = select.value;
+  select.dataset.shown = language;
+  compareSchemaFormats(n);
+  setVisual(id, false);
+  $(id).dataset.visual = language;
+  if (!isUrlSource(id) && before !== language && (!$(id).value.trim() || $(id).value === compareExample(n, before))) setInputText(id, compareExample(n, language));
+  // Not while a permalink is read
+  if (last["compare-schemas"]) updatePermalink();
+}
+
+// A schema that is compared, read first to say which one has an error, and
+// its shape: the one written, or its first one
 function comparedShape(rudof, n) {
   const text = $(`compare-schemas-${n}`).value;
-  let first;
+  const language = $(`compare-schemas-${n}-language`).value;
+  let schema;
   try {
-    rudof.resetShex();
-    rudof.readShex(text, $(`compare-schemas-${n}-format`).value);
-    first = JSON.parse(rudof.serializeCurrentShex("shexj")).shapes?.[0]?.id;
+    schema = readComparedSchema(rudof, language, text, $(`compare-schemas-${n}-format`).value);
   } catch (e) {
     throw new Error(`The ${ORDINALS[n]} schema can't be read: ${e.message ?? e}`, { cause: e });
   }
   const prefixes = declaredPrefixes(text);
-  const iri = shapeIri($(`compare-schemas-${n}-label`).value, prefixes) ?? first;
-  if (!iri) throw new Error(`The ${ORDINALS[n]} schema has no shapes`);
-  return { iri, prefixes };
+  const iri = shapeIri($(`compare-schemas-${n}-label`).value, prefixes) ?? schema.first;
+  if (!iri) throw new Error(`The ${ORDINALS[n]} schema has no shapes that rudof can find: write the shape`);
+  return { ...schema, language, iri, prefixes };
 }
 
 // Two shapes of two schemas, compared property by property
 function compareSchemasOf() {
   const start = performance.now();
   const rudof = session("compare-schemas");
-  const language = $("compare-schemas-language").value;
   const [first, second] = [comparedShape(rudof, 1), comparedShape(rudof, 2)];
-  const input = (n) => [$(`compare-schemas-${n}`).value, $(`compare-schemas-${n}-format`).value];
-  const [[schema1, format1], [schema2, format2]] = [input(1), input(2)];
-  const report = rudof.compareSchemas(schema1, schema2, language, language, format1, format2, null, null, first.iri, second.iri).trimEnd();
+  const report = compareShapes(rudof, first, second);
   const name = ({ iri, prefixes }) => compactTerm(`<${iri}>`, prefixes);
+  // The languages, when they are different
+  const label = (language) => SCHEMA_LANGUAGES.find(([value]) => value === language)[1];
+  const [l1, l2] = first.language === second.language ? ["", ""] : [` (${label(first.language)})`, ` (${label(second.language)})`];
   return {
-    verdict: `The shape ${name(first)} of the first schema compared with the shape ${name(second)} of the second one`,
+    verdict: `The shape ${name(first)} of the first schema${l1} compared with the shape ${name(second)} of the second one${l2}`,
     kind: "ok",
     millis: performance.now() - start,
     report: report.includes("\n") ? report : `${report}\n(rudof found no differences between the properties of the two shapes)`,

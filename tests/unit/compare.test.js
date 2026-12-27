@@ -2,7 +2,9 @@
 
 import { describe, it, expect } from "vitest";
 import { JSDOM } from "jsdom";
-import { dataVerdict, splitTriple, compactTerm, differencesView, shapeIri } from "../../compare.js";
+import { dataVerdict, splitTriple, compactTerm, differencesView, shapeIri, SCHEMA_LANGUAGES, SCHEMA_FORMATS, readComparedSchema, compareShapes } from "../../compare.js";
+import { Rudof } from "@rudof/rudof";
+import { textarea } from "./page.js";
 
 const diff = (relation, onlyInFirst = [], onlyInSecond = [], more = {}) => ({ relation, mode: "injective", exact: true, onlyInFirst, onlyInSecond, firstToSecond: [], secondToFirst: [], report: "", ...more });
 const EX = [["", "http://example.org/"], ["xsd", "http://www.w3.org/2001/XMLSchema#"]];
@@ -74,5 +76,47 @@ describe("the shapes of the schemas", () => {
     expect(shapeIri("http://example.org/S")).toBe("http://example.org/S");
     expect(shapeIri("  ")).toBeUndefined();
     expect(() => shapeIri("foo:S", EX)).toThrow("The prefix of the shape foo:S is not declared in its schema");
+  });
+});
+
+// rudof 0.3.51 compares SHACL shapes graphs, also with ShEx schemas, through
+// CoShaMo. Each schema has its own language.
+describe("the schemas of other languages", () => {
+  const SHEX = textarea("shex-schema");
+  const SHACL = textarea("shacl-shapes");
+
+  it("SHACL can be compared, and ShExJ is a format of ShEx now", () => {
+    expect(SCHEMA_LANGUAGES.filter(([, , ok]) => ok).map(([value]) => value)).toEqual(["shex", "shacl"]);
+    expect(SCHEMA_FORMATS.shex.filter(([, , ok]) => ok).map(([value]) => value)).toEqual(["shexc", "shexj"]);
+    // rudof stops when it compares ShExR
+    expect(SCHEMA_FORMATS.shex.find(([value]) => value === "turtle")[2]).toBe(false);
+    expect(SCHEMA_FORMATS.shacl.map(([value]) => value)).toContain("jsonld");
+  });
+
+  it("a ShEx schema is read, with its first shape", () => {
+    const schema = readComparedSchema(new Rudof(), "shex", SHEX, "shexc");
+    expect(schema).toEqual({ schema: SHEX, format: "shexc", first: "http://example.org/Person" });
+  });
+
+  it("a SHACL shapes graph is read in any RDF format, and compared in Turtle, with its first shape", () => {
+    const rudof = new Rudof();
+    rudof.readShacl(SHACL, "turtle");
+    const jsonld = rudof.serializeShacl("jsonld");
+    const schema = readComparedSchema(new Rudof(), "shacl", jsonld, "jsonld");
+    expect(schema.format).toBe("turtle");
+    expect(schema.schema).toContain("sh:NodeShape");
+    expect(schema.first).toBe("http://example.org/PersonShape");
+  });
+
+  it("a schema that can't be read is an error", () => {
+    expect(() => readComparedSchema(new Rudof(), "shacl", "not turtle", "turtle")).toThrow();
+  });
+
+  it("a ShEx shape is compared with a SHACL shape", () => {
+    const shex = readComparedSchema(new Rudof(), "shex", SHEX, "shexc");
+    const shacl = readComparedSchema(new Rudof(), "shacl", SHACL, "turtle");
+    const report = compareShapes(new Rudof(), { language: "shex", ...shex, iri: shex.first }, { language: "shacl", ...shacl, iri: shacl.first });
+    expect(report).toContain("Equal properties");
+    expect(report).toContain("http://example.org/name");
   });
 });

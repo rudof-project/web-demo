@@ -99,3 +99,13 @@ export function dctapConfig(declarations, { picklistSeparator = " " } = {}) {
   ];
   return `${lines.join("\n")}\n`;
 }
+
+// The profile as a SHACL shapes graph in Turtle (rudof 0.3.51 or later), to
+// validate data with SHACL. A profile has no targets. Thus rudof converts it
+// to ShEx, and then the ShEx schema to SHACL, with the shape map as the
+// targets of the shapes. rudof is a session with the configuration of the
+// profile (dctapConfig).
+export function profileToShacl(rudof, profile, shapemap) {
+  const shexc = rudof.convertSchemas(profile, "dctap", "shex", "csv", "shexc", RUDOF_BASE);
+  return rudof.convertSchemas(shexc, "shex", "shacl", "shexc", "turtle", RUDOF_BASE, null, null, null, shapemap?.trim() ? shapemap : null);
+}

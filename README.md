@@ -439,8 +439,8 @@ also use CoShaMo:
 
 The **Compare** section compares two RDF graphs (**Data**) or two schemas
 (**Schemas**), with [`compare.js`](compare.js). rudof cannot compare property
-graphs, or the schemas of SHACL, DCTAP and PGSchema. The menus show these
-items, but you cannot select them.
+graphs, or the schemas of DCTAP and PGSchema. The menus show these items, but
+you cannot select them.
 
 - **Data** (rudof 0.3.36, `diffData`) tells the relation between the first RDF
   data and the second RDF data. It ignores the names of the blank nodes. The
@@ -464,17 +464,24 @@ items, but you cannot select them.
     rudof, and **JSON** is the return value of `diffData`.
   - rudof does not compare the names of the graphs of TriG and N-Quads.
   - When the page cannot read an input, the result tells which input.
-- **Schemas** (`compareSchemas`) compares a shape of the first ShEx schema
-  with a shape of the second schema, property by property. It shows the report
-  of rudof. **Shape** is the shape of each schema (a prefixed name with the
-  prefixes of the schema, or an IRI). When it is empty, rudof uses the first
-  shape of the schema. rudof does not tell if the schemas are equivalent, or
-  if one schema contains the other. For this comparison, rudof reads only
-  ShExC. The menu shows ShExJ and ShExR, but you cannot select them. In rudof
-  0.3.36, `compareSchemas` crashes with SHACL and ShExR (a panic, "not yet
-  implemented"). Thus the page does not call it for these formats.
-- **Swap** swaps the two inputs, with their formats and shapes. Permalinks
-  have both inputs: `data` and `data2`, or `schema` and `schema2`, with
+- **Schemas** (`compareSchemas`) compares a shape of the first schema with a
+  shape of the second schema, property by property. It shows the report of
+  rudof. Each schema has its own language: ShEx or SHACL. Since rudof 0.3.51,
+  rudof compares SHACL shapes graphs through CoShaMo, also a ShEx shape with a
+  SHACL shape. When the languages are different, the verdict names them. When
+  you change the language of a schema that is the example, the example of the
+  new language replaces it
+  ([`examples/person/shapes-2.ttl`](examples/person/shapes-2.ttl) is the
+  second SHACL example). **Shape** is the shape of each schema (a prefixed
+  name with the prefixes of the schema, or an IRI). When it is empty, the page
+  uses the first shape of the schema. For SHACL, this is the first shape of
+  its ShEx. rudof does not tell if the schemas are equivalent, or if one
+  schema contains the other. ShEx is compared in ShExC or ShExJ. rudof stops
+  with ShExR, so the menu shows it, but you cannot select it. The page reads
+  SHACL in any RDF format, and rudof compares it in Turtle.
+- **Swap** swaps the two inputs, with their languages, formats and shapes.
+  Permalinks have both inputs: `data` and `data2`, or `schema` and `schema2`
+  (with `schema-language` and `schema2-language`), with
   `#compare/compare-data` or `#compare/compare-schemas`.
 
 ## ShEx imports
@@ -514,9 +521,15 @@ in rudof. [`dctap.js`](dctap.js) changes the prefixes into the configuration
 of rudof (TOML).
 
 - **Validate** converts the profile to ShEx and validates the data with it,
-  for the shape map. The SHACL option of **Validate with** is not available
-  yet. rudof 0.3.51 converts DCTAP to SHACL, in the Schema tab, but a profile
-  has no targets.
+  for the shape map. With **Validate with: SHACL** (rudof 0.3.51 or later), it
+  converts the profile to SHACL and validates the data with SHACL. A profile
+  has no targets. Thus the page converts the profile to ShEx, and then the
+  ShEx schema to SHACL, with the shape map as the targets of the shapes
+  (`profileToShacl` in [`dctap.js`](dctap.js)). rudof gives an error for a
+  node selector that SHACL has no target for, such as `{ FOCUS :p :o }`. The
+  result formats are those of SHACL. When you change the engine, the result
+  of the other engine is hidden. In manifests, `validationEngine: shacl`
+  selects this engine.
 - **Convert the profile to** converts the profile to ShEx (ShExC, ShExJ or
   ShExR), a UML diagram, a SPARQL query, or DCTAP as rudof reads it (text or
   JSON). Since rudof 0.3.51, it also converts the profile to SHACL (Turtle)

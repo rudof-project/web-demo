@@ -154,10 +154,11 @@ export const PANELS = {
   "compare-schemas": {
     section: "compare",
     params: {
-      "schema-language": "compare-schemas-language",
+      "schema-language": "compare-schemas-1-language",
       schema: "compare-schemas-1",
       "schema-format": "compare-schemas-1-format",
       shape: "compare-schemas-1-label",
+      "schema2-language": "compare-schemas-2-language",
       schema2: "compare-schemas-2",
       "schema2-format": "compare-schemas-2-format",
       shape2: "compare-schemas-2-label",

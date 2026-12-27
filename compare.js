@@ -8,10 +8,12 @@
 // to the terms of the other graph. rudof uses this map when it checks if a
 // graph contains the other graph.
 //
-// Schemas (compareSchemas): rudof compares two shapes of two ShEx schemas,
-// property by property, and writes a report. It does not say yet whether the
-// schemas are equivalent, or one contains the other, and it cannot compare
-// the other languages yet.
+// Schemas (compareSchemas): rudof compares two shapes of two schemas,
+// property by property, and writes a report. Since rudof 0.3.51, rudof
+// compares ShEx schemas and SHACL shapes graphs through CoShaMo, also a ShEx
+// shape with a SHACL shape: each schema has its own language. It does not say
+// yet whether the schemas are equivalent, or one contains the other, and it
+// cannot compare the other languages yet.
 
 import { count } from "./text.js";
 import { elementIn as el } from "./dom.js";
@@ -33,17 +35,63 @@ export const DATA_KINDS = [
 ];
 export const SCHEMA_LANGUAGES = [
   ["shex", "ShEx", true],
-  ["shacl", "SHACL", false],
+  ["shacl", "SHACL", true],
   ["dctap", "DCTAP", false],
   ["pgschema", "PGSchema", false],
 ];
-// The formats of ShEx schemas that rudof compares: it cannot read ShExJ and
-// ShExR for comparisons yet
-export const SHEX_FORMATS = [
-  ["shexc", "ShExC", true],
-  ["shexj", "ShExJ", false],
-  ["turtle", "ShExR (Turtle)", false],
-];
+// The formats of the schemas of each language that rudof compares. rudof
+// stops when it compares ShExR. The page reads SHACL in any RDF format, and
+// rudof compares it in Turtle.
+export const SCHEMA_FORMATS = {
+  shex: [
+    ["shexc", "ShExC", true],
+    ["shexj", "ShExJ", true],
+    ["turtle", "ShExR (Turtle)", false],
+  ],
+  shacl: [
+    ["turtle", "Turtle", true],
+    ["ntriples", "N-Triples", true],
+    ["rdfxml", "RDF/XML", true],
+    ["jsonld", "JSON-LD", true],
+    ["trig", "TriG", true],
+    ["n3", "N3", true],
+    ["nquads", "N-Quads", true],
+  ],
+};
+export const SHEX_FORMATS = SCHEMA_FORMATS.shex;
+
+// The base of the IRIs of the schemas: rudof in WebAssembly needs one
+const BASE = "http://example.org/";
+
+// A schema to compare, read in a session of rudof to check it: the text and
+// the format that rudof compares, and the IRI of its first shape (the shape
+// compared when none is written). A SHACL shapes graph is compared in Turtle.
+// Its first shape is the first one of its ShEx.
+export function readComparedSchema(rudof, language, text, format) {
+  if (language === "shex") {
+    rudof.resetShex();
+    rudof.readShex(text, format);
+    return { schema: text, format, first: JSON.parse(rudof.serializeCurrentShex("shexj")).shapes?.[0]?.id };
+  }
+  if (language === "shacl") {
+    rudof.resetShacl();
+    rudof.readShacl(text, format);
+    const turtle = rudof.serializeShacl("turtle");
+    let first;
+    try {
+      first = JSON.parse(rudof.convertSchemas(turtle, "shacl", "shex", "turtle", "shexj", BASE)).shapes?.[0]?.id;
+    } catch {
+      // ShEx cannot have all the shapes: the shape must be written
+    }
+    return { schema: turtle, format: "turtle", first };
+  }
+  throw new Error(`rudof can't compare ${language} schemas yet`);
+}
+
+// The report of rudof on two shapes: { language, schema, format, iri } each
+export function compareShapes(rudof, first, second) {
+  return rudof.compareSchemas(first.schema, second.schema, first.language, second.language, first.format, second.format, BASE, BASE, first.iri, second.iri).trimEnd();
+}
 
 const RELATIONS = {
   isomorphic: ["The graphs are isomorphic: they are the same graph, up to the names of their blank nodes", "ok"],

@@ -22,9 +22,36 @@ test("validates the data with the profile, converted to ShEx", async ({ page }) 
   await expect(page.locator("#dctap-result .output")).toContainText("nonconformant");
 });
 
-test("SHACL is not an engine yet, but the profile converts to SHACL and CoShaMo", async ({ page }) => {
+// rudof 0.3.51: the profile converted to SHACL, with the shape map as targets
+test("validates the data with the profile converted to SHACL", async ({ page }) => {
   await open(page, "#validate/dctap");
-  await expect(page.locator('#dctap-engine option[value="shacl"]')).toHaveJSProperty("disabled", true);
+  await expect(page.locator('#dctap-engine option[value="shacl"]')).toHaveJSProperty("disabled", false);
+  await page.locator("#dctap-validate").click();
+  await expect(verdict(page, "dctap")).toHaveText("Does not conform: 1 of 3 nodes failed");
+  // Another engine hides the result of the other one
+  await page.locator("#dctap-engine").selectOption("shacl");
+  await expect(page.locator("#dctap-result")).toBeHidden();
+  await expect(page.locator("#dctap-result-format option")).toHaveText(["Table", "Compact", "Details", "Minimal", "Turtle", "N-Triples", "RDF/XML"]);
+  await page.locator("#dctap-validate").click();
+  await expect(verdict(page, "dctap")).toHaveText("Does not conform (SHACL): 2 violations");
+  await expect(page.locator("#dctap-result .table-output")).toContainText(":bob");
+  await page.locator("#dctap-result-format").selectOption("turtle");
+  await expect(page.locator("#dctap-result .output")).toContainText("sh:ValidationReport");
+  // The permalink keeps the engine and the format
+  const url = new URL(page.url());
+  expect(url.searchParams.get("engine")).toBe("shacl");
+  await open(page, `${url.search}${url.hash}`);
+  await expect(page.locator("#dctap-engine")).toHaveValue("shacl");
+  await expect(page.locator("#dctap-result-format")).toHaveValue("turtle");
+  // A node selector that SHACL has no target for
+  await setInput(page, "dctap-shapemap", "{ FOCUS :knows :alice }@:Person");
+  await page.locator("#dctap-validate").click();
+  await expect(page.locator("#dctap-result")).toHaveAttribute("data-kind", "error");
+  await expect(page.locator("#dctap-result .output")).toContainText("The profile can't be converted to SHACL");
+});
+
+test("the profile converts to SHACL and CoShaMo", async ({ page }) => {
+  await open(page, "#validate/dctap");
   await page.locator("#dctap-schema-result-format").selectOption("shacl-turtle");
   await page.locator("#dctap-schema-validate").click();
   await expect(verdict(page, "dctap-schema")).toHaveText("DCTAP → SHACL (Turtle, via CoShaMo)");
