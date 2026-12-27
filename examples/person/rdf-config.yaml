@@ -1,0 +1,10 @@
+- Person:
+    - ":name":
+        - name: text
+    - ":birthDate?":
+        - birth_date: 2020-01-01
+    - ":knows*":
+        - knows: Person
+---
+"": <http://example.org/>
+xsd: <http://www.w3.org/2001/XMLSchema#>

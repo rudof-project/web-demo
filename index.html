@@ -18,12 +18,12 @@
     } catch {}
   </script>
   <!-- The fields of the inputs of RDF data, schemas and queries, before their editors -->
-  <script type="module" crossorigin src="./assets/main-C9q5D6Xe.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/header-C9c-_zNp.js">
+  <script type="module" crossorigin src="./assets/main-dpt411UG.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/header-55TtlXkm.js">
   <link rel="modulepreload" crossorigin href="./assets/dist-IF7i7byp.js">
   <link rel="modulepreload" crossorigin href="./assets/dist-B5stptMf.js">
-  <link rel="modulepreload" crossorigin href="./assets/dctap-DBredz1z.js">
-  <link rel="stylesheet" crossorigin href="./assets/header-FQ6tEAiS.css">
+  <link rel="modulepreload" crossorigin href="./assets/dctap-CAou5uk9.js">
+  <link rel="stylesheet" crossorigin href="./assets/header-Cjn-hVO5.css">
 </head>
 
 <body>
@@ -87,7 +87,7 @@
     <p class="intro">
       Convert RDF data and property graphs between formats, validate them with
       <strong>ShEx</strong>, <strong>SHACL</strong>, <strong>DCTAP</strong> or <strong>PGSchema</strong>,
-      generate synthetic data from their schemas, query RDF data with <strong>SPARQL</strong>, infer new triples with <strong>SHACL 1.2 rules</strong> or <strong>SPARQL 1.2 RL</strong>, and compare RDF graphs and schemas.
+      convert schemas between languages through <strong>CoShaMo</strong>, generate synthetic data from their schemas, query RDF data with <strong>SPARQL</strong>, infer new triples with <strong>SHACL 1.2 rules</strong> or <strong>SPARQL 1.2 RL</strong>, and compare RDF graphs and schemas.
       Everything runs in your browser: rudof is compiled to WebAssembly, and
       nothing you type is sent anywhere, except the queries to the SPARQL endpoint you give.
       <span id="status" class="status loading" role="status">Loading rudof…</span>
@@ -241,6 +241,8 @@
               <option value="shex">ShEx</option>
               <option value="shacl">SHACL</option>
               <option value="dctap">DCTAP</option>
+              <option value="coshamo">CoShaMo</option>
+              <option value="rdf-config">rdf-config</option>
               <option value="pgschema">PGSchema</option>
             </select>
             <select data-head id="convert-format" aria-label="Schema format">
@@ -271,6 +273,13 @@
               </div>
             </div>
           </div>
+        </div>
+        <div class="field" id="convert-shapemap-options" hidden>
+          <div class="field-head">
+            <label for="convert-shapemap">Shape map</label>
+            <span class="hint">Optional: rudof converts it to the targets of the SHACL shapes</span>
+          </div>
+          <textarea id="convert-shapemap" data-editor data-language="shapemap" class="short" spellcheck="false"></textarea>
         </div>
         <div class="field" id="convert-dctap-options" hidden>
           <div class="field-head">
@@ -399,7 +408,12 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
               <option value="turtle">ShExR (Turtle)</option>
               <option value="ntriples">ShExR (N-Triples)</option>
               <option value="rdfxml">ShExR (RDF/XML)</option>
-              <option value="plantuml" selected>UML diagram</option>
+              <option value="shacl-turtle">SHACL (Turtle, via CoShaMo)</option>
+              <option value="shacl-targets">SHACL, with the shape map as targets</option>
+              <option value="coshamo">CoShaMo (YAML)</option>
+              <option value="dctap-csv">DCTAP (CSV)</option>
+              <option value="plantuml" selected>UML diagram (via ShEx)</option>
+              <option value="coshamo-uml">UML diagram (via CoShaMo)</option>
               <option value="sparql">SPARQL query</option>
             </select>
           </label>
@@ -557,8 +571,12 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
               <option value="n3">N3</option>
               <option value="nquads">N-Quads</option>
               <option value="shexc" selected>ShEx (ShExC)</option>
+              <option value="coshamo">CoShaMo (YAML)</option>
+              <option value="dctap-csv">DCTAP (CSV)</option>
+              <option value="shapemap">Shape map, from the targets</option>
               <option value="shacl-diagram">Diagram</option>
               <option value="plantuml">UML diagram (via ShEx)</option>
+              <option value="coshamo-uml">UML diagram (via CoShaMo)</option>
             </select>
           </label>
           <button class="secondary" id="shacl-schema-validate" disabled>Convert schema</button>
@@ -636,7 +654,7 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
           <label class="inline">Validate with
             <select id="dctap-engine" title="The DCTAP profile is converted to a schema of this engine">
               <option value="shex">ShEx (converted from DCTAP)</option>
-              <option value="shacl" disabled>SHACL (not in rudof yet)</option>
+              <option value="shacl">SHACL (converted from DCTAP)</option>
             </select>
           </label>
           <label class="inline">Result format
@@ -667,7 +685,8 @@ PREFIX xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;</textarea>
               <option value="shexc" selected>ShEx (ShExC)</option>
               <option value="shexj">ShEx (ShExJ)</option>
               <option value="turtle">ShEx (ShExR, Turtle)</option>
-              <option value="shacl" disabled>SHACL (not in rudof yet)</option>
+              <option value="shacl-turtle">SHACL (Turtle, via CoShaMo)</option>
+              <option value="coshamo">CoShaMo (YAML)</option>
               <option value="plantuml">UML diagram</option>
               <option value="sparql">SPARQL query</option>
               <option value="internal">DCTAP (as rudof reads it)</option>
@@ -902,28 +921,20 @@ prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
       <!-- Two schemas -->
       <section id="panel-compare-schemas" role="tabpanel" aria-labelledby="tab-compare-schemas" class="panel" hidden>
         <div class="toolbar compare-options">
-          <label class="inline">Language
-            <select id="compare-schemas-language" aria-label="Language of the schemas"></select>
-          </label>
-          <span class="hint">rudof compares two shapes, property by property. It doesn't say yet whether the schemas are
+          <span class="hint">rudof compares two shapes, property by property, also a ShEx shape with a SHACL shape. It doesn't say yet whether the schemas are
             equivalent, or one contains the other.</span>
         </div>
         <div class="inputs two">
           <div class="field">
+            <select data-head id="compare-schemas-1-language" aria-label="Language of the first schema"></select>
             <textarea id="compare-schemas-1" data-example="person/schema.shex" data-input="schema" data-label="First schema" data-visual="shex"></textarea>
             <label class="inline compare-shape">Shape
               <input type="text" id="compare-schemas-1-label" spellcheck="false" autocomplete="off" placeholder="The first one" aria-label="Shape of the first schema">
             </label>
           </div>
           <div class="field">
-            <textarea id="compare-schemas-2" data-input="schema" data-label="Second schema" data-visual="shex">prefix : &lt;http://example.org/&gt;
-prefix xsd: &lt;http://www.w3.org/2001/XMLSchema#&gt;
-
-:Person {
-  :name   xsd:string ;
-  :email  xsd:string ;
-  :knows  @:Person *
-}</textarea>
+            <select data-head id="compare-schemas-2-language" aria-label="Language of the second schema"></select>
+            <textarea id="compare-schemas-2" data-example="person/schema-2.shex" data-input="schema" data-label="Second schema" data-visual="shex"></textarea>
             <label class="inline compare-shape">Shape
               <input type="text" id="compare-schemas-2-label" spellcheck="false" autocomplete="off" placeholder="The first one" aria-label="Shape of the second schema">
             </label>

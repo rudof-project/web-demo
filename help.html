@@ -17,8 +17,8 @@
       if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
     } catch { }
   </script>
-  <script type="module" crossorigin src="./assets/header-C9c-_zNp.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/header-FQ6tEAiS.css">
+  <script type="module" crossorigin src="./assets/header-55TtlXkm.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/header-Cjn-hVO5.css">
 </head>
 
 <body>
@@ -303,8 +303,9 @@
       <p>A <a href="https://www.dublincore.org/specifications/dctap/">DCTAP</a> profile is a table in CSV. Its language
         is <code>schemaLanguage: dctap</code>, which a CSV schema (<code>schemaFormat: csv</code>, or a
         <code>.csv</code> file) has without saying it. The DCTAP tab converts the profile to ShEx and validates the data
-        with it, for the shape map (<code>queryMap</code>): <code>validationEngine</code> is <code>shex</code>, the only
-        one for DCTAP until rudof can convert DCTAP to SHACL.
+        with it, for the shape map (<code>queryMap</code>): <code>validationEngine</code> is <code>shex</code> by
+        default. With <code>validationEngine: shacl</code>, the tab converts the profile to SHACL, and the shape map
+        gives the targets of the shapes.
       </p>
       <p>The names of the profile are prefixed names (<code>foaf:name</code>) or names without prefix
         (<code>Person</code>), so the example gives the prefixes of the profile in <code>prefixes</code> (or
@@ -488,7 +489,7 @@
               <td>The language of the schema: <code>shex</code>, <code>shacl</code>, <code>pgschema</code> or
                 <code>dctap</code>. <code>schemaEngine</code> is another name of this key. A <code>dctap</code> schema
                 is
-                validated with <code>shex</code>; the others with their own engine.
+                validated with <code>shex</code> or <code>shacl</code>; the others with their own engine.
               </td>
               <td><code>dctap</code> for a CSV schema; else the language of the <code>validationEngine</code></td>
             </tr>
