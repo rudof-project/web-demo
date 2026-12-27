@@ -4,7 +4,7 @@
 #
 # Each section is an example (with an id), written in SHACL, ShEx and
 # PGSchema. The first one is the example of the other tabs of the page
-# (examples/person/), the one the tab has at first. The others say the same
+# (examples/inputs/), the one the tab has at first. The others say the same
 # in the three languages, over the RDF encoding of a property graph, so they
 # generate the same graph. Each entry of a section is a kind of data (kind:
 # …): the configuration of the generator (TOML, version 2).
@@ -23,17 +23,17 @@
     - comment: "Valid data"
       action: generate
       kind: valid
-      shaclURL: ../person/shapes.ttl
-      shexURL: ../person/schema.shex
-      pgschemaURL: ../person/schema.pgs
+      shaclURL: ../inputs/shacl/person.ttl
+      shexURL: ../inputs/shex/person.shex
+      pgschemaURL: ../inputs/pgschema/person.pgs
       config: |
         version = 2
     - comment: "Dense: every optional property, maximal cardinality"
       action: generate
       kind: dense
-      shaclURL: ../person/shapes.ttl
-      shexURL: ../person/schema.shex
-      pgschemaURL: ../person/schema.pgs
+      shaclURL: ../inputs/shacl/person.ttl
+      shexURL: ../inputs/shex/person.shex
+      pgschemaURL: ../inputs/pgschema/person.pgs
       config: |
         version = 2
 
@@ -43,9 +43,9 @@
     - comment: "Sparse: optional properties on 10% of the nodes"
       action: generate
       kind: sparse
-      shaclURL: ../person/shapes.ttl
-      shexURL: ../person/schema.shex
-      pgschemaURL: ../person/schema.pgs
+      shaclURL: ../inputs/shacl/person.ttl
+      shexURL: ../inputs/shex/person.shex
+      pgschemaURL: ../inputs/pgschema/person.pgs
       config: |
         version = 2
 
@@ -54,9 +54,9 @@
     - comment: "Coherence 0.85 (searched over the fill)"
       action: generate
       kind: coherence
-      shaclURL: ../person/shapes.ttl
-      shexURL: ../person/schema.shex
-      pgschemaURL: ../person/schema.pgs
+      shaclURL: ../inputs/shacl/person.ttl
+      shexURL: ../inputs/shex/person.shex
+      pgschemaURL: ../inputs/pgschema/person.pgs
       config: |
         version = 2
 
@@ -66,9 +66,9 @@
     - comment: "With errors (20%) and their report"
       action: generate
       kind: errors
-      shaclURL: ../person/shapes.ttl
-      shexURL: ../person/schema.shex
-      pgschemaURL: ../person/schema.pgs
+      shaclURL: ../inputs/shacl/person.ttl
+      shexURL: ../inputs/shex/person.shex
+      pgschemaURL: ../inputs/pgschema/person.pgs
       config: |
         version = 2
 

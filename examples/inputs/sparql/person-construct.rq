@@ -1,0 +1,4 @@
+# CONSTRUCT: who is known by whom
+PREFIX : <http://example.org/>
+
+CONSTRUCT { ?b :isKnownBy ?a } WHERE { ?a :knows ?b }

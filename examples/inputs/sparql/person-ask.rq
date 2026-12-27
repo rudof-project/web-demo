@@ -1,0 +1,5 @@
+# ASK: was anyone born in 2000 or later?
+PREFIX : <http://example.org/>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+ASK { ?person :birthDate ?date FILTER (?date >= "2000-01-01"^^xsd:date) }

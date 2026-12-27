@@ -1,0 +1,9 @@
+# SELECT: how many people each one knows
+PREFIX : <http://example.org/>
+
+SELECT ?name (COUNT(?friend) AS ?friends) WHERE {
+  ?person :name ?name .
+  OPTIONAL { ?person :knows ?friend }
+}
+GROUP BY ?name
+ORDER BY DESC(?friends)
