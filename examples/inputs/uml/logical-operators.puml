@@ -1,0 +1,66 @@
+@startuml
+' prefix : <http://example.org/>
+' prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+allowmixing
+hide empty members
+top to bottom direction
+hide circles
+skinparam hyperlinkColor black
+skinparam hyperlinkUnderline false
+skinparam shadowing true
+skinparam class {
+ BorderColor Black
+ BackgroundColor LightBlue
+ ArrowColor Black
+}
+<style>
+.untitled {
+BackGroundColor LightBlue
+LineColor Black
+}
+.and {
+BackGroundColor #156082
+LineColor #042433
+FontColor White
+}
+.not {
+BackGroundColor #C00000
+LineColor #600000
+FontColor White
+RoundCorner 20
+}
+.or {
+BackGroundColor #E97132
+LineColor #7F350F
+FontColor White
+}
+</style>
+hide stereotype
+class ":Person" as 1 [[http://example.org/Person :Person]] {
+<color:#1F5F9F>CLOSED</color>
+--
+[[http://example.org/name :name]] [[http://www.w3.org/2001/XMLSchema#string xsd:string]] <color:#1F5F9F>OR</color> [[http://www.w3.org/2001/XMLSchema#integer xsd:integer]]
+}
+storage "OR" <<or>> as 5
+class ":Organization" as 2 [[http://example.org/Organization :Organization]] {
+[[http://example.org/name :name]] [[http://www.w3.org/2001/XMLSchema#string xsd:string]]
+}
+class ":Employee" as 3 [[http://example.org/Employee :Employee]] {
+}
+hexagon "AND" <<and>> as 6
+rectangle 7 <<untitled>> [
+[[http://example.org/salary :salary]] [[http://www.w3.org/2001/XMLSchema#decimal xsd:decimal]]
+]
+class ":NotEmployee" as 4 [[http://example.org/NotEmployee :NotEmployee]] {
+}
+rectangle "NOT" <<not>> as 8
+5 -- 1
+5 -- 2
+1 --> "*" 5 : [[http://example.org/knows :knows]]
+2 --> "*" 1 : [[http://example.org/member :member]]
+6 -- 1
+6 -- 7
+3 -- 6
+8 -- 3
+4 -- 8
+@enduml
