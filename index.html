@@ -4,79 +4,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>rudof online demo</title>
+  <title data-i18n="head.title">rudof online demo</title>
   <meta name="description"
-    content="Convert, validate (ShEx, SHACL, DCTAP, PGSchema) and query (SPARQL) RDF data and property graphs in your browser, with rudof compiled to WebAssembly.">
+    content="Convert, validate and query RDF data and property graphs in your browser, with rudof." data-i18n-attr="content:head.description">
   <link rel="icon" href="./assets/favicon-32-BHX-Nt0k.png" type="image/png" sizes="32x32">
   <link rel="icon" href="./assets/favicon-64-BONvZQQ9.png" type="image/png" sizes="64x64">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon-CuAQwjZZ.png">
-  <!-- The theme kept in the browser (header.js), before the page is drawn -->
+  <!-- The theme and the language kept in the browser (header.js), before the page is drawn -->
   <script>
     try {
       const theme = localStorage.getItem("rudof-demo-theme");
       if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      // Not in English: the page is shown when header.js writes its texts
+      const language = localStorage.getItem("rudof-demo-locale") ?? navigator.languages?.[0] ?? navigator.language;
+      if (!/^en\b/i.test(language ?? "en")) document.documentElement.classList.add("i18n-pending");
     } catch {}
   </script>
   <!-- The fields of the inputs of RDF data, schemas and queries, before their editors -->
-  <script type="module" crossorigin src="./assets/main-CaCnAM-9.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/header-D0QXZcCY.js">
+  <script type="module" crossorigin src="./assets/main-CQqEUsZ0.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/i18n-C8jdBdzw.js">
+  <link rel="modulepreload" crossorigin href="./assets/header-DmMUPxIC.js">
   <link rel="modulepreload" crossorigin href="./assets/dist-IF7i7byp.js">
   <link rel="modulepreload" crossorigin href="./assets/dist-B5stptMf.js">
   <link rel="modulepreload" crossorigin href="./assets/dctap-CAou5uk9.js">
-  <link rel="stylesheet" crossorigin href="./assets/header-D9u2t3jP.css">
+  <link rel="stylesheet" crossorigin href="./assets/header-BnSDbn4g.css">
 </head>
 
 <body>
   <header class="topbar">
     <h1 class="brand">
       <a href="../index.html" class="logo"><img src="./assets/logo-B0NACZLZ.png" alt="" width="41" height="32">rudof</a>
-      <span class="subtitle">online demo</span>
+      <span class="subtitle" data-i18n="header.online-demo">online demo</span>
     </h1>
-    <nav class="links" aria-label="Main">
+    <nav class="links" aria-label="Main" data-i18n-attr="aria-label:header.main">
       <details class="menu">
-        <summary>Examples</summary>
+        <summary data-i18n="header.examples">Examples</summary>
         <div class="menu-panel">
           <div class="menu-item">
-            <a href="./?manifestURL=https%3A%2F%2Fraw.githubusercontent.com%2Fvalidatingrdf%2FTutorial%2Frefs%2Fheads%2Fmaster%2FISWC_2026%2Fmanifest.yml">ISWC 2026 tutorial</a>
-            <small>The examples of <a href="https://www.validatingrdf.com/tutorial/iswc2026/">the tutorial on validating RDF data</a></small>
+            <a href="./?manifestURL=https%3A%2F%2Fraw.githubusercontent.com%2Fvalidatingrdf%2FTutorial%2Frefs%2Fheads%2Fmaster%2FISWC_2026%2Fmanifest.yml" data-i18n="header.iswc-2026-tutorial">ISWC 2026 tutorial</a>
+            <small data-i18n="header.the-examples-of">The examples of <a href="https://www.validatingrdf.com/tutorial/iswc2026/" data-slot="link" data-i18n="header.the-tutorial-on-validating-rdf-data">the tutorial on validating RDF data</a></small>
           </div>
           <div class="menu-item">
             <a href="./?manifestURL=https%3A%2F%2Fraw.githubusercontent.com%2Fcogsl%2Fsheval%2Frefs%2Fheads%2Fmain%2Frudof.yaml">DMKG 26</a>
-            <small>Examples from the <a href="https://github.com/cogsl/sheval">sheval</a> paper</small>
+            <small data-i18n="header.examples-from-the-paper">Examples from the <a href="https://github.com/cogsl/sheval" data-slot="link">sheval</a> paper</small>
           </div>
           <div class="menu-item">
-            <a href="./?manifestURL=examples%2Fgenerate%2Fmanifest.yml#generate/gen-shacl">Generate examples</a>
-            <small>Synthetic data from SHACL, ShEx and PGSchema schemas, in the <a href="./#generate/gen-shacl">Generate</a> tab</small>
+            <a href="./?manifestURL=examples%2Fgenerate%2Fmanifest.yml#generate/gen-shacl" data-i18n="header.generate-examples">Generate examples</a>
+            <small data-i18n="header.synthetic-data-from-schemas-in-the">Synthetic data from schemas, in the <a href="./#generate/gen-shacl" data-slot="link" data-i18n="common.generate">Generate</a> tab</small>
           </div>
           <div class="menu-item">
-            <a href="help.html#format">Your own examples</a>
-            <small>How to write a manifest of examples</small>
+            <a href="help.html#format" data-i18n="header.your-own-examples">Your own examples</a>
+            <small data-i18n="header.how-to-write-a-manifest-of">How to write a manifest of examples</small>
           </div>
         </div>
       </details>
-      <a href="help.html" title="How to run the examples of a manifest, and the format of manifests">Help</a>
+      <a href="help.html" title="How to use manifests of examples" data-i18n-attr="title:header.how-to-use-manifests-of-examples" data-i18n="header.help">Help</a>
       <details class="menu">
-        <summary>About</summary>
+        <summary data-i18n="header.about">About</summary>
         <div class="menu-panel">
-          <a href="../index.html">rudof manual</a>
-          <a href="https://github.com/rudof-project/rudof">rudof on GitHub</a>
-          <a href="https://github.com/rudof-project/web-demo">Source code of this demo</a>
-          <a href="https://www.npmjs.com/package/@rudof/rudof">@rudof/rudof on npm</a>
+          <a href="../index.html" data-i18n="header.rudof-manual">rudof manual</a>
+          <a href="https://github.com/rudof-project/rudof" data-i18n="header.rudof-on-github">rudof on GitHub</a>
+          <a href="https://github.com/rudof-project/web-demo" data-i18n="header.source-code-of-this-demo">Source code of this demo</a>
+          <a href="https://www.npmjs.com/package/@rudof/rudof" data-i18n="header.rudof-rudof-on-npm">@rudof/rudof on npm</a>
           <dl class="menu-versions">
             <dt>rudof</dt><dd id="about-rudof-version"></dd>
-            <dt>This demo</dt><dd><span id="about-demo-version"></span> <span id="about-demo-commit"></span></dd>
+            <dt data-i18n="header.this-demo">This demo</dt><dd><span id="about-demo-version"></span> <span id="about-demo-commit"></span></dd>
           </dl>
         </div>
       </details>
+      <details class="menu menu-icon language-menu">
+        <summary aria-label="Language" title="Language" data-i18n-attr="title:header.language;aria-label:header.language"><!-- The icon of languages, as in Wikipedia (Material Icons "translate", Apache 2.0) --><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg></summary>
+        <div class="menu-panel"></div>
+      </details>
       <details class="menu menu-icon">
-        <summary aria-label="Theme" title="Theme"><svg class="icon-light" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg><svg class="icon-dark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a.6.6 0 0 0-.8-.7 9.8 9.8 0 1 0 12.8 12.8.6.6 0 0 0-.7-.8z"/></svg></summary>
-        <div class="menu-panel" role="radiogroup" aria-label="Theme">
-          <label><input type="radio" name="theme" value="system" checked> As the system</label>
-          <label><input type="radio" name="theme" value="light"> Light</label>
-          <label><input type="radio" name="theme" value="dark"> Dark</label>
+        <summary aria-label="Theme" title="Theme" data-i18n-attr="title:header.theme;aria-label:header.theme"><svg class="icon-light" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></g></svg><svg class="icon-dark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a.6.6 0 0 0-.8-.7 9.8 9.8 0 1 0 12.8 12.8.6.6 0 0 0-.7-.8z"/></svg></summary>
+        <div class="menu-panel" role="radiogroup" aria-label="Theme" data-i18n-attr="aria-label:header.theme">
+          <label><input type="radio" name="theme" value="system" checked> <span data-i18n="header.as-the-system">As the system</span></label>
+          <label><input type="radio" name="theme" value="light"> <span data-i18n="header.light">Light</span></label>
+          <label><input type="radio" name="theme" value="dark"> <span data-i18n="header.dark">Dark</span></label>
         </div>
       </details>
-      <button type="button" class="settings-open" id="settings-open" aria-haspopup="dialog" aria-label="Settings" title="Settings of rudof" disabled>
+      <button type="button" class="settings-open" id="settings-open" aria-haspopup="dialog" aria-label="Settings" title="Settings of rudof" disabled data-i18n-attr="title:common.settings-of-rudof;aria-label:header.settings">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.62.06-.94s-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.62l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54A.48.48 0 0 0 13.93 2h-3.86a.48.48 0 0 0-.48.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.71 8.47a.48.48 0 0 0 .12.62l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.62l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.86c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.48.48 0 0 0-.12-.62l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
         <span class="settings-badge" id="settings-badge" hidden></span>
       </button>
@@ -85,28 +93,23 @@
 
   <main>
     <p class="intro">
-      Convert RDF data and property graphs between formats, validate them with
-      <strong>ShEx</strong>, <strong>SHACL</strong>, <strong>DCTAP</strong> or <strong>PGSchema</strong>,
-      convert schemas between languages through <strong>CoShaMo</strong>, generate synthetic data from their schemas, query RDF data with <strong>SPARQL</strong>, infer new triples with <strong>SHACL 1.2 rules</strong> or <strong>SPARQL 1.2 RL</strong>, and compare RDF graphs and schemas.
-      Everything runs in your browser: rudof is compiled to WebAssembly, and
-      nothing you type is sent anywhere, except the queries to the SPARQL endpoint you give.
-      <span id="status" class="status loading" role="status">Loading rudof…</span>
+      <span id="status" class="status loading" role="status" data-i18n="page.loading-rudof">Loading rudof…</span>
     </p>
 
     <!-- The examples of a manifest, when the page is opened with ?manifestURL=… -->
     <section id="manifest" class="manifest" aria-labelledby="manifest-title" hidden>
       <div class="manifest-head">
-        <label id="manifest-title" for="manifest-examples">Examples from <a id="manifest-link"></a></label>
+        <label id="manifest-title" for="manifest-examples" data-i18n="manifest.examples-from">Examples from <a id="manifest-link" data-slot="link"></a></label>
         <select id="manifest-examples" disabled>
-          <option value="">Loading the manifest…</option>
+          <option value="" data-i18n="manifest.loading-the-manifest">Loading the manifest…</option>
         </select>
-        <a id="manifest-home" class="manifest-home">Reload the examples</a>
+        <a id="manifest-home" class="manifest-home" data-i18n="manifest.reload-the-examples">Reload the examples</a>
       </div>
       <!-- The examples of a manifest with sections, which open and close -->
       <div id="manifest-sections" class="manifest-sections" hidden>
         <div class="manifest-sections-tools">
-          <button type="button" class="link" id="manifest-expand">Open all the sections</button>
-          <button type="button" class="link" id="manifest-collapse">Close all the sections</button>
+          <button type="button" class="link" id="manifest-expand" data-i18n="manifest.open-all-the-sections">Open all the sections</button>
+          <button type="button" class="link" id="manifest-collapse" data-i18n="manifest.close-all-the-sections">Close all the sections</button>
         </div>
         <ul class="manifest-tree" aria-labelledby="manifest-title"></ul>
       </div>
@@ -119,28 +122,28 @@
     </section>
 
     <div class="tabs-row">
-      <div class="tabs" role="tablist" aria-label="Section">
-        <button role="tab" id="tab-data" aria-controls="panel-data" aria-selected="true">Data</button>
-        <button role="tab" id="tab-schema" aria-controls="panel-schema" aria-selected="false" tabindex="-1">Schema</button>
+      <div class="tabs" role="tablist" aria-label="Section" data-i18n-attr="aria-label:page.section">
+        <button role="tab" id="tab-data" aria-controls="panel-data" aria-selected="true" data-i18n="common.data">Data</button>
+        <button role="tab" id="tab-schema" aria-controls="panel-schema" aria-selected="false" tabindex="-1" data-i18n="page.schema">Schema</button>
         <button role="tab" id="tab-validate" aria-controls="panel-validate" aria-selected="false"
-          tabindex="-1">Validate</button>
-        <button role="tab" id="tab-query" aria-controls="panel-query" aria-selected="false" tabindex="-1">Query</button>
-        <button role="tab" id="tab-infer" aria-controls="panel-infer" aria-selected="false" tabindex="-1">Infer</button>
-        <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Compare</button>
+          tabindex="-1" data-i18n="common.validate">Validate</button>
+        <button role="tab" id="tab-query" aria-controls="panel-query" aria-selected="false" tabindex="-1" data-i18n="page.query">Query</button>
+        <button role="tab" id="tab-infer" aria-controls="panel-infer" aria-selected="false" tabindex="-1" data-i18n="page.infer">Infer</button>
+        <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1" data-i18n="common.compare">Compare</button>
         <button role="tab" id="tab-generate" aria-controls="panel-generate" aria-selected="false"
-          tabindex="-1">Generate</button>
+          tabindex="-1" data-i18n="common.generate">Generate</button>
       </div>
-      <label class="inline layout-choice" title="How the boxes of each tab are placed">Layout
+      <label class="inline layout-choice" title="How to place the boxes" data-i18n-attr="title:page.how-to-place-the-boxes"><span data-i18n="page.layout">Layout</span>
         <select id="layout"></select>
       </label>
-      <button class="secondary" id="permalink" title="Copy a link to this page, with the inputs of this tab">Permalink</button>
+      <button class="secondary" id="permalink" title="Copy a link with the inputs of this tab" data-i18n-attr="title:page.copy-a-link-with-the-inputs" data-i18n="page.permalink">Permalink</button>
     </div>
 
     <!-- Data: RDF or property graphs -->
     <section id="panel-data" role="tabpanel" aria-labelledby="tab-data" class="section">
-      <div class="tabs subtabs" role="tablist" aria-label="Kind of data">
+      <div class="tabs subtabs" role="tablist" aria-label="Kind of data" data-i18n-attr="aria-label:common.kind-of-data">
         <button role="tab" id="tab-rdf" aria-controls="panel-rdf" aria-selected="true">RDF</button>
-        <button role="tab" id="tab-pg" aria-controls="panel-pg" aria-selected="false" tabindex="-1">Property
+        <button role="tab" id="tab-pg" aria-controls="panel-pg" aria-selected="false" tabindex="-1" data-i18n="common.property-graph">Property
           graph</button>
       </div>
 
@@ -148,11 +151,11 @@
       <section id="panel-rdf" role="tabpanel" aria-labelledby="tab-rdf" class="panel">
         <div class="inputs two">
           <div class="field">
-            <textarea id="rdf-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <textarea id="rdf-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data" data-i18n-attr="data-label:inputs.label.rdf-data"></textarea>
           </div>
           <div class="field">
             <div class="field-head">
-              <label for="rdf-result-format">Converted to</label>
+              <label for="rdf-result-format" data-i18n="common.converted-to">Converted to</label>
               <select id="rdf-result-format">
                 <option value="ntriples">N-Triples</option>
                 <option value="turtle">Turtle</option>
@@ -161,16 +164,16 @@
                 <option value="trig">TriG</option>
                 <option value="n3">N3</option>
                 <option value="nquads">N-Quads</option>
-                <option value="plantuml">Diagram</option>
+                <option value="plantuml" data-i18n="common.diagram">Diagram</option>
               </select>
             </div>
             <div class="result converted" id="rdf-result">
-              <div class="result-head"><span class="verdict">Press Convert</span><span class="timing"></span></div>
-              <pre class="output" id="rdf-output" data-viewer="Converted data" data-format-select="rdf-result-format"></pre>
+              <div class="result-head"><span class="verdict" data-i18n="common.press-convert">Press Convert</span><span class="timing"></span></div>
+              <pre class="output" id="rdf-output" data-viewer="Converted data" data-format-select="rdf-result-format" data-i18n-attr="data-viewer:inputs.viewer.converted-data"></pre>
               <div class="diagram" hidden>
                 <div class="diagram-tools">
-                  <button class="link" data-action="source">Show PlantUML source</button>
-                  <details class="menu diagram-download" data-name="rdf"><summary>Download</summary></details>
+                  <button class="link" data-action="source" data-i18n="common.show-plantuml-source">Show PlantUML source</button>
+                  <details class="menu diagram-download" data-name="rdf"><summary data-i18n="common.download">Download</summary></details>
                 </div>
                 <div class="diagram-image"></div>
               </div>
@@ -178,9 +181,9 @@
           </div>
         </div>
         <div class="toolbar">
-          <button class="primary" id="rdf-validate" disabled>Convert</button>
-          <button class="secondary" id="rdf-copy" disabled>Copy</button>
-          <button class="secondary" id="rdf-use-as-input" disabled title="Replace the input with the converted data">Use
+          <button class="primary" id="rdf-validate" disabled data-i18n="common.convert">Convert</button>
+          <button class="secondary" id="rdf-copy" disabled data-i18n="common.copy">Copy</button>
+          <button class="secondary" id="rdf-use-as-input" disabled title="Replace the input with the converted data" data-i18n-attr="title:data.replace-the-input-with-the-converted" data-i18n="common.use-as-input">Use
             as input</button>
           <span class="shortcut">Ctrl + Enter</span>
         </div>
@@ -191,27 +194,27 @@
         <div class="inputs two">
           <div class="field">
             <div class="field-head">
-              <label for="pg-data">Property graph</label>
-              <span class="format-tag" title="The only property graph format supported for now">YARS-PG</span>
+              <label for="pg-data" data-i18n="common.property-graph">Property graph</label>
+              <span class="format-tag" title="The only format for now" data-i18n-attr="title:common.the-only-format-for-now">YARS-PG</span>
             </div>
             <textarea id="pg-data" data-example="pg/person.pg" data-editor data-language="yarspg" data-visual="pg" spellcheck="false"></textarea>
           </div>
           <div class="field">
             <div class="field-head">
-              <label for="pg-result-format">Converted to</label>
+              <label for="pg-result-format" data-i18n="common.converted-to">Converted to</label>
               <select id="pg-result-format">
                 <option value="compact">YARS-PG</option>
                 <option value="json">JSON</option>
-                <option value="plantuml">Diagram</option>
+                <option value="plantuml" data-i18n="common.diagram">Diagram</option>
               </select>
             </div>
             <div class="result converted" id="pg-result">
-              <div class="result-head"><span class="verdict">Press Convert</span><span class="timing"></span></div>
-              <pre class="output" id="pg-output" data-viewer="Converted property graph" data-format-select="pg-result-format"></pre>
+              <div class="result-head"><span class="verdict" data-i18n="common.press-convert">Press Convert</span><span class="timing"></span></div>
+              <pre class="output" id="pg-output" data-viewer="Converted property graph" data-format-select="pg-result-format" data-i18n-attr="data-viewer:inputs.viewer.converted-property-graph"></pre>
               <div class="diagram" hidden>
                 <div class="diagram-tools">
-                  <button class="link" data-action="source">Show PlantUML source</button>
-                  <details class="menu diagram-download" data-name="property-graph"><summary>Download</summary></details>
+                  <button class="link" data-action="source" data-i18n="common.show-plantuml-source">Show PlantUML source</button>
+                  <details class="menu diagram-download" data-name="property-graph"><summary data-i18n="common.download">Download</summary></details>
                 </div>
                 <div class="diagram-image"></div>
               </div>
@@ -219,9 +222,9 @@
           </div>
         </div>
         <div class="toolbar">
-          <button class="primary" id="pg-validate" disabled>Convert</button>
-          <button class="secondary" id="pg-copy" disabled>Copy</button>
-          <button class="secondary" id="pg-use-as-input" disabled title="Replace the input with the converted data">Use
+          <button class="primary" id="pg-validate" disabled data-i18n="common.convert">Convert</button>
+          <button class="secondary" id="pg-copy" disabled data-i18n="common.copy">Copy</button>
+          <button class="secondary" id="pg-use-as-input" disabled title="Replace the input with the converted data" data-i18n-attr="title:data.replace-the-input-with-the-converted" data-i18n="common.use-as-input">Use
             as input</button>
           <span class="shortcut">Ctrl + Enter</span>
         </div>
@@ -230,14 +233,14 @@
 
     <!-- Schema: schemas of ShEx, SHACL, DCTAP or PGSchema, converted (schema-convert.js) -->
     <section id="panel-schema" role="tabpanel" aria-labelledby="tab-schema" class="section" hidden>
-      <div class="tabs subtabs" role="tablist" aria-label="Schema tools">
-        <button role="tab" id="tab-convert" aria-controls="panel-convert" aria-selected="true">Convert</button>
+      <div class="tabs subtabs" role="tablist" aria-label="Schema tools" data-i18n-attr="aria-label:schema.schema-tools">
+        <button role="tab" id="tab-convert" aria-controls="panel-convert" aria-selected="true" data-i18n="common.convert">Convert</button>
       </div>
 
       <section id="panel-convert" role="tabpanel" aria-labelledby="tab-convert" class="panel">
         <div class="inputs two">
           <div class="field">
-            <select data-head id="convert-language" aria-label="Schema language">
+            <select data-head id="convert-language" aria-label="Schema language" data-i18n-attr="aria-label:common.schema-language">
               <option value="shex">ShEx</option>
               <option value="shacl">SHACL</option>
               <option value="dctap">DCTAP</option>
@@ -246,29 +249,29 @@
               <option value="uml">UML (PlantUML)</option>
               <option value="pgschema">PGSchema</option>
             </select>
-            <select data-head id="convert-format" aria-label="Schema format">
+            <select data-head id="convert-format" aria-label="Schema format" data-i18n-attr="aria-label:schema.schema-format">
               <option value="shexc">ShExC</option>
             </select>
-            <div data-head class="view-switch" id="convert-view" role="group" aria-label="View of the profile" hidden>
+            <div data-head class="view-switch" id="convert-view" role="group" aria-label="View of the profile" hidden data-i18n-attr="aria-label:common.view-of-the-profile">
               <button type="button" data-view="csv" aria-pressed="true">CSV</button>
-              <button type="button" data-view="table" aria-pressed="false">Table</button>
+              <button type="button" data-view="table" aria-pressed="false" data-i18n="common.table">Table</button>
             </div>
-            <textarea id="convert-schema" data-example="shex/person.shex" data-input="schema" data-label="Schema" data-format-select="convert-format"></textarea>
+            <textarea id="convert-schema" data-example="shex/person.shex" data-input="schema" data-label="Schema" data-format-select="convert-format" data-i18n-attr="data-label:inputs.label.schema"></textarea>
             <div class="table-view-cells" id="convert-table" hidden></div>
           </div>
           <div class="field">
             <div class="field-head">
-              <label for="convert-to">Converted to</label>
-              <select id="convert-to" aria-label="Convert to"></select>
-              <select id="convert-result-format" aria-label="Format of the result"></select>
+              <label for="convert-to" data-i18n="common.converted-to">Converted to</label>
+              <select id="convert-to" aria-label="Convert to" data-i18n-attr="aria-label:schema.convert-to"></select>
+              <select id="convert-result-format" aria-label="Format of the result" data-i18n-attr="aria-label:schema.format-of-the-result"></select>
             </div>
             <div class="result converted" id="convert-result">
-              <div class="result-head"><span class="verdict">Press Convert</span><span class="timing"></span></div>
-              <pre class="output" id="convert-output" data-viewer="Converted schema" data-format-select="convert-result-format"></pre>
+              <div class="result-head"><span class="verdict" data-i18n="common.press-convert">Press Convert</span><span class="timing"></span></div>
+              <pre class="output" id="convert-output" data-viewer="Converted schema" data-format-select="convert-result-format" data-i18n-attr="data-viewer:inputs.viewer.converted-schema"></pre>
               <div class="diagram" hidden>
                 <div class="diagram-tools">
-                  <button class="link" data-action="source">Show PlantUML source</button>
-                  <details class="menu diagram-download" data-name="schema"><summary>Download</summary></details>
+                  <button class="link" data-action="source" data-i18n="common.show-plantuml-source">Show PlantUML source</button>
+                  <details class="menu diagram-download" data-name="schema"><summary data-i18n="common.download">Download</summary></details>
                 </div>
                 <div class="diagram-image"></div>
               </div>
@@ -277,17 +280,17 @@
         </div>
         <div class="field" id="convert-shapemap-options" hidden>
           <div class="field-head">
-            <label for="convert-shapemap">Shape map</label>
-            <span class="hint">Optional: rudof converts it to the targets of the SHACL shapes</span>
+            <label for="convert-shapemap" data-i18n="common.shape-map">Shape map</label>
+            <span class="hint" data-i18n="schema.optional-it-gives-the-targets-of">Optional. It gives the targets of the SHACL shapes.</span>
           </div>
           <textarea id="convert-shapemap" data-editor data-language="shapemap" class="short" spellcheck="false"></textarea>
         </div>
         <div class="field" id="convert-dctap-options" hidden>
           <div class="field-head">
-            <label for="convert-prefixes">Prefixes of the profile</label>
-            <label class="inline hint">Picklist values separated by
-              <select id="convert-picklist" aria-label="Separator of the values of picklists">
-                <option value=" ">spaces</option>
+            <label for="convert-prefixes" data-i18n="common.prefixes-of-the-profile">Prefixes of the profile</label>
+            <label class="inline hint"><span data-i18n="common.picklist-values-separated-by">Picklist values separated by</span>
+              <select id="convert-picklist" aria-label="Separator of the values of picklists" data-i18n-attr="aria-label:common.separator-of-the-values-of-picklists">
+                <option value=" " data-i18n="common.spaces">spaces</option>
                 <option value="|">|</option>
               </select>
             </label>
@@ -295,11 +298,10 @@
           <textarea id="convert-prefixes" data-example="dctap-prefixes/person.ttl" data-editor data-language="turtle" class="short" spellcheck="false"></textarea>
         </div>
         <div class="toolbar">
-          <button class="primary" id="convert-validate" disabled>Convert</button>
-          <button class="secondary" id="convert-copy" disabled>Copy</button>
+          <button class="primary" id="convert-validate" disabled data-i18n="common.convert">Convert</button>
+          <button class="secondary" id="convert-copy" disabled data-i18n="common.copy">Copy</button>
           <button class="secondary" id="convert-use-as-input" disabled
-            title="Replace the schema with the converted one, when it is a schema">Use as input</button>
-          <span class="hint">Conversions that rudof can't do yet are in the menus, and can't be chosen.</span>
+            title="Use the result as the schema" data-i18n-attr="title:schema.use-the-result-as-the-schema" data-i18n="common.use-as-input">Use as input</button>
           <span class="shortcut">Ctrl + Enter</span>
         </div>
       </section>
@@ -307,7 +309,7 @@
 
     <!-- Validate: ShEx, SHACL, DCTAP or PGSchema -->
     <section id="panel-validate" role="tabpanel" aria-labelledby="tab-validate" class="section" hidden>
-      <div class="tabs subtabs" role="tablist" aria-label="Schema language">
+      <div class="tabs subtabs" role="tablist" aria-label="Schema language" data-i18n-attr="aria-label:common.schema-language">
         <button role="tab" id="tab-shex" aria-controls="panel-shex" aria-selected="true">ShEx</button>
         <button role="tab" id="tab-shacl" aria-controls="panel-shacl" aria-selected="false" tabindex="-1">SHACL</button>
         <button role="tab" id="tab-dctap" aria-controls="panel-dctap" aria-selected="false" tabindex="-1">DCTAP</button>
@@ -318,13 +320,13 @@
       <!-- ShEx -->
       <section id="panel-shex" role="tabpanel" aria-labelledby="tab-shex" class="panel">
         <div class="toolbar endpoint-row">
-          <label for="shex-endpoint-choice">Endpoint</label>
+          <label for="shex-endpoint-choice" data-i18n="common.endpoint">Endpoint</label>
           <select id="shex-endpoint-choice" class="endpoint-choice"></select>
           <input id="shex-endpoint" class="endpoint" type="url" spellcheck="false" autocomplete="off" aria-label="URL of the endpoint"
-            placeholder="None: validate the RDF data below">
-          <label class="inline endpoint-with-data" title="Merges the RDF data of the tab with the data of the endpoint" hidden><input type="checkbox" id="shex-endpoint-data"> With the RDF data</label>
-          <button type="button" class="link endpoint-options" id="shex-endpoint-options" title="How rudof sends its requests to endpoints: the time between two requests, the requests at the same time, the nodes in one query" hidden>Options</button>
-          <span class="hint endpoint-hint">The endpoint must allow other sites to query it (CORS).</span>
+            placeholder="None: validate the RDF data below" data-i18n-attr="aria-label:common.url-of-the-endpoint;placeholder:validate.none-validate-the-rdf-data-below">
+          <label class="inline endpoint-with-data" title="Use the endpoint and the RDF data of the tab" hidden data-i18n-attr="title:common.use-the-endpoint-and-the-rdf"><input type="checkbox" id="shex-endpoint-data"> <span data-i18n="common.with-the-rdf-data">With the RDF data</span></label>
+          <button type="button" class="link endpoint-options" id="shex-endpoint-options" title="Limits of the requests to the endpoint" hidden data-i18n-attr="title:common.limits-of-the-requests-to-the" data-i18n="common.options">Options</button>
+          <span class="hint endpoint-hint" data-i18n="common.the-endpoint-must-allow-requests-from">The endpoint must allow requests from other sites (CORS).</span>
         </div>
         <details class="endpoint-prefixes" id="shex-endpoint-prefixes" hidden>
           <summary></summary>
@@ -332,53 +334,53 @@
         </details>
         <div class="inputs two">
           <div class="field">
-            <span data-head class="hint" id="shex-data-unused" hidden>Not used: the validation runs on the endpoint</span>
-            <textarea id="shex-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <span data-head class="hint" id="shex-data-unused" hidden data-i18n="validate.not-used-the-validation-runs-on">Not used: the validation runs on the endpoint</span>
+            <textarea id="shex-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data" data-i18n-attr="data-label:inputs.label.rdf-data"></textarea>
           </div>
           <div class="field">
-            <textarea id="shex-schema" data-example="shex/person.shex" data-input="schema" data-language="shex" data-label="ShEx schema"></textarea>
+            <textarea id="shex-schema" data-example="shex/person.shex" data-input="schema" data-language="shex" data-label="ShEx schema" data-i18n-attr="data-label:inputs.label.shex-schema"></textarea>
           </div>
         </div>
         <div class="field">
           <div class="field-head">
-            <label for="shex-shapemap">Shape map</label>
-            <span class="hint">e.g. <code>:alice@:Person</code> or <code>{FOCUS :name _}@:Person</code></span>
+            <label for="shex-shapemap" data-i18n="common.shape-map">Shape map</label>
+            <span class="hint" data-i18n="validate.e-g-or">e.g. <code data-slot="code">:alice@:Person</code> or <code data-slot="code2">{FOCUS :name _}@:Person</code></span>
           </div>
           <textarea id="shex-shapemap" data-example="shapemap/person.sm" data-editor data-language="shapemap" class="short"
             spellcheck="false"></textarea>
         </div>
         <div class="toolbar">
-          <button class="primary" id="shex-validate" disabled>Validate</button>
-          <label class="inline">Result format
+          <button class="primary" id="shex-validate" disabled data-i18n="common.validate">Validate</button>
+          <label class="inline"><span data-i18n="common.result-format">Result format</span>
             <select id="shex-result-format">
-              <option value="table">Table</option>
-              <option value="compact">Compact</option>
-              <option value="details">Details</option>
+              <option value="table" data-i18n="common.table">Table</option>
+              <option value="compact" data-i18n="validate.compact">Compact</option>
+              <option value="details" data-i18n="validate.details">Details</option>
               <option value="json">JSON</option>
               <option value="csv">CSV</option>
             </select>
           </label>
-          <label class="inline" title="Count the triples that the validation reads, and show the subgraph they make"><input type="checkbox" id="shex-read-triples"> Read triples</label>
+          <label class="inline" title="Count the triples that the validation reads" data-i18n-attr="title:validate.count-the-triples-that-the-validation"><input type="checkbox" id="shex-read-triples"> <span data-i18n="validate.read-triples">Read triples</span></label>
           <span class="shortcut">Ctrl + Enter</span>
         </div>
         <div class="result" id="shex-result" hidden>
           <div class="result-head"><span class="verdict"></span><span class="timing"></span>
-            <div class="view-switch csv-switch" role="group" aria-label="View of the CSV result" hidden>
+            <div class="view-switch csv-switch" role="group" aria-label="View of the CSV result" hidden data-i18n-attr="aria-label:common.view-of-the-csv-result">
               <button type="button" data-view="csv" aria-pressed="true">CSV</button>
-              <button type="button" data-view="table" aria-pressed="false">Table</button>
+              <button type="button" data-view="table" aria-pressed="false" data-i18n="common.table">Table</button>
             </div>
           </div>
-          <pre class="output" id="shex-output" data-viewer="Validation result" data-format-select="shex-result-format"></pre>
+          <pre class="output" id="shex-output" data-viewer="Validation result" data-format-select="shex-result-format" data-i18n-attr="data-viewer:inputs.viewer.validation-result"></pre>
           <div class="table-output" hidden></div>
           <div class="csv-output" hidden></div>
           <details class="read-triples" hidden>
             <summary></summary>
             <div class="read-triples-tools">
-              <div class="view-switch subgraph-switch" id="shex-subgraph-switch" role="group" aria-label="Visited triples shown">
-                <button type="button" data-subgraph="valid" aria-pressed="true" title="The visited triples that are part of the valid subgraph">Visited triples valid</button>
-                <button type="button" data-subgraph="invalid" aria-pressed="false" title="The visited triples that are not part of the valid subgraph">Visited triples invalid</button>
+              <div class="view-switch subgraph-switch" id="shex-subgraph-switch" role="group" aria-label="Visited triples shown" data-i18n-attr="aria-label:validate.visited-triples-shown">
+                <button type="button" data-subgraph="valid" aria-pressed="true" title="Visited triples in the valid subgraph" data-i18n-attr="title:validate.visited-triples-in-the-valid-subgraph" data-i18n="validate.visited-triples-valid">Visited triples valid</button>
+                <button type="button" data-subgraph="invalid" aria-pressed="false" title="Visited triples not in the valid subgraph" data-i18n-attr="title:validate.visited-triples-not-in-the-valid" data-i18n="validate.visited-triples-invalid">Visited triples invalid</button>
               </div>
-              <label class="inline">Format
+              <label class="inline"><span data-i18n="validate.format">Format</span>
                 <select id="shex-read-triples-format">
                   <option value="turtle">Turtle</option>
                   <option value="ntriples">N-Triples</option>
@@ -389,42 +391,41 @@
                   <option value="nquads">N-Quads</option>
                 </select>
               </label>
-              <button type="button" class="secondary small visualize" id="shex-read-triples-visualize" aria-pressed="false" title="Show the subgraph as a diagram">Visualize</button>
+              <button type="button" class="secondary small visualize" id="shex-read-triples-visualize" aria-pressed="false" title="Show the subgraph as a diagram" data-i18n-attr="title:validate.show-the-subgraph-as-a-diagram" data-i18n="validate.visualize">Visualize</button>
             </div>
             <div class="input-visual" id="shex-read-triples-visual" hidden>
-              <div class="diagram-tools"><button type="button" class="link" data-action="source">Show PlantUML source</button><details class="menu diagram-download" data-name="shex-subgraph"><summary>Download</summary></details></div>
+              <div class="diagram-tools"><button type="button" class="link" data-action="source" data-i18n="common.show-plantuml-source">Show PlantUML source</button><details class="menu diagram-download" data-name="shex-subgraph"><summary data-i18n="common.download">Download</summary></details></div>
               <pre class="visual-source" hidden></pre>
               <div class="diagram-image"></div>
             </div>
-            <pre id="shex-read-triples-output" data-viewer="Subgraph read" data-format-select="shex-read-triples-format"></pre>
+            <pre id="shex-read-triples-output" data-viewer="Subgraph read" data-format-select="shex-read-triples-format" data-i18n-attr="data-viewer:inputs.viewer.subgraph-read"></pre>
           </details>
         </div>
         <div class="toolbar schema-tools">
-          <label class="inline">Convert the schema to
+          <label class="inline"><span data-i18n="validate.convert-the-schema-to">Convert the schema to</span>
             <select id="shex-schema-result-format">
               <option value="shexc">ShExC</option>
               <option value="shexj">ShExJ</option>
               <option value="turtle">ShExR (Turtle)</option>
               <option value="ntriples">ShExR (N-Triples)</option>
               <option value="rdfxml">ShExR (RDF/XML)</option>
-              <option value="shacl-turtle">SHACL (Turtle, via CoShaMo)</option>
-              <option value="shacl-targets">SHACL, with the shape map as targets</option>
+              <option value="shacl-turtle">SHACL (Turtle)</option>
+              <option value="shacl-targets" data-i18n="validate.shacl-with-the-shape-map-as">SHACL, with the shape map as targets</option>
               <option value="coshamo">CoShaMo (YAML)</option>
               <option value="dctap-csv">DCTAP (CSV)</option>
-              <option value="plantuml" selected>UML diagram (via ShEx)</option>
-              <option value="coshamo-uml">UML diagram (via CoShaMo)</option>
-              <option value="sparql">SPARQL query</option>
+              <option value="plantuml" selected data-i18n="validate.uml-diagram">UML diagram</option>
+              <option value="sparql" data-i18n="validate.sparql-query">SPARQL query</option>
             </select>
           </label>
-          <button class="secondary" id="shex-schema-validate" disabled>Convert schema</button>
+          <button class="secondary" id="shex-schema-validate" disabled data-i18n="validate.convert-schema">Convert schema</button>
         </div>
         <div class="result" id="shex-schema-result" hidden>
           <div class="result-head"><span class="verdict"></span><span class="timing"></span></div>
-          <pre class="output" id="shex-schema-output" data-viewer="Converted schema" data-format-select="shex-schema-result-format"></pre>
+          <pre class="output" id="shex-schema-output" data-viewer="Converted schema" data-format-select="shex-schema-result-format" data-i18n-attr="data-viewer:inputs.viewer.converted-schema"></pre>
           <div class="diagram" hidden>
             <div class="diagram-tools">
-              <button class="link" data-action="source">Show PlantUML source</button>
-              <details class="menu diagram-download" data-name="shex"><summary>Download</summary></details>
+              <button class="link" data-action="source" data-i18n="common.show-plantuml-source">Show PlantUML source</button>
+              <details class="menu diagram-download" data-name="shex"><summary data-i18n="common.download">Download</summary></details>
             </div>
             <div class="diagram-image"></div>
           </div>
@@ -434,13 +435,13 @@
       <!-- SHACL -->
       <section id="panel-shacl" role="tabpanel" aria-labelledby="tab-shacl" class="panel" hidden>
         <div class="toolbar endpoint-row">
-          <label for="shacl-endpoint-choice">Endpoint</label>
+          <label for="shacl-endpoint-choice" data-i18n="common.endpoint">Endpoint</label>
           <select id="shacl-endpoint-choice" class="endpoint-choice"></select>
           <input id="shacl-endpoint" class="endpoint" type="url" spellcheck="false" autocomplete="off" aria-label="URL of the endpoint"
-            placeholder="None: validate the RDF data below">
-          <label class="inline endpoint-with-data" title="Merges the RDF data of the tab with the data of the endpoint" hidden><input type="checkbox" id="shacl-endpoint-data"> With the RDF data</label>
-          <button type="button" class="link endpoint-options" id="shacl-endpoint-options" title="How rudof sends its requests to endpoints: the time between two requests, the requests at the same time, the nodes in one query" hidden>Options</button>
-          <span class="hint endpoint-hint">The endpoint must allow other sites to query it (CORS).</span>
+            placeholder="None: validate the RDF data below" data-i18n-attr="aria-label:common.url-of-the-endpoint;placeholder:validate.none-validate-the-rdf-data-below">
+          <label class="inline endpoint-with-data" title="Use the endpoint and the RDF data of the tab" hidden data-i18n-attr="title:common.use-the-endpoint-and-the-rdf"><input type="checkbox" id="shacl-endpoint-data"> <span data-i18n="common.with-the-rdf-data">With the RDF data</span></label>
+          <button type="button" class="link endpoint-options" id="shacl-endpoint-options" title="Limits of the requests to the endpoint" hidden data-i18n-attr="title:common.limits-of-the-requests-to-the" data-i18n="common.options">Options</button>
+          <span class="hint endpoint-hint" data-i18n="common.the-endpoint-must-allow-requests-from">The endpoint must allow requests from other sites (CORS).</span>
         </div>
         <details class="endpoint-prefixes" id="shacl-endpoint-prefixes" hidden>
           <summary></summary>
@@ -448,28 +449,28 @@
         </details>
         <div class="inputs two">
           <div class="field">
-            <span data-head class="hint" id="shacl-data-unused" hidden>Not used: the validation runs on the endpoint</span>
-            <textarea id="shacl-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <span data-head class="hint" id="shacl-data-unused" hidden data-i18n="validate.not-used-the-validation-runs-on">Not used: the validation runs on the endpoint</span>
+            <textarea id="shacl-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data" data-i18n-attr="data-label:inputs.label.rdf-data"></textarea>
           </div>
           <div class="field">
-            <span data-head class="hint" id="shacl-shapes-from-data" hidden>Empty: the shapes are taken from the RDF data</span>
-            <textarea id="shacl-shapes" data-example="shacl/person.ttl" data-input="schema" data-language="shacl" data-label="Shapes graph" placeholder="Optional: without a shapes graph, the shapes are taken from the RDF data"></textarea>
+            <span data-head class="hint" id="shacl-shapes-from-data" hidden data-i18n="validate.empty-the-shapes-come-from-the">Empty: the shapes come from the RDF data</span>
+            <textarea id="shacl-shapes" data-example="shacl/person.ttl" data-input="schema" data-language="shacl" data-label="Shapes graph" placeholder="Optional. Without it, the shapes come from the RDF data." data-i18n-attr="data-label:inputs.label.shapes-graph;placeholder:inputs.label.optional-without-it-the-shapes-come"></textarea>
             <!-- Optional: merged with the shapes graph before the validation -->
             <div class="sub-field" id="shacl-targets-field">
-              <span data-head class="hint" id="shacl-targets-used" hidden>Merged with the shapes graph</span>
-              <textarea id="shacl-targets" data-input="rdf" data-label="Target declarations" data-label-title="Optional. RDF triples that declare targets, such as :PersonShape sh:targetNode :alice. They are merged with the shapes graph before the validation." class="short"
-                placeholder="Optional: target declarations in RDF, merged with the shapes graph. For example: &lt;http://example.org/PersonShape&gt; &lt;http://www.w3.org/ns/shacl#targetNode&gt; &lt;http://example.org/alice&gt; ."></textarea>
+              <span data-head class="hint" id="shacl-targets-used" hidden data-i18n="validate.merged-with-the-shapes-graph">Merged with the shapes graph</span>
+              <textarea id="shacl-targets" data-input="rdf" data-label="Target declarations" data-label-title="Optional. Triples that declare targets, such as :PersonShape sh:targetNode :alice." class="short"
+                placeholder="Optional. Triples that declare targets." data-i18n-attr="data-label:inputs.label.target-declarations;data-label-title:inputs.label.optional-triples-that-declare-targets-such;placeholder:inputs.label.optional-triples-that-declare-targets"></textarea>
             </div>
           </div>
         </div>
         <div class="toolbar">
-          <button class="primary" id="shacl-validate" disabled>Validate</button>
-          <label class="inline">Result format
+          <button class="primary" id="shacl-validate" disabled data-i18n="common.validate">Validate</button>
+          <label class="inline"><span data-i18n="common.result-format">Result format</span>
             <select id="shacl-result-format">
-              <option value="table">Table</option>
-              <option value="compact">Compact</option>
-              <option value="details">Details</option>
-              <option value="minimal">Minimal</option>
+              <option value="table" data-i18n="common.table">Table</option>
+              <option value="compact" data-i18n="validate.compact">Compact</option>
+              <option value="details" data-i18n="validate.details">Details</option>
+              <option value="minimal" data-i18n="validate.minimal">Minimal</option>
               <option value="turtle">Turtle</option>
               <option value="ntriples">N-Triples</option>
               <option value="rdfxml">RDF/XML</option>
@@ -478,49 +479,49 @@
               <option value="nquads">N-Quads</option>
             </select>
           </label>
-          <label class="inline">Engine
+          <label class="inline"><span data-i18n="validate.engine">Engine</span>
             <select id="shacl-mode">
-              <option value="native">Native</option>
+              <option value="native" data-i18n="validate.native">Native</option>
               <option value="sparql">SPARQL</option>
             </select>
           </label>
-          <label class="inline">Recursion
-            <select id="shacl-recursion" title="LFP (least fixed point), conservative mode: false unless proven. A node in a cycle of shapes conforms only when this can be shown without assuming that it conforms.">
-              <option value="none" title="No recursion: a shapes graph where a shape refers to itself (directly or through other shapes) is an error.">No recursion</option>
-              <option value="lfp" title="LFP (least fixed point), conservative mode: false unless proven. A node in a cycle of shapes conforms only when this can be shown without assuming that it conforms." selected>LFP: Conservative Mode</option>
-              <option value="gfp" title="GFP (greatest fixed point), permissive mode: true unless disproven. A node in a cycle of shapes conforms unless something shows that it does not.">GFP: Permissive Mode</option>
+          <label class="inline"><span data-i18n="validate.recursion">Recursion</span>
+            <select id="shacl-recursion" title="How to validate shapes that refer to themselves" data-i18n-attr="title:validate.how-to-validate-shapes-that-refer">
+              <option value="none" title="A shape that refers to itself is an error." data-i18n-attr="title:validate.a-shape-that-refers-to-itself" data-i18n="validate.no-recursion">No recursion</option>
+              <option value="lfp" title="Least fixed point: false unless proven." selected data-i18n-attr="title:validate.least-fixed-point-false-unless-proven" data-i18n="validate.lfp-conservative-mode">LFP: Conservative Mode</option>
+              <option value="gfp" title="Greatest fixed point: true unless disproven." data-i18n-attr="title:validate.greatest-fixed-point-true-unless-disproven" data-i18n="validate.gfp-permissive-mode">GFP: Permissive Mode</option>
             </select>
           </label>
           <span class="info" id="shacl-recursion-info" tabindex="0" role="note"
-            aria-label="How SHACL validates shapes that refer to themselves: LFP, conservative, is false unless proven; GFP, permissive, is true unless disproven"
-            title="How rudof validates shapes that refer to themselves, directly or through other shapes:&#10;&#10;LFP: Conservative Mode — False unless proven.&#10;GFP: Permissive Mode — True unless disproven.&#10;No recursion — such shapes are an error.">ⓘ</span>
-          <span class="inline shacl-show" role="group" aria-label="Results to show">Show
-            <label title="The violations, warnings and other errors"><input type="checkbox" id="shacl-errors" checked> Errors</label>
-            <label title="Why the nodes conform"><input type="checkbox" id="shacl-evidences" checked> Evidences</label>
-            <label title="Only the evidences of shapes, not of each constraint"><input type="checkbox" id="shacl-evidences-shapes" checked> of shapes only</label>
+            aria-label="LFP: false unless proven. GFP: true unless disproven."
+            title="LFP: false unless proven. GFP: true unless disproven. No recursion: such shapes are an error." data-i18n-attr="title:validate.lfp-false-unless-proven-gfp-true;aria-label:validate.lfp-false-unless-proven-gfp-true-2">ⓘ</span>
+          <span class="inline shacl-show" role="group" aria-label="Results to show" data-i18n-attr="aria-label:validate.results-to-show"><span data-i18n="common.show">Show</span>
+            <label title="The violations, warnings and other errors" data-i18n-attr="title:validate.the-violations-warnings-and-other-errors"><input type="checkbox" id="shacl-errors" checked> <span data-i18n="validate.errors">Errors</span></label>
+            <label title="Why the nodes conform" data-i18n-attr="title:validate.why-the-nodes-conform"><input type="checkbox" id="shacl-evidences" checked> <span data-i18n="validate.evidences">Evidences</span></label>
+            <label title="Not the evidences of each constraint" data-i18n-attr="title:validate.not-the-evidences-of-each-constraint"><input type="checkbox" id="shacl-evidences-shapes" checked> <span data-i18n="validate.of-shapes-only">of shapes only</span></label>
           </span>
-          <label class="inline" title="Count the triples that the validation reads, and show the subgraph they make"><input type="checkbox" id="shacl-read-triples"> Read triples</label>
-          <label class="inline" title="Show the triples that the SHACL 1.2 inference rules of the shapes graph infer from the data"><input type="checkbox" id="shacl-inferred-show"> Inferred triples</label>
+          <label class="inline" title="Count the triples that the validation reads" data-i18n-attr="title:validate.count-the-triples-that-the-validation"><input type="checkbox" id="shacl-read-triples"> <span data-i18n="validate.read-triples">Read triples</span></label>
+          <label class="inline" title="Show the triples that the SHACL 1.2 rules infer" data-i18n-attr="title:validate.show-the-triples-that-the-shacl"><input type="checkbox" id="shacl-inferred-show"> <span data-i18n="validate.inferred-triples">Inferred triples</span></label>
           <span class="shortcut">Ctrl + Enter</span>
         </div>
         <div class="result" id="shacl-result" hidden>
           <div class="result-head"><span class="verdict"></span><span class="timing"></span>
-            <div class="view-switch csv-switch" role="group" aria-label="View of the CSV result" hidden>
+            <div class="view-switch csv-switch" role="group" aria-label="View of the CSV result" hidden data-i18n-attr="aria-label:common.view-of-the-csv-result">
               <button type="button" data-view="csv" aria-pressed="true">CSV</button>
-              <button type="button" data-view="table" aria-pressed="false">Table</button>
+              <button type="button" data-view="table" aria-pressed="false" data-i18n="common.table">Table</button>
             </div>
           </div>
-          <pre class="output" id="shacl-output" data-viewer="Validation result" data-format-select="shacl-result-format"></pre>
+          <pre class="output" id="shacl-output" data-viewer="Validation result" data-format-select="shacl-result-format" data-i18n-attr="data-viewer:inputs.viewer.validation-result"></pre>
           <div class="table-output" hidden></div>
           <div class="csv-output" hidden></div>
           <details class="read-triples" hidden>
             <summary></summary>
             <div class="read-triples-tools">
-              <div class="view-switch subgraph-switch" id="shacl-subgraph-switch" role="group" aria-label="Visited triples shown">
-                <button type="button" data-subgraph="valid" aria-pressed="true" title="The visited triples that are part of the valid subgraph">Visited triples valid</button>
-                <button type="button" data-subgraph="invalid" aria-pressed="false" title="The visited triples that are not part of the valid subgraph">Visited triples invalid</button>
+              <div class="view-switch subgraph-switch" id="shacl-subgraph-switch" role="group" aria-label="Visited triples shown" data-i18n-attr="aria-label:validate.visited-triples-shown">
+                <button type="button" data-subgraph="valid" aria-pressed="true" title="Visited triples in the valid subgraph" data-i18n-attr="title:validate.visited-triples-in-the-valid-subgraph" data-i18n="validate.visited-triples-valid">Visited triples valid</button>
+                <button type="button" data-subgraph="invalid" aria-pressed="false" title="Visited triples not in the valid subgraph" data-i18n-attr="title:validate.visited-triples-not-in-the-valid" data-i18n="validate.visited-triples-invalid">Visited triples invalid</button>
               </div>
-              <label class="inline">Format
+              <label class="inline"><span data-i18n="validate.format">Format</span>
                 <select id="shacl-read-triples-format">
                   <option value="turtle">Turtle</option>
                   <option value="ntriples">N-Triples</option>
@@ -531,21 +532,21 @@
                   <option value="nquads">N-Quads</option>
                 </select>
               </label>
-              <button type="button" class="secondary small visualize" id="shacl-read-triples-visualize" aria-pressed="false" title="Show the subgraph as a diagram">Visualize</button>
+              <button type="button" class="secondary small visualize" id="shacl-read-triples-visualize" aria-pressed="false" title="Show the subgraph as a diagram" data-i18n-attr="title:validate.show-the-subgraph-as-a-diagram" data-i18n="validate.visualize">Visualize</button>
             </div>
             <div class="input-visual" id="shacl-read-triples-visual" hidden>
-              <div class="diagram-tools"><button type="button" class="link" data-action="source">Show PlantUML source</button><details class="menu diagram-download" data-name="shacl-subgraph"><summary>Download</summary></details></div>
+              <div class="diagram-tools"><button type="button" class="link" data-action="source" data-i18n="common.show-plantuml-source">Show PlantUML source</button><details class="menu diagram-download" data-name="shacl-subgraph"><summary data-i18n="common.download">Download</summary></details></div>
               <pre class="visual-source" hidden></pre>
               <div class="diagram-image"></div>
             </div>
-            <pre id="shacl-read-triples-output" data-viewer="Subgraph read" data-format-select="shacl-read-triples-format"></pre>
+            <pre id="shacl-read-triples-output" data-viewer="Subgraph read" data-format-select="shacl-read-triples-format" data-i18n-attr="data-viewer:inputs.viewer.subgraph-read"></pre>
           </details>
         </div>
         <!-- The triples that the SHACL 1.2 rules of the shapes graph infer
              (rudof 0.3.49 or later): only when "Inferred triples" is checked -->
         <div class="result inferred-result" id="shacl-inferred" hidden>
           <div class="result-head"><span class="verdict"></span>
-            <label class="inline">Format
+            <label class="inline"><span data-i18n="validate.format">Format</span>
               <select id="shacl-inferred-format">
                 <option value="turtle">Turtle</option>
                 <option value="ntriples">N-Triples</option>
@@ -557,10 +558,10 @@
               </select>
             </label>
           </div>
-          <pre class="output" id="shacl-inferred-output" data-viewer="Inferred triples" data-format-select="shacl-inferred-format"></pre>
+          <pre class="output" id="shacl-inferred-output" data-viewer="Inferred triples" data-format-select="shacl-inferred-format" data-i18n-attr="data-viewer:inputs.viewer.inferred-triples"></pre>
         </div>
         <div class="toolbar schema-tools">
-          <label class="inline">Convert the schema to
+          <label class="inline"><span data-i18n="validate.convert-the-schema-to">Convert the schema to</span>
             <select id="shacl-schema-result-format">
               <option value="turtle">Turtle</option>
               <option value="ntriples">N-Triples</option>
@@ -572,21 +573,20 @@
               <option value="shexc" selected>ShEx (ShExC)</option>
               <option value="coshamo">CoShaMo (YAML)</option>
               <option value="dctap-csv">DCTAP (CSV)</option>
-              <option value="shapemap">Shape map, from the targets</option>
-              <option value="shacl-diagram">Diagram</option>
-              <option value="plantuml">UML diagram (via ShEx)</option>
-              <option value="coshamo-uml">UML diagram (via CoShaMo)</option>
+              <option value="shapemap" data-i18n="validate.shape-map-from-the-targets">Shape map, from the targets</option>
+              <option value="shacl-diagram" data-i18n="common.diagram">Diagram</option>
+              <option value="plantuml" data-i18n="validate.uml-diagram">UML diagram</option>
             </select>
           </label>
-          <button class="secondary" id="shacl-schema-validate" disabled>Convert schema</button>
+          <button class="secondary" id="shacl-schema-validate" disabled data-i18n="validate.convert-schema">Convert schema</button>
         </div>
         <div class="result" id="shacl-schema-result" hidden>
           <div class="result-head"><span class="verdict"></span><span class="timing"></span></div>
-          <pre class="output" id="shacl-schema-output" data-viewer="Converted schema" data-format-select="shacl-schema-result-format"></pre>
+          <pre class="output" id="shacl-schema-output" data-viewer="Converted schema" data-format-select="shacl-schema-result-format" data-i18n-attr="data-viewer:inputs.viewer.converted-schema"></pre>
           <div class="diagram" hidden>
             <div class="diagram-tools">
-              <button class="link" data-action="source">Show PlantUML source</button>
-              <details class="menu diagram-download" data-name="shacl"><summary>Download</summary></details>
+              <button class="link" data-action="source" data-i18n="common.show-plantuml-source">Show PlantUML source</button>
+              <details class="menu diagram-download" data-name="shacl"><summary data-i18n="common.download">Download</summary></details>
             </div>
             <div class="diagram-image"></div>
           </div>
@@ -596,13 +596,13 @@
       <!-- DCTAP: tabular application profiles, converted to ShEx -->
       <section id="panel-dctap" role="tabpanel" aria-labelledby="tab-dctap" class="panel" hidden>
         <div class="toolbar endpoint-row">
-          <label for="dctap-endpoint-choice">Endpoint</label>
+          <label for="dctap-endpoint-choice" data-i18n="common.endpoint">Endpoint</label>
           <select id="dctap-endpoint-choice" class="endpoint-choice"></select>
           <input id="dctap-endpoint" class="endpoint" type="url" spellcheck="false" autocomplete="off" aria-label="URL of the endpoint"
-            placeholder="None: validate the RDF data below">
-          <label class="inline endpoint-with-data" title="Merges the RDF data of the tab with the data of the endpoint" hidden><input type="checkbox" id="dctap-endpoint-data"> With the RDF data</label>
-          <button type="button" class="link endpoint-options" id="dctap-endpoint-options" title="How rudof sends its requests to endpoints: the time between two requests, the requests at the same time, the nodes in one query" hidden>Options</button>
-          <span class="hint endpoint-hint">The endpoint must allow other sites to query it (CORS).</span>
+            placeholder="None: validate the RDF data below" data-i18n-attr="aria-label:common.url-of-the-endpoint;placeholder:validate.none-validate-the-rdf-data-below">
+          <label class="inline endpoint-with-data" title="Use the endpoint and the RDF data of the tab" hidden data-i18n-attr="title:common.use-the-endpoint-and-the-rdf"><input type="checkbox" id="dctap-endpoint-data"> <span data-i18n="common.with-the-rdf-data">With the RDF data</span></label>
+          <button type="button" class="link endpoint-options" id="dctap-endpoint-options" title="Limits of the requests to the endpoint" hidden data-i18n-attr="title:common.limits-of-the-requests-to-the" data-i18n="common.options">Options</button>
+          <span class="hint endpoint-hint" data-i18n="common.the-endpoint-must-allow-requests-from">The endpoint must allow requests from other sites (CORS).</span>
         </div>
         <details class="endpoint-prefixes" id="dctap-endpoint-prefixes" hidden>
           <summary></summary>
@@ -610,16 +610,16 @@
         </details>
         <div class="inputs two">
           <div class="field">
-            <span data-head class="hint" id="dctap-data-unused" hidden>Not used: the validation runs on the endpoint</span>
-            <textarea id="dctap-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <span data-head class="hint" id="dctap-data-unused" hidden data-i18n="validate.not-used-the-validation-runs-on">Not used: the validation runs on the endpoint</span>
+            <textarea id="dctap-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data" data-i18n-attr="data-label:inputs.label.rdf-data"></textarea>
           </div>
           <div class="field">
             <div data-head class="view-switch" id="dctap-view" role="group" aria-label="View of the profile"
-              title="Spreadsheets (xlsx, xls…) can be saved as CSV">
+              title="Spreadsheets (xlsx, xls…) can be saved as CSV" data-i18n-attr="title:validate.spreadsheets-xlsx-xls-can-be-saved;aria-label:common.view-of-the-profile">
               <button type="button" data-view="csv" aria-pressed="true">CSV</button>
-              <button type="button" data-view="table" aria-pressed="false">Table</button>
+              <button type="button" data-view="table" aria-pressed="false" data-i18n="common.table">Table</button>
             </div>
-            <textarea id="dctap-schema" data-example="dctap/person.csv" data-input="schema" data-language="dctap" data-label="DCTAP profile" data-format-tag="none"></textarea>
+            <textarea id="dctap-schema" data-example="dctap/person.csv" data-input="schema" data-language="dctap" data-label="DCTAP profile" data-format-tag="none" data-i18n-attr="data-label:inputs.label.dctap-profile"></textarea>
             <!-- The profile as a table (table-view.js) -->
             <div class="table-view-cells" id="dctap-table" hidden></div>
           </div>
@@ -627,18 +627,18 @@
         <div class="inputs two">
           <div class="field">
             <div class="field-head">
-              <label for="dctap-shapemap">Shape map</label>
-              <span class="hint">e.g. <code>:alice@:Person</code></span>
+              <label for="dctap-shapemap" data-i18n="common.shape-map">Shape map</label>
+              <span class="hint">e.g. <code data-slot="code">:alice@:Person</code></span>
             </div>
             <textarea id="dctap-shapemap" data-example="shapemap/person.sm" data-editor data-language="shapemap" class="short"
               spellcheck="false"></textarea>
           </div>
           <div class="field">
             <div class="field-head">
-              <label for="dctap-prefixes">Prefixes of the profile</label>
-              <label class="inline hint">Picklist values separated by
-                <select id="dctap-picklist" aria-label="Separator of the values of picklists">
-                  <option value=" ">spaces</option>
+              <label for="dctap-prefixes" data-i18n="common.prefixes-of-the-profile">Prefixes of the profile</label>
+              <label class="inline hint"><span data-i18n="common.picklist-values-separated-by">Picklist values separated by</span>
+                <select id="dctap-picklist" aria-label="Separator of the values of picklists" data-i18n-attr="aria-label:common.separator-of-the-values-of-picklists">
+                  <option value=" " data-i18n="common.spaces">spaces</option>
                   <option value="|">|</option>
                 </select>
               </label>
@@ -647,18 +647,18 @@
           </div>
         </div>
         <div class="toolbar">
-          <button class="primary" id="dctap-validate" disabled>Validate</button>
-          <label class="inline">Validate with
-            <select id="dctap-engine" title="The DCTAP profile is converted to a schema of this engine">
-              <option value="shex">ShEx (converted from DCTAP)</option>
-              <option value="shacl">SHACL (converted from DCTAP)</option>
+          <button class="primary" id="dctap-validate" disabled data-i18n="common.validate">Validate</button>
+          <label class="inline"><span data-i18n="validate.validate-with">Validate with</span>
+            <select id="dctap-engine" title="The profile becomes a schema of this engine" data-i18n-attr="title:validate.the-profile-becomes-a-schema-of">
+              <option value="shex" data-i18n="validate.shex-converted-from-dctap">ShEx (converted from DCTAP)</option>
+              <option value="shacl" data-i18n="validate.shacl-converted-from-dctap">SHACL (converted from DCTAP)</option>
             </select>
           </label>
-          <label class="inline">Result format
+          <label class="inline"><span data-i18n="common.result-format">Result format</span>
             <select id="dctap-result-format">
-              <option value="table">Table</option>
-              <option value="compact">Compact</option>
-              <option value="details">Details</option>
+              <option value="table" data-i18n="common.table">Table</option>
+              <option value="compact" data-i18n="validate.compact">Compact</option>
+              <option value="details" data-i18n="validate.details">Details</option>
               <option value="json">JSON</option>
               <option value="csv">CSV</option>
             </select>
@@ -667,38 +667,38 @@
         </div>
         <div class="result" id="dctap-result" hidden>
           <div class="result-head"><span class="verdict"></span><span class="timing"></span>
-            <div class="view-switch csv-switch" role="group" aria-label="View of the CSV result" hidden>
+            <div class="view-switch csv-switch" role="group" aria-label="View of the CSV result" hidden data-i18n-attr="aria-label:common.view-of-the-csv-result">
               <button type="button" data-view="csv" aria-pressed="true">CSV</button>
-              <button type="button" data-view="table" aria-pressed="false">Table</button>
+              <button type="button" data-view="table" aria-pressed="false" data-i18n="common.table">Table</button>
             </div>
           </div>
-          <pre class="output" id="dctap-output" data-viewer="Validation result" data-format-select="dctap-result-format"></pre>
+          <pre class="output" id="dctap-output" data-viewer="Validation result" data-format-select="dctap-result-format" data-i18n-attr="data-viewer:inputs.viewer.validation-result"></pre>
           <div class="table-output" hidden></div>
           <div class="csv-output" hidden></div>
         </div>
         <div class="toolbar schema-tools">
-          <label class="inline">Convert the profile to
+          <label class="inline"><span data-i18n="validate.convert-the-profile-to">Convert the profile to</span>
             <select id="dctap-schema-result-format">
               <option value="shexc" selected>ShEx (ShExC)</option>
               <option value="shexj">ShEx (ShExJ)</option>
               <option value="turtle">ShEx (ShExR, Turtle)</option>
-              <option value="shacl-turtle">SHACL (Turtle, via CoShaMo)</option>
+              <option value="shacl-turtle">SHACL (Turtle)</option>
               <option value="coshamo">CoShaMo (YAML)</option>
-              <option value="plantuml">UML diagram</option>
-              <option value="sparql">SPARQL query</option>
-              <option value="internal">DCTAP (as rudof reads it)</option>
+              <option value="plantuml" data-i18n="validate.uml-diagram">UML diagram</option>
+              <option value="sparql" data-i18n="validate.sparql-query">SPARQL query</option>
+              <option value="internal" data-i18n="validate.dctap-as-rudof-reads-it">DCTAP (as rudof reads it)</option>
               <option value="dctap-json">DCTAP (JSON)</option>
             </select>
           </label>
-          <button class="secondary" id="dctap-schema-validate" disabled>Convert profile</button>
+          <button class="secondary" id="dctap-schema-validate" disabled data-i18n="validate.convert-profile">Convert profile</button>
         </div>
         <div class="result" id="dctap-schema-result" hidden>
           <div class="result-head"><span class="verdict"></span><span class="timing"></span></div>
-          <pre class="output" id="dctap-schema-output" data-viewer="Converted profile" data-format-select="dctap-schema-result-format"></pre>
+          <pre class="output" id="dctap-schema-output" data-viewer="Converted profile" data-format-select="dctap-schema-result-format" data-i18n-attr="data-viewer:inputs.viewer.converted-profile"></pre>
           <div class="diagram" hidden>
             <div class="diagram-tools">
-              <button class="link" data-action="source">Show PlantUML source</button>
-              <details class="menu diagram-download" data-name="dctap"><summary>Download</summary></details>
+              <button class="link" data-action="source" data-i18n="common.show-plantuml-source">Show PlantUML source</button>
+              <details class="menu diagram-download" data-name="dctap"><summary data-i18n="common.download">Download</summary></details>
             </div>
             <div class="diagram-image"></div>
           </div>
@@ -710,8 +710,8 @@
         <div class="inputs two">
           <div class="field">
             <div class="field-head">
-              <label for="pgschema-data">Property graph</label>
-              <span class="format-tag" title="The only property graph format supported for now">YARS-PG</span>
+              <label for="pgschema-data" data-i18n="common.property-graph">Property graph</label>
+              <span class="format-tag" title="The only format for now" data-i18n-attr="title:common.the-only-format-for-now">YARS-PG</span>
             </div>
             <textarea id="pgschema-data" data-example="pg/person.pg" data-editor data-language="yarspg" data-visual="pg" spellcheck="false"></textarea>
           </div>
@@ -721,18 +721,18 @@
         </div>
         <div class="field">
           <div class="field-head">
-            <label for="pgschema-typemap">Type map</label>
-            <span class="hint">node or edge id <code>:</code> type, e.g.
-              <code>n1: PersonType, e1: KnowsType</code></span>
+            <label for="pgschema-typemap" data-i18n="common.type-map">Type map</label>
+            <span class="hint" data-i18n="validate.node-or-edge-id-type-e">node or edge id <code data-slot="code">:</code> type, e.g.
+              <code data-slot="code2">n1: PersonType, e1: KnowsType</code></span>
           </div>
           <textarea id="pgschema-typemap" data-example="typemap/person.tm" data-editor data-language="typemap" class="medium" spellcheck="false"></textarea>
         </div>
         <div class="toolbar">
-          <button class="primary" id="pgschema-validate" disabled>Validate</button>
-          <label class="inline">Result format
+          <button class="primary" id="pgschema-validate" disabled data-i18n="common.validate">Validate</button>
+          <label class="inline"><span data-i18n="common.result-format">Result format</span>
             <select id="pgschema-result-format">
-              <option value="table">Table</option>
-              <option value="compact">Compact</option>
+              <option value="table" data-i18n="common.table">Table</option>
+              <option value="compact" data-i18n="validate.compact">Compact</option>
               <option value="json">JSON</option>
               <option value="csv">CSV</option>
             </select>
@@ -741,12 +741,12 @@
         </div>
         <div class="result" id="pgschema-result" hidden>
           <div class="result-head"><span class="verdict"></span><span class="timing"></span>
-            <div class="view-switch csv-switch" role="group" aria-label="View of the CSV result" hidden>
+            <div class="view-switch csv-switch" role="group" aria-label="View of the CSV result" hidden data-i18n-attr="aria-label:common.view-of-the-csv-result">
               <button type="button" data-view="csv" aria-pressed="true">CSV</button>
-              <button type="button" data-view="table" aria-pressed="false">Table</button>
+              <button type="button" data-view="table" aria-pressed="false" data-i18n="common.table">Table</button>
             </div>
           </div>
-          <pre class="output" id="pgschema-output" data-viewer="Validation result" data-format-select="pgschema-result-format"></pre>
+          <pre class="output" id="pgschema-output" data-viewer="Validation result" data-format-select="pgschema-result-format" data-i18n-attr="data-viewer:inputs.viewer.validation-result"></pre>
           <div class="csv-output" hidden></div>
           <div class="table-output" hidden></div>
         </div>
@@ -755,20 +755,20 @@
 
     <!-- Query: SPARQL over RDF data (GQL or Cypher over property graphs later) -->
     <section id="panel-query" role="tabpanel" aria-labelledby="tab-query" class="section" hidden>
-      <div class="tabs subtabs" role="tablist" aria-label="Query language">
+      <div class="tabs subtabs" role="tablist" aria-label="Query language" data-i18n-attr="aria-label:query.query-language">
         <button role="tab" id="tab-sparql" aria-controls="panel-sparql" aria-selected="true">SPARQL</button>
       </div>
 
       <!-- SPARQL -->
       <section id="panel-sparql" role="tabpanel" aria-labelledby="tab-sparql" class="panel">
         <div class="toolbar endpoint-row">
-          <label for="sparql-endpoint-choice">Endpoint</label>
+          <label for="sparql-endpoint-choice" data-i18n="common.endpoint">Endpoint</label>
           <select id="sparql-endpoint-choice" class="endpoint-choice"></select>
           <input id="sparql-endpoint" class="endpoint" type="url" spellcheck="false" autocomplete="off" aria-label="URL of the endpoint"
-            placeholder="None: the query runs on the RDF data below">
-          <label class="inline endpoint-with-data" title="Merges the RDF data of the tab with the data of the endpoint" hidden><input type="checkbox" id="sparql-endpoint-data"> With the RDF data</label>
-          <button type="button" class="link endpoint-options" id="sparql-endpoint-options" title="How rudof sends its requests to endpoints: the time between two requests, the requests at the same time, the nodes in one query" hidden>Options</button>
-          <span class="hint endpoint-hint">The endpoint must allow other sites to query it (CORS).</span>
+            placeholder="None: the query runs on the RDF data below" data-i18n-attr="aria-label:common.url-of-the-endpoint;placeholder:query.none-the-query-runs-on-the">
+          <label class="inline endpoint-with-data" title="Use the endpoint and the RDF data of the tab" hidden data-i18n-attr="title:common.use-the-endpoint-and-the-rdf"><input type="checkbox" id="sparql-endpoint-data"> <span data-i18n="common.with-the-rdf-data">With the RDF data</span></label>
+          <button type="button" class="link endpoint-options" id="sparql-endpoint-options" title="Limits of the requests to the endpoint" hidden data-i18n-attr="title:common.limits-of-the-requests-to-the" data-i18n="common.options">Options</button>
+          <span class="hint endpoint-hint" data-i18n="common.the-endpoint-must-allow-requests-from">The endpoint must allow requests from other sites (CORS).</span>
         </div>
         <details class="endpoint-prefixes" id="sparql-endpoint-prefixes" hidden>
           <summary></summary>
@@ -776,30 +776,30 @@
         </details>
         <div class="inputs two">
           <div class="field">
-            <span data-head class="hint" id="sparql-data-unused" hidden>Not used: the query runs on the endpoint</span>
-            <textarea id="sparql-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <span data-head class="hint" id="sparql-data-unused" hidden data-i18n="query.not-used-the-query-runs-on">Not used: the query runs on the endpoint</span>
+            <textarea id="sparql-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data" data-i18n-attr="data-label:inputs.label.rdf-data"></textarea>
           </div>
           <div class="field">
-            <textarea id="sparql-query" data-example="sparql/person.rq" data-input="query" data-language="sparql" data-label="SPARQL query"></textarea>
+            <textarea id="sparql-query" data-example="sparql/person.rq" data-input="query" data-language="sparql" data-label="SPARQL query" data-i18n-attr="data-label:inputs.label.sparql-query"></textarea>
           </div>
         </div>
         <div class="toolbar">
-          <button class="primary" id="sparql-validate" disabled>Run query</button>
-          <label class="inline">Result format
+          <button class="primary" id="sparql-validate" disabled data-i18n="query.run-query">Run query</button>
+          <label class="inline"><span data-i18n="common.result-format">Result format</span>
             <select id="sparql-result-format">
-              <option value="table">Table</option>
+              <option value="table" data-i18n="common.table">Table</option>
             </select>
           </label>
           <span class="shortcut">Ctrl + Enter</span>
         </div>
         <div class="result" id="sparql-result" hidden>
           <div class="result-head"><span class="verdict"></span><span class="timing"></span>
-            <div class="view-switch csv-switch" role="group" aria-label="View of the CSV result" hidden>
+            <div class="view-switch csv-switch" role="group" aria-label="View of the CSV result" hidden data-i18n-attr="aria-label:common.view-of-the-csv-result">
               <button type="button" data-view="csv" aria-pressed="true">CSV</button>
-              <button type="button" data-view="table" aria-pressed="false">Table</button>
+              <button type="button" data-view="table" aria-pressed="false" data-i18n="common.table">Table</button>
             </div>
           </div>
-          <pre class="output" id="sparql-output" data-viewer="Query result" data-format-select="sparql-result-format"></pre>
+          <pre class="output" id="sparql-output" data-viewer="Query result" data-format-select="sparql-result-format" data-i18n-attr="data-viewer:inputs.viewer.query-result"></pre>
           <div class="csv-output" hidden></div>
           <div class="table-output" hidden></div>
         </div>
@@ -809,27 +809,27 @@
     <!-- Infer: rules applied to RDF data, which infer new triples (infer.js) -->
     <section id="panel-infer" role="tabpanel" aria-labelledby="tab-infer" class="section" hidden>
       <!-- The engines share their panel: each chooses the engine of the rules -->
-      <div class="tabs subtabs" role="tablist" aria-label="Rule engine">
-        <button role="tab" id="tab-infer-shacl" aria-controls="panel-inference" data-panel="inference" data-select="inference-engine" data-value="shacl" aria-selected="true">SHACL 1.2 rules</button>
+      <div class="tabs subtabs" role="tablist" aria-label="Rule engine" data-i18n-attr="aria-label:infer.rule-engine">
+        <button role="tab" id="tab-infer-shacl" aria-controls="panel-inference" data-panel="inference" data-select="inference-engine" data-value="shacl" aria-selected="true" data-i18n="infer.shacl-1-2-rules">SHACL 1.2 rules</button>
         <button role="tab" id="tab-infer-srl" aria-controls="panel-inference" data-panel="inference" data-select="inference-engine" data-value="srl" aria-selected="false" tabindex="-1">SPARQL 1.2 RL</button>
       </div>
 
       <section id="panel-inference" role="tabpanel" aria-labelledby="tab-infer-shacl" class="panel">
         <div class="inputs two">
           <div class="field">
-            <textarea id="inference-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data"></textarea>
+            <textarea id="inference-data" data-example="rdf/person.ttl" data-input="rdf" data-label="RDF data" data-i18n-attr="data-label:inputs.label.rdf-data"></textarea>
           </div>
           <div class="field">
-            <select data-head id="inference-engine" aria-label="Rule engine" hidden>
-              <option value="shacl">SHACL 1.2 rules</option>
+            <select data-head id="inference-engine" aria-label="Rule engine" hidden data-i18n-attr="aria-label:infer.rule-engine">
+              <option value="shacl" data-i18n="infer.shacl-1-2-rules">SHACL 1.2 rules</option>
               <option value="srl">SPARQL 1.2 RL</option>
             </select>
-            <textarea id="inference-rules" data-example="shacl-rules/person.ttl" data-input="rules" data-label="Rules"></textarea>
+            <textarea id="inference-rules" data-example="shacl-rules/person.ttl" data-input="rules" data-label="Rules" data-i18n-attr="data-label:inputs.label.rules"></textarea>
           </div>
         </div>
         <div class="toolbar">
-          <button class="primary" id="inference-validate" disabled>Apply</button>
-          <label class="inline">Result format
+          <button class="primary" id="inference-validate" disabled data-i18n="infer.apply">Apply</button>
+          <label class="inline"><span data-i18n="common.result-format">Result format</span>
             <select id="inference-result-format">
               <option value="turtle">Turtle</option>
               <option value="ntriples">N-Triples</option>
@@ -844,43 +844,43 @@
         </div>
         <div class="result" id="inference-result" hidden>
           <div class="result-head"><span class="verdict"></span><span class="timing"></span></div>
-          <pre class="output" id="inference-output" data-viewer="Inferred triples" data-format-select="inference-result-format"></pre>
+          <pre class="output" id="inference-output" data-viewer="Inferred triples" data-format-select="inference-result-format" data-i18n-attr="data-viewer:inputs.viewer.inferred-triples"></pre>
         </div>
       </section>
     </section>
 
     <!-- Compare: two RDF graphs, or two schemas (compare.js) -->
     <section id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" class="section" hidden>
-      <div class="tabs subtabs" role="tablist" aria-label="What is compared">
-        <button role="tab" id="tab-compare-data" aria-controls="panel-compare-data" aria-selected="true">Data</button>
-        <button role="tab" id="tab-compare-schemas" aria-controls="panel-compare-schemas" aria-selected="false" tabindex="-1">Schemas</button>
+      <div class="tabs subtabs" role="tablist" aria-label="What is compared" data-i18n-attr="aria-label:compare.what-is-compared">
+        <button role="tab" id="tab-compare-data" aria-controls="panel-compare-data" aria-selected="true" data-i18n="common.data">Data</button>
+        <button role="tab" id="tab-compare-schemas" aria-controls="panel-compare-schemas" aria-selected="false" tabindex="-1" data-i18n="compare.schemas">Schemas</button>
       </div>
 
       <!-- Two RDF graphs -->
       <section id="panel-compare-data" role="tabpanel" aria-labelledby="tab-compare-data" class="panel">
         <div class="toolbar compare-options">
-          <label class="inline">Data
-            <select id="compare-data-kind" aria-label="Kind of data"></select>
+          <label class="inline"><span data-i18n="common.data">Data</span>
+            <select id="compare-data-kind" aria-label="Kind of data" data-i18n-attr="aria-label:common.kind-of-data"></select>
           </label>
-          <label class="inline" title="How the blank nodes of a graph may be mapped to the terms of the other graph">Blank nodes
-            <select id="compare-data-mode" aria-label="Mapping of blank nodes"></select>
+          <label class="inline" title="How to map the blank nodes" data-i18n-attr="title:compare.how-to-map-the-blank-nodes"><span data-i18n="compare.blank-nodes">Blank nodes</span>
+            <select id="compare-data-mode" aria-label="Mapping of blank nodes" data-i18n-attr="aria-label:compare.mapping-of-blank-nodes"></select>
           </label>
         </div>
         <div class="inputs two">
           <div class="field">
-            <textarea id="compare-data-1" data-example="rdf/person.ttl" data-input="rdf" data-label="First RDF data"></textarea>
+            <textarea id="compare-data-1" data-example="rdf/person.ttl" data-input="rdf" data-label="First RDF data" data-i18n-attr="data-label:inputs.label.first-rdf-data"></textarea>
           </div>
           <div class="field">
-            <textarea id="compare-data-2" data-example="rdf/person-carol-birth-date.ttl" data-input="rdf" data-label="Second RDF data"></textarea>
+            <textarea id="compare-data-2" data-example="rdf/person-carol-birth-date.ttl" data-input="rdf" data-label="Second RDF data" data-i18n-attr="data-label:inputs.label.second-rdf-data"></textarea>
           </div>
         </div>
         <div class="toolbar">
-          <button class="primary" id="compare-data-validate" disabled>Compare</button>
-          <button class="secondary" id="compare-data-swap" title="Swap the first and the second RDF data">Swap</button>
-          <label class="inline">Result format
+          <button class="primary" id="compare-data-validate" disabled data-i18n="common.compare">Compare</button>
+          <button class="secondary" id="compare-data-swap" title="Swap the first and the second RDF data" data-i18n-attr="title:compare.swap-the-first-and-the-second" data-i18n="compare.swap">Swap</button>
+          <label class="inline"><span data-i18n="common.result-format">Result format</span>
             <select id="compare-data-result-format">
-              <option value="table">Table</option>
-              <option value="report">Report</option>
+              <option value="table" data-i18n="common.table">Table</option>
+              <option value="report" data-i18n="compare.report">Report</option>
               <option value="json">JSON</option>
             </select>
           </label>
@@ -888,7 +888,7 @@
         </div>
         <div class="result" id="compare-data-result" hidden>
           <div class="result-head"><span class="verdict"></span><span class="timing"></span></div>
-          <pre class="output" id="compare-data-output" data-viewer="Comparison" data-format-select="compare-data-result-format"></pre>
+          <pre class="output" id="compare-data-output" data-viewer="Comparison" data-format-select="compare-data-result-format" data-i18n-attr="data-viewer:inputs.viewer.comparison"></pre>
           <div class="table-output" hidden></div>
         </div>
       </section>
@@ -896,31 +896,30 @@
       <!-- Two schemas -->
       <section id="panel-compare-schemas" role="tabpanel" aria-labelledby="tab-compare-schemas" class="panel" hidden>
         <div class="toolbar compare-options">
-          <span class="hint">rudof compares two shapes, property by property, also a ShEx shape with a SHACL shape. It doesn't say yet whether the schemas are
-            equivalent, or one contains the other.</span>
+          <span class="hint" data-i18n="compare.rudof-compares-two-shapes-property-by">rudof compares two shapes, property by property.</span>
         </div>
         <div class="inputs two">
           <div class="field">
-            <select data-head id="compare-schemas-1-language" aria-label="Language of the first schema"></select>
-            <textarea id="compare-schemas-1" data-example="shex/person.shex" data-input="schema" data-label="First schema" data-visual="shex"></textarea>
-            <label class="inline compare-shape">Shape
-              <input type="text" id="compare-schemas-1-label" spellcheck="false" autocomplete="off" placeholder="The first one" aria-label="Shape of the first schema">
+            <select data-head id="compare-schemas-1-language" aria-label="Language of the first schema" data-i18n-attr="aria-label:compare.language-of-the-first-schema"></select>
+            <textarea id="compare-schemas-1" data-example="shex/person.shex" data-input="schema" data-label="First schema" data-visual="shex" data-i18n-attr="data-label:inputs.label.first-schema"></textarea>
+            <label class="inline compare-shape"><span data-i18n="compare.shape">Shape</span>
+              <input type="text" id="compare-schemas-1-label" spellcheck="false" autocomplete="off" placeholder="The first one" aria-label="Shape of the first schema" data-i18n-attr="aria-label:compare.shape-of-the-first-schema;placeholder:compare.the-first-one">
             </label>
           </div>
           <div class="field">
-            <select data-head id="compare-schemas-2-language" aria-label="Language of the second schema"></select>
-            <textarea id="compare-schemas-2" data-example="shex/person-email.shex" data-input="schema" data-label="Second schema" data-visual="shex"></textarea>
-            <label class="inline compare-shape">Shape
-              <input type="text" id="compare-schemas-2-label" spellcheck="false" autocomplete="off" placeholder="The first one" aria-label="Shape of the second schema">
+            <select data-head id="compare-schemas-2-language" aria-label="Language of the second schema" data-i18n-attr="aria-label:compare.language-of-the-second-schema"></select>
+            <textarea id="compare-schemas-2" data-example="shex/person-email.shex" data-input="schema" data-label="Second schema" data-visual="shex" data-i18n-attr="data-label:inputs.label.second-schema"></textarea>
+            <label class="inline compare-shape"><span data-i18n="compare.shape">Shape</span>
+              <input type="text" id="compare-schemas-2-label" spellcheck="false" autocomplete="off" placeholder="The first one" aria-label="Shape of the second schema" data-i18n-attr="aria-label:compare.shape-of-the-second-schema;placeholder:compare.the-first-one">
             </label>
           </div>
         </div>
         <div class="toolbar">
-          <button class="primary" id="compare-schemas-validate" disabled>Compare</button>
-          <button class="secondary" id="compare-schemas-swap" title="Swap the first and the second schema">Swap</button>
+          <button class="primary" id="compare-schemas-validate" disabled data-i18n="common.compare">Compare</button>
+          <button class="secondary" id="compare-schemas-swap" title="Swap the first and the second schema" data-i18n-attr="title:compare.swap-the-first-and-the-second-2" data-i18n="compare.swap">Swap</button>
           <!-- One format for now: the report of rudof -->
-          <select id="compare-schemas-result-format" aria-label="Result format" hidden>
-            <option value="report">Report</option>
+          <select id="compare-schemas-result-format" aria-label="Result format" hidden data-i18n-attr="aria-label:common.result-format">
+            <option value="report" data-i18n="compare.report">Report</option>
           </select>
           <span class="shortcut">Ctrl + Enter</span>
         </div>
@@ -933,7 +932,7 @@
     <!-- Generate: synthetic data from a ShEx, SHACL or PGSchema schema -->
     <section id="panel-generate" role="tabpanel" aria-labelledby="tab-generate" class="section" hidden>
       <!-- The three tabs share their panel: each chooses the language of the schema -->
-      <div class="tabs subtabs" role="tablist" aria-label="Schema language">
+      <div class="tabs subtabs" role="tablist" aria-label="Schema language" data-i18n-attr="aria-label:common.schema-language">
         <button role="tab" id="tab-gen-shacl" aria-controls="panel-gen" data-panel="gen" data-select="gen-language" data-value="turtle" aria-selected="true">SHACL</button>
         <button role="tab" id="tab-gen-shex" aria-controls="panel-gen" data-panel="gen" data-select="gen-language" data-value="shexc" aria-selected="false" tabindex="-1">ShEx</button>
         <button role="tab" id="tab-gen-pgschema" aria-controls="panel-gen" data-panel="gen" data-select="gen-language" data-value="pgschema" aria-selected="false" tabindex="-1">PGSchema</button>
@@ -942,65 +941,65 @@
       <section id="panel-gen" role="tabpanel" aria-labelledby="tab-gen-shacl" class="panel">
         <div class="inputs two">
           <div class="field">
-            <select data-head id="gen-language" aria-label="Schema language" hidden>
+            <select data-head id="gen-language" aria-label="Schema language" hidden data-i18n-attr="aria-label:common.schema-language">
               <option value="turtle">SHACL (Turtle)</option>
               <option value="shexc">ShEx (ShExC)</option>
               <option value="pgschema">PGSchema</option>
             </select>
-            <textarea id="gen-schema" data-input="schema" data-label="Schema" data-format-select="gen-language"></textarea>
+            <textarea id="gen-schema" data-input="schema" data-label="Schema" data-format-select="gen-language" data-i18n-attr="data-label:inputs.label.schema"></textarea>
           </div>
           <!-- What Generate generates, which can be edited before it is validated or opened -->
           <div class="field">
             <div class="field-head">
-              <label for="gen-data">Generated data</label>
-              <select id="gen-data-view" aria-label="Generated data format">
-                <option value="turtle">RDF data (Turtle)</option>
-                <option value="yarspg">Property graph (YARS-PG)</option>
+              <label for="gen-data" data-i18n="generate.generated-data">Generated data</label>
+              <select id="gen-data-view" aria-label="Generated data format" data-i18n-attr="aria-label:generate.generated-data-format">
+                <option value="turtle" data-i18n="generate.rdf-data-turtle">RDF data (Turtle)</option>
+                <option value="yarspg" data-i18n="generate.property-graph-yars-pg">Property graph (YARS-PG)</option>
               </select>
             </div>
             <textarea id="gen-data" data-editor data-output data-format-select="gen-data-view" spellcheck="false"
-              placeholder="Press Generate: the data generated from the schema"></textarea>
+              placeholder="Press Generate to make the data" data-i18n-attr="placeholder:inputs.label.press-generate"></textarea>
           </div>
         </div>
         <div class="field">
           <div class="field-head">
-            <label for="gen-config">Generator configuration</label>
-            <span class="format-tag" title="rudof generate's configuration, version 2; the kind of data writes it">TOML</span>
+            <label for="gen-config" data-i18n="generate.generator-configuration">Generator configuration</label>
+            <span class="format-tag" title="Configuration of the generator" data-i18n-attr="title:generate.configuration-of-the-generator">TOML</span>
           </div>
           <textarea id="gen-config" data-editor data-language="toml" spellcheck="false"></textarea>
         </div>
         <div class="toolbar">
-          <label class="inline">Entities <input id="gen-entities" type="number" min="1" max="100000" value="60"></label>
-          <label class="inline">Seed <input id="gen-seed" type="number" min="0" value="7"></label>
-          <button class="primary" id="gen-validate" disabled>Generate</button>
-          <label class="inline">Show
+          <label class="inline"><span data-i18n="generate.entities">Entities</span> <input id="gen-entities" type="number" min="1" max="100000" value="60"></label>
+          <label class="inline"><span data-i18n="generate.seed">Seed</span> <input id="gen-seed" type="number" min="0" value="7"></label>
+          <button class="primary" id="gen-validate" disabled data-i18n="common.generate">Generate</button>
+          <label class="inline"><span data-i18n="common.show">Show</span>
             <select id="gen-result-format">
-              <option value="summary">Summary</option>
-              <option value="typemap">Type map</option>
+              <option value="summary" data-i18n="generate.summary">Summary</option>
+              <option value="typemap" data-i18n="common.type-map">Type map</option>
               <option value="shapemap">ShapeMap</option>
-              <option value="report">Error report</option>
-              <option value="validation">Validation</option>
+              <option value="report" data-i18n="generate.error-report">Error report</option>
+              <option value="validation" data-i18n="generate.validation">Validation</option>
             </select>
           </label>
           <span class="shortcut">Ctrl + Enter</span>
         </div>
         <div class="result" id="gen-result" hidden>
           <div class="result-head"><span class="verdict"></span><span class="timing"></span></div>
-          <pre class="output" id="gen-output" data-viewer="Generated data" data-format-select="gen-result-format"></pre>
+          <pre class="output" id="gen-output" data-viewer="Generated data" data-format-select="gen-result-format" data-i18n-attr="data-viewer:inputs.viewer.generated-data"></pre>
           <div class="table-output" hidden></div>
         </div>
         <div class="toolbar schema-tools">
-          <button class="secondary" id="gen-check-shacl" disabled>Validate with SHACL</button>
-          <button class="secondary" id="gen-check-shex" disabled>Validate with ShEx</button>
-          <button class="secondary" id="gen-check-pgschema" disabled>Validate with PGSchema</button>
-          <button class="secondary" id="gen-download" disabled>Download</button>
-          <span class="hint">Here, with the schema of the example in that language.</span>
+          <button class="secondary" id="gen-check-shacl" disabled data-i18n="generate.validate-with-shacl">Validate with SHACL</button>
+          <button class="secondary" id="gen-check-shex" disabled data-i18n="generate.validate-with-shex">Validate with ShEx</button>
+          <button class="secondary" id="gen-check-pgschema" disabled data-i18n="generate.validate-with-pgschema">Validate with PGSchema</button>
+          <button class="secondary" id="gen-download" disabled data-i18n="common.download">Download</button>
+          <span class="hint" data-i18n="generate.with-the-schema-of-the-example">With the schema of the example.</span>
         </div>
         <div class="toolbar schema-tools">
-          <button class="secondary" id="gen-to-shacl" disabled>Open in SHACL</button>
-          <button class="secondary" id="gen-to-shex" disabled>Open in ShEx</button>
-          <button class="secondary" id="gen-to-pgschema" disabled>Open in PGSchema</button>
-          <span class="hint">In the tabs of Validate, with the data and the schema.</span>
+          <button class="secondary" id="gen-to-shacl" disabled data-i18n="generate.open-in-shacl">Open in SHACL</button>
+          <button class="secondary" id="gen-to-shex" disabled data-i18n="generate.open-in-shex">Open in ShEx</button>
+          <button class="secondary" id="gen-to-pgschema" disabled data-i18n="generate.open-in-pgschema">Open in PGSchema</button>
+          <span class="hint" data-i18n="generate.in-validate-with-the-data-and">In Validate, with the data and the schema.</span>
         </div>
       </section>
     </section>
@@ -1010,41 +1009,36 @@
   <dialog id="settings" class="settings-dialog" aria-labelledby="settings-title">
     <form method="dialog">
       <div class="settings-head">
-        <h2 id="settings-title">Settings of rudof</h2>
-        <button value="cancel" class="settings-close" aria-label="Close" formnovalidate>×</button>
+        <h2 id="settings-title" data-i18n="common.settings-of-rudof">Settings of rudof</h2>
+        <button value="cancel" class="settings-close" aria-label="Close" formnovalidate data-i18n-attr="aria-label:settings.close">×</button>
       </div>
-      <p class="hint settings-only-hint">They change all the diagrams of this kind, and this browser keeps them. The
-        other settings of rudof are in the gear of the header.</p>
-      <p class="hint settings-all-hint">They apply to all the operations of the page, and this browser keeps them. The recursion and
-        the results of SHACL are next to its <strong>Validate</strong> button, and the separator of picklists of
-        DCTAP next to its profile.</p>
+      <p class="hint settings-only-hint" data-i18n="settings.they-change-all-the-diagrams-of">They change all the diagrams of this kind. The browser keeps them.</p>
+      <p class="hint settings-all-hint" data-i18n="settings.they-apply-to-all-the-page">They apply to all the page. The browser keeps them.</p>
       <div class="settings-fields"></div>
       <fieldset class="settings-section settings-more">
-        <legend>More settings (TOML)</legend>
+        <legend data-i18n="settings.more-settings-toml">More settings (TOML)</legend>
         <textarea class="settings-toml medium" id="settings-toml" data-editor data-language="toml" spellcheck="false" rows="6" aria-label="More settings (TOML)" aria-describedby="settings-toml-hint"
-          placeholder="[rdf.endpoints.MyEndpoint]&#10;name = &quot;MyEndpoint&quot;&#10;query_url = &quot;https://example.org/sparql&quot;&#10;&#10;[rdf.endpoints.MyEndpoint.prefixmap]&#10;ex = &quot;http://example.org/&quot;"></textarea>
-        <small class="hint" id="settings-toml-hint">Any other setting of the
-          <a href="https://github.com/rudof-project/rudof/blob/master/docs/src/references/config.md" target="_blank" rel="noopener">configuration of rudof</a>,
-          over the ones above. The endpoints of <code>[rdf.endpoints.&lt;name&gt;]</code> are added to the Endpoint menus,
-          with their prefixes.</small>
+          placeholder="[rdf.endpoints.MyEndpoint]&#10;name = &quot;MyEndpoint&quot;&#10;query_url = &quot;https://example.org/sparql&quot;&#10;&#10;[rdf.endpoints.MyEndpoint.prefixmap]&#10;ex = &quot;http://example.org/&quot;" data-i18n-attr="aria-label:settings.more-settings-toml"></textarea>
+        <small class="hint" id="settings-toml-hint" data-i18n="settings.other-settings-of-the-the-endpoint">Other settings of the
+          <a href="https://github.com/rudof-project/rudof/blob/master/docs/src/references/config.md" target="_blank" rel="noopener" data-slot="link" data-i18n="settings.configuration-of-rudof">configuration of rudof</a>.
+          The Endpoint menus show the endpoints of <code data-slot="code">[rdf.endpoints.&lt;name&gt;]</code>.</small>
       </fieldset>
       <details class="settings-section settings-config">
-        <summary>The configuration that rudof gets</summary>
+        <summary data-i18n="settings.the-configuration-that-rudof-gets">The configuration that rudof gets</summary>
         <pre class="settings-preview"></pre>
       </details>
       <p class="settings-error error" role="alert" hidden></p>
       <div class="settings-actions">
-        <button type="button" class="secondary settings-reset">Reset to defaults</button>
+        <button type="button" class="secondary settings-reset" data-i18n="settings.reset-to-defaults">Reset to defaults</button>
         <span class="spacer"></span>
-        <button value="cancel" class="secondary" formnovalidate>Cancel</button>
-        <button value="save" class="primary">Save</button>
+        <button value="cancel" class="secondary" formnovalidate data-i18n="settings.cancel">Cancel</button>
+        <button value="save" class="primary" data-i18n="settings.save">Save</button>
       </div>
     </form>
   </dialog>
 
-  <footer>
-    Using the <a href="https://www.npmjs.com/package/@rudof/rudof"><code>@rudof/rudof</code></a>
-    npm package, which you can use in your own pages and in Node.js.
+  <footer data-i18n="footer.made-with-the-npm-package">
+    Made with the <a href="https://www.npmjs.com/package/@rudof/rudof" data-slot="link"><code>@rudof/rudof</code></a> npm package.
   </footer>
 </body>
 
