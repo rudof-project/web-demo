@@ -37,9 +37,11 @@ test("the language menu shows the languages by their own names, without flags", 
   await expect(menu.locator("summary")).toHaveAccessibleName("Language");
   await expect(menu.locator("summary svg")).toBeVisible();
   await menu.locator("summary").click();
-  await expect(menu.getByRole("radio")).toHaveCount(2);
+  await expect(menu.getByRole("radio")).toHaveCount(4);
   await expect(menu.getByRole("radio", { name: "English" })).toBeChecked();
   await expect(menu.locator('label[lang="es"]')).toHaveText("Español");
+  await expect(menu.locator('label[lang="ja"]')).toHaveText("日本語");
+  await expect(menu.locator('label[lang="zh"]')).toHaveText("中文");
 });
 
 test("choosing a language shows the page in it, keeps the inputs, and the browser keeps it", async ({ page }) => {
@@ -60,3 +62,22 @@ test("choosing a language shows the page in it, keeps the inputs, and the browse
   await page.getByRole("radio", { name: "English" }).click();
   await expect(page.locator("main h1")).toHaveText("Manifests of examples");
 });
+
+for (const [locale, lang, title, validate, help] of [
+  ["ja-JP", "ja", "rudof オンラインデモ", "検証", "例のマニフェスト"],
+  ["zh-CN", "zh", "rudof 在线演示", "验证", "示例清单"],
+]) {
+  test.describe(`in a browser in ${locale}`, () => {
+    test.use({ locale });
+
+    test("the page and the help page are in its language", async ({ page }) => {
+      await open(page, "#validate/shex");
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page).toHaveTitle(title);
+      await expect(page.locator("#shex-validate")).toHaveText(validate);
+      await page.goto("./help.html");
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(page.locator("main h1")).toHaveText(help);
+    });
+  });
+}

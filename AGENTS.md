@@ -47,8 +47,8 @@ They do not need the network.
 
 ## Texts and languages
 
-The page is in English and Spanish. The browser language chooses the
-language. The language menu of the header (the icon with the letters 文A)
+The page is in English, Spanish, Japanese and Chinese (Simplified). The
+browser language chooses the language. The language menu of the header (the icon with the letters 文A)
 changes it. The browser keeps the choice.
 
 ### Where the texts are
@@ -94,7 +94,9 @@ changes it. The browser keeps the choice.
 ### Writing rules
 
 - Write very short texts and simple sentences. They are easier to translate.
-- At most 25 words in a sentence. A unit test checks it.
+- At most 25 words in a sentence. A unit test checks it. In Japanese and
+  Chinese, which have no spaces between words, the test counts at most 80
+  characters in a sentence.
 - Plain English, active voice and simple tenses.
 - No contractions ("cannot", not "can't"), no em-dashes and no semicolons.
 - No marketing words.
@@ -106,7 +108,12 @@ changes it. The browser keeps the choice.
 2. Set `meta.name` to the name of the language in that language, such as
    `Deutsch`.
 3. Translate all the messages. Keep the keys and the placeholders.
-4. Run `npm test`. The tests check that each file has all the keys of
+   A language with one plural form, such as Japanese or Chinese, needs only
+   the `.other` form of the plural messages. A language with more forms
+   (`.few`, `.many`) can add them. `Intl.PluralRules` chooses the form.
+4. If the language has no spaces between words, add it to `NO_SPACES` in
+   `tests/unit/i18n.test.js`.
+5. Run `npm test`. The tests check that each file has all the keys of
    English, and the same placeholders.
 
 The language menu shows the new language with no other change. It shows each

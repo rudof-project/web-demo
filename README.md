@@ -880,10 +880,13 @@ makes sure that the two sets of colors are the same.
 
 ## Languages
 
-The page is in English and Spanish. The first time, the page uses the
-language of the browser, or English if it has no texts in that language. The
+The page is in English, Spanish, Japanese and Chinese (Simplified). The
+first time, the page uses the language of the browser, or English if it has
+no texts in that language. All the Chinese tags of the browser (such as
+`zh-CN` and `zh-TW`) choose Chinese. The
 language menu of the header (the icon with the letters 文A, as in Wikipedia)
-shows the languages by their own names: **English** and **Español**. Choose
+shows the languages by their own names: **English**, **Español**,
+**日本語** and **中文**. Choose
 one, and the page loads again in that language, with the inputs of the tab.
 The browser keeps the choice. The help page uses the same language.
 

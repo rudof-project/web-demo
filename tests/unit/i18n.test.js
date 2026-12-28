@@ -20,19 +20,30 @@ import {
 
 afterEach(() => setLocale(DEFAULT_LOCALE, { reload: false }));
 
+// The languages written without spaces between words
+const NO_SPACES = ["ja", "zh"];
+
 // The placeholders of a message: {name}
 const placeholders = (message) => [...message.matchAll(/\{(\w+)\}/g)].map(([, name]) => name).sort();
 
 describe("the locales", () => {
-  it("are English and Spanish, English first", () => {
+  it("are English, Spanish, Japanese and Chinese, English first", () => {
     expect(DEFAULT_LOCALE).toBe("en");
     expect(LOCALES[0]).toBe("en");
-    expect(LOCALES).toContain("es");
+    expect(LOCALES).toEqual(expect.arrayContaining(["es", "ja", "zh"]));
   });
 
   it("have each the name of their language, in that language", () => {
     expect(autonym("en")).toBe("English");
     expect(autonym("es")).toBe("Español");
+    expect(autonym("ja")).toBe("日本語");
+    expect(autonym("zh")).toBe("中文");
+  });
+
+  it("choose Chinese for all the Chinese tags of the browser", () => {
+    expect(negotiate(["zh-CN"])).toBe("zh");
+    expect(negotiate(["zh-Hans-CN"])).toBe("zh");
+    expect(negotiate(["ja-JP"])).toBe("ja");
   });
 
   it.each(LOCALES.filter((l) => l !== DEFAULT_LOCALE))("%s has every message of English, and no other", (code) => {
@@ -53,8 +64,15 @@ describe("the locales", () => {
     for (const [key, message] of Object.entries(MESSAGES[code])) expect(message.trim(), key).not.toBe("");
   });
 
+  // Japanese and Chinese have no spaces between words: count the characters
+  it.each(NO_SPACES)("%s has short messages: at most 80 characters in each sentence", (code) => {
+    for (const [key, message] of Object.entries(MESSAGES[code])) {
+      for (const sentence of message.split(/[。！？]/)) expect(sentence.replace(/\{\w+\}/g, "X").length, `${key}: ${sentence}`).toBeLessThanOrEqual(80);
+    }
+  });
+
   it("have short messages: at most 25 words in each sentence", () => {
-    for (const code of LOCALES) {
+    for (const code of LOCALES.filter((c) => !NO_SPACES.includes(c))) {
       for (const [key, message] of Object.entries(MESSAGES[code])) {
         for (const sentence of message.split(/[.:?!]\s/)) expect(sentence.split(/\s+/).length, `${code} ${key}: ${sentence}`).toBeLessThanOrEqual(25);
       }
