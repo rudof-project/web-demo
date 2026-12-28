@@ -43,8 +43,8 @@ describe("formats and languages", () => {
     const outputs = ["plantuml", "shacl-diagram", "coshamo-uml", "compact", "details", "json", "csv", "minimal", "table", "native", "sparql", "select", "count", "ask", "construct", "describe", "text",
       // DCTAP: what rudof writes of a profile, the engines it is validated with, and the separators of picklists
       "internal", "shex", "shacl", " ", "|",
-      // The languages of the Schema tab that are not a format
-      "rdf-config",
+      // The languages of the Schema tab that are not a format (UML: rudof 0.3.53)
+      "rdf-config", "uml",
       // The recursion semantics of SHACL
       "lfp", "gfp", "none",
       // The report of a comparison, and the tables of the Generate tab: its

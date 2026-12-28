@@ -305,6 +305,22 @@ of the header.
 **Reset to defaults** resets only the settings shown. The colors and the UML
 settings also change the interactive diagrams.
 
+Since rudof 0.3.53, the UML diagrams of ShEx have nodes for `AND`, `OR`,
+`NOT` and the groups of properties (`EACH OF`, `ONE OF`), and their keywords
+(`CLOSED`, `EXTRA`…) are in color. The section **UML diagrams** has the new
+keys of `[shex2uml]`:
+
+| Setting | Values | Key |
+|---------|--------|-----|
+| Short expressions as text in the boxes | on (default): `xsd:string OR xsd:integer` is text in the box; off: it is a node | `collapse_expressions` |
+| Most operands of a short expression | a number (when empty: 4) | `max_collapsed_operands` |
+| Color of keywords | blue (`#1F5F9F`, the color of rudof) or a named color | `keyword_color` |
+| Shape and color of AND, OR, NOT, EACH OF and ONE OF | hexagon, barrel, ellipse, rounded rectangle or rectangle; the color of rudof or a named color | `and`, `or`, `not`, `group`: `shape`, `background_color` |
+
+rudof reads the tables `and`, `or`, `not` and `group` key by key. The other
+keys (`line_color`, `text_color`, and colors as numbers such as `#E97132`) can
+be written in the TOML of the settings.
+
 Since rudof 0.3.48, the section **Property graph diagrams** has the
 `[pg.visualization]` table: **Show the identifiers** (`show_ids`: `n1 :
 Person`, or only `Person`), and the background, border and line of the boxes
@@ -422,7 +438,7 @@ that text.
 ## Schema
 
 The **Schema** section (between Data and Validate) converts a schema in ShEx,
-SHACL, DCTAP, CoShaMo, rdf-config or PGSchema. It converts the schema to a
+SHACL, DCTAP, CoShaMo, rdf-config, UML (PlantUML) or PGSchema. It converts the schema to a
 different format, to a different schema language, to a diagram, to a UML
 diagram, to a SPARQL query or to a shape map.
 [`schema-convert.js`](schema-convert.js) has the conversions of each
@@ -435,6 +451,7 @@ language:
 | DCTAP | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | ✓ | ✓ | ✓ |
 | CoShaMo | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | – | ✓ | ✓ |
 | rdf-config | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | – | ✓ | ✓ |
+| UML (PlantUML) | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | ✓ | ✓ | ✓ |
 | PGSchema | – | – | – | – | – | ✓ | – | ✓ | – | – | – |
 
 Since rudof 0.3.51, rudof converts ShEx, SHACL, DCTAP, CoShaMo and rdf-config
@@ -447,6 +464,14 @@ and [`examples/inputs/rdf-config/person.yaml`](examples/inputs/rdf-config/person
 the target language cannot represent a part of the schema, rudof gives an
 error that lists these parts.
 
+- Since rudof 0.3.53, rudof reads the UML diagrams that it writes, in
+  PlantUML (the input mode `uml`). Thus **UML (PlantUML)** is a language of
+  the schemas, which rudof converts through CoShaMo. rudof reads only its own
+  diagrams, not any PlantUML. The diagrams keep the target classes, the
+  closed shapes, `EXTRA`, the start shape and the logical operators. The
+  examples are in [`examples/inputs/uml/`](examples/inputs/uml/). **Use as
+  input** reads a UML diagram of a result (via ShEx or via CoShaMo) as the
+  schema: its PlantUML.
 - **UML diagram (via CoShaMo)** is the UML diagram that rudof draws from
   CoShaMo. **UML diagram (via ShEx)** is the UML diagram of the ShEx schema,
   as before. SPARQL queries come from CoShaMo.
@@ -468,8 +493,8 @@ it reads it: DCTAP as text, JSON or CSV, and PGSchema as text. rudof cannot
 write PGSchemaC. The menus show the conversions that rudof cannot do (–) with
 the text "not in rudof yet", and you cannot select them. A DCTAP profile has
 its prefixes and its table view, as in the DCTAP tab of Validate. If the
-result is a schema in a format that the tab reads, **Use as input** reads the
-result as the schema.
+result is a schema in a format that the tab reads (also a UML diagram),
+**Use as input** reads the result as the schema.
 
 The **Convert the schema to** menus of the ShEx and SHACL tabs of Validate
 also use CoShaMo:

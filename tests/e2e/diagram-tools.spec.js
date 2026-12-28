@@ -67,6 +67,24 @@ test.describe("Options of a diagram", () => {
     await expect(shownSections(page)).toHaveText(["UML diagrams (from ShEx)", LAYOUT]);
   });
 
+  // rudof 0.3.53: the keywords and the operators of UML diagrams
+  test("of a ShEx schema has the keywords and the operators, which change the diagram", async ({ page }) => {
+    await open(page, "#validate/shex");
+    await page.locator("#shex-schema").evaluate((textarea) => (textarea.value = "prefix : <http://example.org/>\n:Person CLOSED { :knows @:Person OR @:Org }\n:Org {}"));
+    await page.locator("#shex-schema-visualize").click();
+    const box = page.locator("#shex-schema-visual");
+    await box.getByRole("button", { name: "Options" }).click();
+    await expect(page.locator("#setting-shex2uml-collapse_expressions")).toBeChecked();
+    await expect(page.locator("#setting-shex2uml-and-shape")).toHaveValue("hexagon");
+    await expect(page.locator("#setting-shex2uml-keyword_color")).toHaveValue("#1F5F9F");
+    await page.locator("#setting-shex2uml-keyword_color").selectOption("red");
+    await page.locator("#setting-shex2uml-or-shape").selectOption("ellipse");
+    await dialog(page).getByRole("button", { name: "Save" }).click();
+    await box.getByRole("button", { name: "Show PlantUML source" }).click();
+    await expect(box.locator(".visual-source")).toContainText("<color:Red>CLOSED</color>");
+    await expect(box.locator(".visual-source")).toContainText('usecase "OR"');
+  });
+
   test("Reset to defaults resets only the options shown", async ({ page }) => {
     await open(page, "#data/rdf");
     await page.locator("#settings-open").click();

@@ -366,6 +366,7 @@ const SCHEMA_EXAMPLES = {
   dctap: "dctap/person.csv",
   pgschema: "pgschema/person.pgs",
   coshamo: "coshamo/person.yaml",
+  uml: "uml/person.puml",
   "rdf-config": "rdf-config/person.yaml",
 };
 
@@ -467,7 +468,10 @@ function serializeConversion() {
   last.convert.verdict = convertVerdict();
   const target = { to: $("convert-to").value, format: $("convert-result-format").value };
   const shapemap = convertsTargets() ? $("convert-shapemap").value : undefined;
-  return convertSchema(session("convert"), session("convert-shex"), last.convert.source, target, { shapemap });
+  // The result is kept for Use as input: a diagram shows its drawing, and
+  // its PlantUML is the schema (rudof 0.3.53 reads its UML diagrams)
+  last.convert.output = convertSchema(session("convert"), session("convert-shex"), last.convert.source, target, { shapemap });
+  return last.convert.output;
 }
 
 // The result, read back as the schema: when it is a schema in a format of its language
@@ -495,7 +499,8 @@ $("convert-copy").addEventListener("click", async (e) => {
 $("convert-use-as-input").addEventListener("click", () => {
   const source = convertedAsSource();
   if (!source) return;
-  const text = $("convert-output").textContent;
+  const output = last.convert?.output;
+  const text = isDiagram(output) ? output.plantuml : $("convert-output").textContent;
   $("convert-language").value = source.language;
   changeConvertLanguage();
   $("convert-format").value = source.format;

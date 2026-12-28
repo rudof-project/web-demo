@@ -400,3 +400,68 @@ describe("the settings that the browser keeps", () => {
     expect(loadSettings(storage)).toEqual({ values: {}, toml: "x = 1" });
   });
 });
+
+// Since rudof 0.3.53, the UML diagrams of ShEx have nodes for AND, OR, NOT
+// and the groups of properties (EACH OF, ONE OF), and keywords in color.
+// [shex2uml] has collapse_expressions, max_collapsed_operands and
+// keyword_color, and the tables and, or, not and group, which rudof reads
+// key by key (the other keys keep their defaults).
+describe("the settings of the operators of UML diagrams", () => {
+  const SCHEMA = `prefix : <http://example.org/>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+:Person CLOSED { :name xsd:string OR xsd:integer ; :knows @:Person OR @:Org * }
+:Org { :name xsd:string }
+:Employee @:Person AND { :salary xsd:decimal }
+:Other NOT @:Person`;
+  const uml = (values) => {
+    const rudof = new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values })));
+    rudof.readShex(SCHEMA, "shexc");
+    return rudof.serializeCurrentShex("plantuml");
+  };
+  const OPERATORS = ["and", "or", "not", "group"];
+
+  it("are in the section of UML diagrams, with the defaults of rudof", () => {
+    const keys = SETTINGS.find((s) => s.id === "uml-diagrams").settings.map((s) => s.key);
+    expect(keys).toEqual(expect.arrayContaining([
+      "shex2uml.collapse_expressions",
+      "shex2uml.max_collapsed_operands",
+      "shex2uml.keyword_color",
+      ...OPERATORS.flatMap((op) => [`shex2uml.${op}.shape`, `shex2uml.${op}.background_color`]),
+    ]));
+    expect(setting("shex2uml.collapse_expressions").default).toBe(true);
+    expect(setting("shex2uml.max_collapsed_operands").placeholder).toBe("4");
+    expect(setting("shex2uml.keyword_color").default).toBe("#1F5F9F");
+    expect(OPERATORS.map((op) => setting(`shex2uml.${op}.shape`).default)).toEqual(["hexagon", "barrel", "rounded_rectangle", "ellipse"]);
+    expect(OPERATORS.map((op) => setting(`shex2uml.${op}.background_color`).default)).toEqual(["#156082", "#E97132", "#C00000", "#595959"]);
+  });
+
+  it("have the colors of rudof and its own colors in their menus", () => {
+    const options = setting("shex2uml.or.background_color").options.map(([value]) => value);
+    expect(options[0]).toBe("#E97132");
+    expect(options).toContain("light_green");
+    expect(setting("shex2uml.or.shape").options.map(([value]) => value)).toEqual(["hexagon", "barrel", "ellipse", "rounded_rectangle", "rectangle"]);
+  });
+
+  it("are not in the configuration when they are the defaults, and the diagram is the one of rudof", () => {
+    expect(settingsConfig({ values: {} }).shex2uml).toBeUndefined();
+    const defaults = Object.fromEntries(ALL_SETTINGS.filter((s) => s.key.startsWith("shex2uml.")).map((s) => [s.key, s.default]));
+    expect(settingsConfig({ values: defaults }).shex2uml).toBeUndefined();
+    const rudof = new Rudof(RudofConfig.fromToml(BASE_CONFIG));
+    rudof.readShex(SCHEMA, "shexc");
+    expect(uml({})).toBe(rudof.serializeCurrentShex("plantuml"));
+  });
+
+  it("change the diagram", () => {
+    const before = uml({});
+    expect(before).toContain("<color:#1F5F9F>CLOSED</color>");
+    expect(before).toContain('hexagon "AND"');
+    // A short expression is text in the box, or a node
+    expect(before).toMatch(/xsd:string\]\] <color:#1F5F9F>OR<\/color>/);
+    expect(uml({ "shex2uml.collapse_expressions": false })).not.toMatch(/xsd:string\]\] <color:#1F5F9F>OR<\/color>/);
+    expect(uml({ "shex2uml.max_collapsed_operands": 1 })).not.toMatch(/xsd:string\]\] <color:#1F5F9F>OR<\/color>/);
+    expect(uml({ "shex2uml.keyword_color": "red" })).toContain("<color:Red>CLOSED</color>");
+    const operators = uml({ "shex2uml.and.shape": "ellipse", "shex2uml.or.background_color": "light_green" });
+    expect(operators).toContain('usecase "AND"');
+    expect(operators).toMatch(/\.or \{\nBackGroundColor LightGreen\nLineColor #7F350F/);
+  });
+});

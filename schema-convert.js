@@ -10,8 +10,10 @@
 // rudof still draws UML diagrams from ShEx (UML diagram via ShEx). For a
 // different format of the same language, rudof writes the schema that it
 // read. Since rudof 0.3.48, rudof also draws SHACL shapes graphs and
-// PG-Schemas directly (Diagram). What rudof cannot do yet is in CONVERSIONS,
-// marked as not available, so that the page can show it.
+// PG-Schemas directly (Diagram). Since rudof 0.3.53, rudof reads the UML
+// diagrams that it writes (PlantUML), and converts them through CoShaMo: a
+// UML result can be the schema again. What rudof cannot do yet is in
+// CONVERSIONS, marked as not available, so that the page can show it.
 
 import { shexDiagram, shaclDiagram, pgschemaDiagram, coshamoDiagram } from "./diagram-engine.js";
 
@@ -44,11 +46,13 @@ export const LANGUAGES = {
   dctap: { label: "DCTAP", formats: [["dctap", "CSV"]] },
   coshamo: { label: "CoShaMo", formats: [["yaml", "YAML"]] },
   "rdf-config": { label: "rdf-config", formats: [["yaml", "YAML"]] },
+  // The UML diagrams that rudof writes (rudof 0.3.53)
+  uml: { label: "UML (PlantUML)", formats: [["plantuml", "PlantUML"]] },
   pgschema: { label: "PGSchema", formats: [["pgschema", "PGSchemaC"]] },
 };
 
 // The languages that rudof converts through CoShaMo
-export const COSHAMO_LANGUAGES = ["shex", "shacl", "dctap", "coshamo", "rdf-config"];
+export const COSHAMO_LANGUAGES = ["shex", "shacl", "dctap", "coshamo", "rdf-config", "uml"];
 
 // What a schema can be converted to, and its formats: [value, label,
 // available]. A format that is not available is shown, and cannot be chosen.
@@ -107,6 +111,7 @@ export const CONVERSIONS = {
   dctap: ["dctap", "shex", "shacl", "coshamo", "rdf-config", "uml", "coshamo-uml", "sparql"],
   coshamo: ["coshamo", "shex", "shacl", "dctap", "rdf-config", "shapemap", "coshamo-uml", "sparql"],
   "rdf-config": ["rdf-config", "shex", "shacl", "dctap", "coshamo", "shapemap", "coshamo-uml", "sparql"],
+  uml: ["shex", "shacl", "dctap", "coshamo", "rdf-config", "shapemap", "uml", "coshamo-uml", "sparql"],
   pgschema: ["pgschema", "diagram"],
 };
 
@@ -124,6 +129,7 @@ export const DEFAULT_TARGET = {
   dctap: ["shex", "shexc"],
   coshamo: ["shex", "shexc"],
   "rdf-config": ["coshamo", "yaml"],
+  uml: ["shex", "shexc"],
   pgschema: ["pgschema", "pgschema-internal"],
 };
 
@@ -186,6 +192,7 @@ export function readSchema(rudof, { language, format, text, config, base }) {
   // rudof keeps no CoShaMo model in a session: it checks the model with a
   // conversion
   else if (language === "coshamo" || language === "rdf-config") rudof.convertSchemas(text, language, "coshamo", "yaml", "yaml", BASE);
+  else if (language === "uml") rudof.convertSchemas(text, "uml", "coshamo", "plantuml", "yaml", BASE);
   else throw new Error(`unknown schema language: ${language}`);
 }
 
@@ -203,6 +210,7 @@ function coshamoInput(rudof, { language, format, text }) {
   }
   if (language === "shacl") return format === "turtle" ? [text, "shacl", "turtle"] : [rudof.serializeShacl("turtle"), "shacl", "turtle"];
   if (language === "dctap") return [text, "dctap", "csv"];
+  if (language === "uml") return [text, "uml", "plantuml"];
   return [text, language, "yaml"];
 }
 
@@ -275,6 +283,8 @@ export function convertSchema(rudof, shexSession, source, { to, format }, { shap
 // and format, or undefined
 export function asSource({ to, format }) {
   if (to === "dctap" && format === "dctap-csv") return { language: "dctap", format: "dctap" };
+  // Both UML diagrams of a schema (rudof 0.3.53)
+  if ((to === "uml" || to === "coshamo-uml") && format === "plantuml") return { language: "uml", format: "plantuml" };
   const language = LANGUAGES[to];
   if (!language) return undefined;
   return language.formats.some(([value]) => value === format) ? { language: to, format } : undefined;

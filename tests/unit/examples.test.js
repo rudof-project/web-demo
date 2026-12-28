@@ -68,6 +68,8 @@ const CHECKS = {
   },
   coshamo: (text) => expect(new Rudof().convertSchemas(text, "coshamo", "shex", "yaml", "shexc", BASE)).toMatch(/\{/),
   "rdf-config": (text) => expect(new Rudof().convertSchemas(text, "rdf-config", "shex", "yaml", "shexc", BASE)).toMatch(/\{/),
+  // The UML diagrams that rudof writes (rudof 0.3.53)
+  uml: (text) => expect(new Rudof().convertSchemas(text, "uml", "shex", "plantuml", "shexc", BASE)).toMatch(/\{/),
 };
 
 describe("the folders of examples", () => {

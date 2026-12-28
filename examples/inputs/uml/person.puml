@@ -1,0 +1,20 @@
+@startuml
+' prefix : <http://example.org/>
+' prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+hide empty members
+top to bottom direction
+hide circles
+skinparam hyperlinkColor black
+skinparam hyperlinkUnderline false
+skinparam shadowing true
+skinparam class {
+ BorderColor Black
+ BackgroundColor LightBlue
+ ArrowColor Black
+}
+class ":Person" as 1 [[http://example.org/Person :Person]] {
+[[http://example.org/name :name]] [[http://www.w3.org/2001/XMLSchema#string xsd:string]]
+[[http://example.org/birthDate :birthDate]] [[http://www.w3.org/2001/XMLSchema#date xsd:date]] ?
+}
+1 --> "*" 1 : [[http://example.org/knows :knows]]
+@enduml

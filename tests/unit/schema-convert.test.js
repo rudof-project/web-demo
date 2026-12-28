@@ -20,6 +20,8 @@ const SOURCES = {
   // rudof 0.3.51: CoShaMo, the common model of the languages, and rdf-config
   coshamo: { format: "yaml", text: exampleText("coshamo/person.yaml") },
   "rdf-config": { format: "yaml", text: exampleText("rdf-config/person.yaml") },
+  // rudof 0.3.53: the UML diagrams that rudof writes, in PlantUML
+  uml: { format: "plantuml", text: exampleText("uml/person.puml") },
 };
 
 function convert(language, to, format, options) {
@@ -71,6 +73,9 @@ const LIMITS = {
   "dctap rdf-config": /no conversion to rdf-config/,
   // rdf-config has no targets, so the shape map is empty
   "rdf-config shapemap": "",
+  // The UML diagram of the ShEx example has no targets (see the UML diagram
+  // of SHACL shapes, which has them)
+  "uml shapemap": "",
 };
 
 describe("the limits of the examples", () => {
@@ -198,6 +203,64 @@ describe("the conversions through CoShaMo", () => {
   });
 });
 
+// Since rudof 0.3.53, rudof reads the UML diagrams that it writes (the input
+// mode uml, with the format plantuml), and converts them through CoShaMo
+describe("UML diagrams as schemas", () => {
+  it("are a language of the schemas, in PlantUML", () => {
+    expect(LANGUAGES.uml).toEqual({ label: "UML (PlantUML)", formats: [["plantuml", "PlantUML"]] });
+    expect(sourceLabel({ language: "uml", format: "plantuml" })).toBe("UML (PlantUML)");
+    expect(DEFAULT_TARGET.uml).toEqual(["shex", "shexc"]);
+  });
+
+  it("convert to the other languages through CoShaMo", () => {
+    for (const to of ["shex", "shacl", "dctap", "coshamo", "rdf-config", "shapemap", "uml", "coshamo-uml", "sparql"]) expect(canConvert("uml", to), to).toBe(true);
+    expect(canConvert("uml", "pgschema")).toBe(false);
+    expect(canConvert("uml", "diagram")).toBe(false);
+    expect(convert("uml", "shex", "shexc")).toMatch(/:Person \{ :name xsd:string; :birthDate xsd:date \?; :knows @:Person \* \}/);
+    expect(convert("uml", "shacl", "turtle")).toContain("sh:NodeShape");
+    expect(convert("uml", "dctap", "dctap-csv")).toMatch(/^shapeID,/);
+  });
+
+  it("are the UML diagrams of rudof, which read back as the same schema", () => {
+    const shex = convert("shex", "shex", "shexc");
+    for (const to of ["uml", "coshamo-uml"]) {
+      const { plantuml } = convert("shex", to, "plantuml");
+      expect(asSource({ to, format: "plantuml" })).toEqual({ language: "uml", format: "plantuml" });
+      const source = { language: "uml", format: "plantuml", text: plantuml };
+      const rudof = new Rudof();
+      readSchema(rudof, source);
+      const back = convertSchema(rudof, new Rudof(), source, { to: "shex", format: "shexc" });
+      expect(back.replace(/\s+/g, " "), to).toContain(":Person { :name xsd:string; :birthDate xsd:date ?; :knows @:Person * }");
+    }
+    expect(shex).toContain(":Person");
+  });
+
+  it("keep the target classes of SHACL shapes: their shape map", () => {
+    const { plantuml } = convert("shacl", "coshamo-uml", "plantuml");
+    expect(plantuml).toContain("TARGET CLASS");
+    const source = { language: "uml", format: "plantuml", text: plantuml };
+    const rudof = new Rudof();
+    readSchema(rudof, source);
+    const shapemap = convertSchema(rudof, new Rudof(), source, { to: "shapemap", format: "shapemap" });
+    expect(shapemap).toContain("<http://example.org/Person> }");
+    expect(shapemap).toContain("@<http://example.org/PersonShape>");
+  });
+
+  it("keep the logical operators", () => {
+    const source = { language: "uml", format: "plantuml", text: exampleText("uml/logical-operators.puml") };
+    const rudof = new Rudof();
+    readSchema(rudof, source);
+    const shex = convertSchema(rudof, new Rudof(), source, { to: "shex", format: "shexc" });
+    expect(shex).toContain(":Employee @:Person AND { :salary xsd:decimal }");
+    expect(shex).toContain(":NotEmployee NOT @:Employee");
+    expect(shex).toContain(":Person CLOSED {");
+  });
+
+  it("other PlantUML is an error", () => {
+    expect(() => readSchema(new Rudof(), { language: "uml", format: "plantuml", text: "@startuml\nfoo bar baz\n@enduml" })).toThrow();
+  });
+});
+
 describe("the conversions rudof can't do yet", () => {
   it.each([
     ["shex", "shapemap"],
@@ -233,7 +296,7 @@ describe("the menus", () => {
   it("knows which results can be the schema again", () => {
     expect(asSource({ to: "shex", format: "turtle" })).toEqual({ language: "shex", format: "turtle" });
     expect(asSource({ to: "shacl", format: "jsonld" })).toEqual({ language: "shacl", format: "jsonld" });
-    expect(asSource({ to: "uml", format: "plantuml" })).toBeUndefined();
+    expect(asSource({ to: "uml", format: "plantuml" })).toEqual({ language: "uml", format: "plantuml" });
     expect(asSource({ to: "dctap", format: "internal" })).toBeUndefined();
     expect(asSource({ to: "rdf-config", format: "yaml" })).toEqual({ language: "rdf-config", format: "yaml" });
     expect(asSource({ to: "shapemap", format: "shapemap" })).toBeUndefined();

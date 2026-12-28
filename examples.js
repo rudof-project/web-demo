@@ -37,6 +37,7 @@ export const EXTENSION_FORMATS = {
   rq: "sparql",
   srl: "srl",
   yaml: "yaml",
+  puml: "plantuml",
 };
 
 // The names of the formats, for the labels

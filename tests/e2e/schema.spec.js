@@ -93,9 +93,54 @@ test("Use as input reads the result as the schema", async ({ page }) => {
   await page.locator("#convert-result-format").selectOption("shexc");
   await page.locator("#convert-validate").click();
   await expect(viewer(page).locator(".cm-content")).toContainText(":Person");
-  // A diagram is not a schema
-  await page.locator("#convert-to").selectOption("uml");
+  // A diagram that is not UML is not a schema
+  await page.locator("#convert-language").selectOption("shacl");
+  await page.locator("#convert-validate").click();
+  await page.locator("#convert-to").selectOption("diagram");
+  await expect(page.locator("#convert-result .diagram")).toBeVisible();
   await expect(page.locator("#convert-use-as-input")).toBeDisabled();
+});
+
+// Since rudof 0.3.53, rudof reads the UML diagrams that it writes
+test("converts a UML diagram (PlantUML) to the other languages", async ({ page }) => {
+  await open(page, "#schema/convert");
+  await page.locator("#convert-language").selectOption("uml");
+  await expect(page.locator("#convert-format")).toHaveValue("plantuml");
+  await expect.poll(() => page.locator("#convert-schema").inputValue()).toMatch(/^@startuml/);
+  await expect(page.locator("#convert-to")).toHaveValue("shex");
+  await expect(page.locator('#convert-to option[value="pgschema"]')).toHaveJSProperty("disabled", true);
+  await page.locator("#convert-result-format").selectOption("shexc");
+  await page.locator("#convert-validate").click();
+  await expect(verdict(page)).toHaveText("UML (PlantUML) → ShEx (ShExC)");
+  await expect(viewer(page).locator(".cm-content")).toContainText(":Person { :name xsd:string; :birthDate xsd:date ?; :knows @:Person * }");
+  await page.locator("#convert-to").selectOption("shacl");
+  await expect(viewer(page).locator(".cm-content")).toContainText("sh:NodeShape");
+});
+
+test("a UML diagram of a schema is the schema again with Use as input", async ({ page }) => {
+  await open(page, "#schema/convert");
+  await page.locator("#convert-to").selectOption("coshamo-uml");
+  await page.locator("#convert-validate").click();
+  await expect(page.locator("#convert-result .diagram")).toBeVisible();
+  await expect(page.locator("#convert-use-as-input")).toBeEnabled();
+  await page.locator("#convert-use-as-input").click();
+  await expect(page.locator("#convert-language")).toHaveValue("uml");
+  await expect.poll(() => page.locator("#convert-schema").inputValue()).toMatch(/^@startuml[\s\S]*class ":Person"/);
+  await page.locator("#convert-to").selectOption("shex");
+  await page.locator("#convert-result-format").selectOption("shexc");
+  await page.locator("#convert-validate").click();
+  await expect(viewer(page).locator(".cm-content")).toContainText(":Person {");
+});
+
+test("the examples of UML diagrams keep the logical operators", async ({ page }) => {
+  await open(page, "#schema/convert");
+  await page.locator("#convert-language").selectOption("uml");
+  await page.locator('details.examples-menu[data-for="convert-schema"] > summary').click();
+  await page.locator('details.examples-menu[data-for="convert-schema"] button', { hasText: "Logical operators" }).click();
+  await page.locator("#convert-result-format").selectOption("shexc");
+  await page.locator("#convert-validate").click();
+  await expect(viewer(page).locator(".cm-content")).toContainText(":Employee @:Person AND { :salary xsd:decimal }");
+  await expect(viewer(page).locator(".cm-content")).toContainText(":NotEmployee NOT @:Employee");
 });
 
 test("says why a schema can't be read", async ({ page }) => {

@@ -24,7 +24,8 @@ test("Infer has the RDF data and the SHACL 1.2 rules, and Apply shows the inferr
   await expect(page.locator("#inference-result")).toHaveAttribute("data-kind", "ok");
   await expect(verdict(page)).toContainText("4 triples inferred with SHACL 1.2 rules → Turtle");
   await expect(output(page)).toContainText(":Agent");
-  await expect(output(page)).toContainText(":carol :knows :alice");
+  // (rudof 0.3.53 groups the triples of a subject: `:carol a :Agent ; :knows :alice .`)
+  await expect(output(page)).toContainText(/:carol\b[^.]*:knows :alice/);
   // Only the inferred triples, not the data
   await expect(output(page)).not.toContainText("Alice");
   // Another format, without applying the rules again

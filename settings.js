@@ -48,6 +48,30 @@ const groupColor = (group, key, label) => ({
 const LINE_STYLES = [["normal", "Normal"], ["bold", "Bold"], ["dashed", "Dashed"], ["dotted", "Dotted"]];
 const groupLine = (group, label) => ({ key: `${group}.line_style`, label, type: "select", default: GROUPS[group].line_style, options: LINE_STYLES, group });
 
+// The operators of the UML diagrams of ShEx (rudof 0.3.53): AND, OR, NOT,
+// and the groups of properties (EACH OF, ONE OF). rudof reads their tables
+// key by key, and their colors are numbers (#rrggbb) by default. Their menus
+// have the color of rudof first, then the named colors.
+const OPERATOR_SHAPES = [["hexagon", "Hexagon"], ["barrel", "Barrel"], ["ellipse", "Ellipse"], ["rounded_rectangle", "Rounded rectangle"], ["rectangle", "Rectangle"]];
+const UML_OPERATORS = [
+  ["and", "AND", "hexagon", "#156082", "dark blue"],
+  ["or", "OR", "barrel", "#E97132", "orange"],
+  ["not", "NOT", "rounded_rectangle", "#C00000", "dark red"],
+  ["group", "EACH OF and ONE OF", "ellipse", "#595959", "dark gray"],
+];
+const rudofColor = (key, label, color, name) => ({
+  key,
+  label,
+  type: "select",
+  default: color,
+  options: [[color, `${name} (rudof)`], ...colorOptions],
+});
+const operatorSettings = () =>
+  UML_OPERATORS.flatMap(([op, label, shape, color, name]) => [
+    { key: `shex2uml.${op}.shape`, label: `Shape of ${label}`, type: "select", default: shape, options: OPERATOR_SHAPES },
+    rudofColor(`shex2uml.${op}.background_color`, `Color of ${label}`, color, name),
+  ]);
+
 // The shapes and outlines of triple terms
 const TRIPLE_SHAPES = [["rectangle", "Rectangle"], ["cloud", "Cloud"]];
 
@@ -156,6 +180,25 @@ export const SETTINGS = [
       groupColor("shex2uml.class_skin", "background_color", "Background of shapes"),
       groupColor("shex2uml.class_skin", "border_color", "Border of shapes"),
       groupColor("shex2uml.class_skin", "arrow_color", "Arrows"),
+      // rudof 0.3.53: expressions, keywords and operators
+      {
+        key: "shex2uml.collapse_expressions",
+        label: "Short expressions as text in the boxes",
+        type: "boolean",
+        default: true,
+        help: "A small expression without shapes, such as xsd:string OR xsd:integer, is text in the box. Off: it is a node.",
+      },
+      {
+        key: "shex2uml.max_collapsed_operands",
+        label: "Most operands of a short expression",
+        type: "number",
+        default: "",
+        placeholder: "4",
+        min: 1,
+        help: "An expression with more operands is a node. Empty: 4.",
+      },
+      rudofColor("shex2uml.keyword_color", "Color of keywords", "#1F5F9F", "blue"),
+      ...operatorSettings(),
     ],
   },
   {
