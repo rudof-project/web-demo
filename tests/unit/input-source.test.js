@@ -84,7 +84,7 @@ describe("the inputs given by URLs", () => {
     expect(doc.getElementById("data-url-hint").textContent).toBe("Read 13 characters from https://e/data.nt");
     // An error names the input
     setSource(doc, "data", "url", { url: "https://e/none.ttl" });
-    await expect(readUrlInput(doc, "data")).rejects.toThrow("The RDF data can't be read from https://e/none.ttl: 404 Not Found");
+    await expect(readUrlInput(doc, "data")).rejects.toThrow("The RDF data cannot be read from https://e/none.ttl: 404 Not Found");
     setSource(doc, "data", "url", { url: "" });
     await expect(readUrlInput(doc, "data")).rejects.toThrow("Write the URL of the RDF data, or choose Text.");
     // A text from the page: the input is text again

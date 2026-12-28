@@ -12,6 +12,8 @@
 // (json). The endpoint must allow other sites to query it (CORS), as
 // Wikidata does.
 
+import { t } from "./i18n.js";
+
 // The name of the endpoint that the page describes to rudof (endpointConfig)
 export const PAGE_ENDPOINT = "page";
 
@@ -73,9 +75,9 @@ export function endpointURL(endpoint) {
   try {
     url = new URL(endpoint);
   } catch {
-    throw new Error(`"${endpoint}" is not the URL of an endpoint`);
+    throw new Error(t("endpoint.not-url", { endpoint }));
   }
-  if (!["http:", "https:"].includes(url.protocol)) throw new Error(`"${endpoint}" is not an http or https URL`);
+  if (!["http:", "https:"].includes(url.protocol)) throw new Error(t("endpoint.not-http", { endpoint }));
   return url;
 }
 
@@ -121,7 +123,7 @@ export function resultsOfJson(json) {
   if (typeof json?.boolean === "boolean") return { kind: "ask", boolean: json.boolean, json };
   const vars = json?.head?.vars;
   const bindings = json?.results?.bindings;
-  if (!Array.isArray(vars) || !Array.isArray(bindings)) throw new Error("the endpoint did not answer with SPARQL results");
+  if (!Array.isArray(vars) || !Array.isArray(bindings)) throw new Error(t("endpoint.no-results"));
   return {
     kind: "select",
     variables: vars.map((v) => `?${v}`),
@@ -148,11 +150,9 @@ export function queryPrefixes(query) {
   return [...query.matchAll(/^\s*PREFIX\s+([\w-]*):\s*<([^>]*)>/gim)].map((m) => [m[1], m[2]]);
 }
 
-const unreachable = (host) =>
-  `Could not reach ${host}. Is the endpoint online, and does it allow other sites to query it (CORS)? ` +
-  "A page served with https can't query an http endpoint.";
+const unreachable = (host) => t("endpoint.unreachable", { host });
 
-const answered = (host, status, detail) => `${host} answered ${status}`.trim() + (detail ? `:\n${detail}` : "");
+const answered = (host, status, detail) => t("endpoint.answered-status", { host, status }).trim() + (detail ? `:\n${detail}` : "");
 
 // An error of rudof with an endpoint, said as queryEndpoint says it: rudof
 // says "HTTP request failed: TypeError: Failed to fetch" for any network

@@ -64,7 +64,7 @@ test("target declarations that are not RDF are an error that says so", async ({ 
   await setInput(page, "shacl-targets", "this is not turtle");
   await run(page, "shacl");
   await expect(page.locator("#shacl-result")).toHaveAttribute("data-kind", "error");
-  await expect(page.locator("#shacl-output")).toContainText("The target declarations can't be read");
+  await expect(page.locator("#shacl-output")).toContainText("rudof cannot read the target declarations");
 });
 
 test("manifests give the target declarations with targets and targetsFormat", async ({ page }) => {

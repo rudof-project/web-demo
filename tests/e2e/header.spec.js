@@ -8,7 +8,7 @@ const menu = (page, name) => page.locator("header details.menu", { has: page.loc
 test("the header has Examples, Help and About, and the theme and the settings", async ({ page }) => {
   await open(page);
   await expect(page.locator("header .links > a, header .links > details:not(.menu-icon) > summary")).toHaveText(["Examples", "Help", "About"]);
-  await expect(page.locator("header .menu-icon summary")).toHaveAccessibleName("Theme");
+  await expect(page.locator("header .menu-icon:not(.language-menu) summary")).toHaveAccessibleName("Theme");
   await expect(page.locator("#settings-open")).toBeVisible();
 });
 
@@ -62,14 +62,14 @@ test("the theme is light, dark or the one of the system, and the browser keeps i
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await page.emulateMedia({ colorScheme: "light" });
   expect(await background()).toBe("rgb(255, 255, 255)");
-  await page.locator("header .menu-icon summary").click();
+  await page.locator("header .menu-icon:not(.language-menu) summary").click();
   await page.getByRole("radio", { name: "Dark" }).check();
   expect(await background()).toBe("rgb(21, 24, 28)");
   await open(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(await background()).toBe("rgb(21, 24, 28)");
   // As the system: dark when the system is dark
-  await page.locator("header .menu-icon summary").click();
+  await page.locator("header .menu-icon:not(.language-menu) summary").click();
   await page.getByRole("radio", { name: "As the system" }).check();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme");
   await page.emulateMedia({ colorScheme: "dark" });

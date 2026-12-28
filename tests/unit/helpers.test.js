@@ -23,12 +23,12 @@ describe("text.js", () => {
   it("writes a count in the singular or the plural", () => {
     expect(count(1, "triple")).toBe("1 triple");
     expect(count(0, "triple")).toBe("0 triples");
-    expect(count(2, "query", "queries")).toBe("2 queries");
+    expect(count(2, "query")).toBe("2 queries");
   });
 
   it("writes thousands separators only when asked", () => {
     expect(count(1200, "node")).toBe("1200 nodes");
-    expect(count(1200, "node", undefined, { grouped: true })).toBe("1,200 nodes");
+    expect(count(1200, "node", { grouped: true })).toBe("1,200 nodes");
   });
 });
 

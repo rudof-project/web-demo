@@ -64,7 +64,7 @@ test("Infer says why rules can't be read", async ({ page }) => {
   await setInput(page, "inference-rules", "RULE { bad");
   await page.locator("#inference-validate").click();
   await expect(page.locator("#inference-result")).toHaveAttribute("data-kind", "error");
-  await expect(page.locator("#inference-result")).toContainText("The rules can't be read");
+  await expect(page.locator("#inference-result")).toContainText("rudof cannot read the rules");
 });
 
 test("Infer merges the RDF data added to the tab", async ({ page }) => {

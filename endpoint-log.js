@@ -17,6 +17,7 @@
 import { elementIn } from "./dom.js";
 import { count } from "./text.js";
 import { makeResizable } from "./table-tools.js";
+import { t } from "./i18n.js";
 
 // The text of the answers that a log keeps, at most
 export const ANSWER_LIMIT = 4000;
@@ -26,7 +27,7 @@ const active = new Set();
 const stopping = new Set();
 
 // Why a request of a stopped run fails
-const stoppedError = () => new DOMException("The validation was stopped", "AbortError");
+const stoppedError = () => new DOMException(t("endpoint.stopped-error"), "AbortError");
 
 function hostOf(url) {
   try {
@@ -153,7 +154,7 @@ export function loggingFetch(baseFetch = (...args) => fetch(...args)) {
       done({ status: response.status, statusText: response.statusText, size: answer.length, answer: answer.slice(0, ANSWER_LIMIT) });
       return response;
     } catch (e) {
-      done({ error: signal?.aborted ? "Stopped" : `${e.message ?? e}` });
+      done({ error: signal?.aborted ? t("endpoint.stopped") : `${e.message ?? e}` });
       throw e;
     }
   };
@@ -171,9 +172,9 @@ export function logCounts(log) {
 // The summary of a log: "8 queries · 7 answered · 1 waiting · 0 failed"
 export function logSummary(log) {
   const { sent, answered, waiting, failed } = logCounts(log);
-  const parts = [count(sent, "query", "queries"), `${answered} answered`];
-  if (waiting || log.end === undefined) parts.push(`${waiting} waiting`);
-  parts.push(`${failed} failed`);
+  const parts = [count(sent, "query"), t("endpoint.answered", { count: answered })];
+  if (waiting || log.end === undefined) parts.push(t("endpoint.waiting", { count: waiting }));
+  parts.push(t("endpoint.failed", { count: failed }));
   if (log.stopped) parts.push(stoppingText(log));
   return parts.join(" · ");
 }
@@ -181,8 +182,8 @@ export function logSummary(log) {
 // What a stopped run does: rudof goes on until it gives up, without sending
 // its requests
 export function stoppingText(log) {
-  const blocked = log.blocked ? `, ${count(log.blocked, "request", "requests")} not sent` : "";
-  return stopping.has(log) ? `stopping: rudof gives up${blocked}` : `stopped${blocked}`;
+  const blocked = log.blocked ? t("endpoint.not-sent", { requests: count(log.blocked, "request") }) : "";
+  return stopping.has(log) ? t("endpoint.stopping", { blocked }) : t("endpoint.stopped-run", { blocked });
 }
 
 // Whether rudof still runs a stopped run
@@ -197,11 +198,11 @@ export const logTime = (log) => `${(((log.end ?? log.now()) - log.start) / 1000)
 // marked with the name of the endpoint (owner).
 export function limitsText({ interval, concurrent, nodes, own = new Set() }, { parts = ["interval", "concurrent", "nodes"], owner } = {}) {
   const texts = {
-    interval: interval ? `1 query every ${interval >= 1000 ? `${(interval / 1000).toFixed(1)} s` : `${interval} ms`} at most` : "no wait between queries",
-    concurrent: `${concurrent} at a time`,
-    nodes: `${count(nodes, "node", "nodes")} per query`,
+    interval: interval ? t("endpoint.interval", { time: interval >= 1000 ? `${(interval / 1000).toFixed(1)} s` : `${interval} ms` }) : t("endpoint.no-wait"),
+    concurrent: t("endpoint.concurrent", { count: concurrent }),
+    nodes: t("endpoint.nodes", { nodes: count(nodes, "node") }),
   };
-  return parts.map((part) => texts[part] + (own.has(part) && owner ? ` (set by ${owner})` : "")).join(" · ");
+  return parts.map((part) => texts[part] + (own.has(part) && owner ? t("endpoint.set-by", { owner }) : "")).join(" · ");
 }
 
 // A size in characters: "512 B", "12.3 kB", "1.2 MB"
@@ -215,14 +216,14 @@ export function sizeText(n) {
 // The state of a request, as text, and its kind (ok, fail, waiting)
 function stateOf(entry) {
   if (entry.error) return [entry.error, "fail"];
-  if (entry.millis === undefined) return ["waiting…", "waiting"];
+  if (entry.millis === undefined) return [t("endpoint.waiting-state"), "waiting"];
   return [`${entry.status}${entry.statusText ? ` ${entry.statusText}` : ""}`, entry.status >= 400 ? "fail" : "ok"];
 }
 
 // The answer to a request, as the log keeps it: JSON (SPARQL results)
 // indented, when the log has all of it
 export function answerText({ answer, size }) {
-  if (!answer) return "(empty)";
+  if (!answer) return t("endpoint.empty");
   if (size === answer.length && /^\s*[[{]/.test(answer)) {
     try {
       return JSON.stringify(JSON.parse(answer), null, 2);
@@ -237,7 +238,7 @@ export function answerText({ answer, size }) {
 // drawn again at each request
 export const MAX_ROWS = 500;
 
-const COLUMNS = ["#", "Sent", "Status", "Time", "Size", "Nodes", "Query"];
+const COLUMNS = ["#", t("endpoint.sent"), t("endpoint.status"), t("endpoint.time"), t("endpoint.size"), t("endpoint.nodes-column"), t("endpoint.query")];
 
 // The requests of a log as a table, the last one first. A click on a request
 // shows its query and its answer under it (log.open has the numbers of the
@@ -253,7 +254,7 @@ export function renderQueries(doc, log) {
     const open = log.open.has(i);
     const row = el(
       "tr",
-      { className: `query-row ${kind}${open ? " open" : ""}`, tabIndex: 0, title: open ? "Hide the query and the answer" : "Show the query and the answer" },
+      { className: `query-row ${kind}${open ? " open" : ""}`, tabIndex: 0, title: open ? t("endpoint.hide-query") : t("endpoint.show-query") },
       el("td", { className: "query-n" }, String(i + 1)),
       el("td", {}, `${((entry.sent - log.start) / 1000).toFixed(1)} s`),
       el("td", { className: "query-state" }, state),
@@ -266,17 +267,17 @@ export function renderQueries(doc, log) {
     row.setAttribute("aria-expanded", String(open));
     const group = [row];
     if (open) {
-      const more = entry.size > (entry.answer?.length ?? 0) ? `\n… (${entry.size - entry.answer.length} more characters)` : "";
-      const cell = el("td", { colSpan: COLUMNS.length }, el("div", { className: "query-label" }, entry.query ? "Query" : "IRI"), el("pre", { className: "query-full" }, entry.query ?? entry.url));
-      if (entry.query) cell.append(el("div", { className: "query-label" }, `Endpoint: ${entry.url}`));
-      if (entry.answer !== undefined) cell.append(el("div", { className: "query-label" }, "Answer"), el("pre", { className: "query-answer" }, answerText(entry) + more));
+      const more = entry.size > (entry.answer?.length ?? 0) ? `\n${t("endpoint.more-characters", { count: entry.size - entry.answer.length })}` : "";
+      const cell = el("td", { colSpan: COLUMNS.length }, el("div", { className: "query-label" }, entry.query ? t("endpoint.query") : "IRI"), el("pre", { className: "query-full" }, entry.query ?? entry.url));
+      if (entry.query) cell.append(el("div", { className: "query-label" }, t("endpoint.endpoint", { url: entry.url })));
+      if (entry.answer !== undefined) cell.append(el("div", { className: "query-label" }, t("endpoint.answer")), el("pre", { className: "query-answer" }, answerText(entry) + more));
       group.push(el("tr", { className: "query-detail" }, cell));
     }
     rows.push(group);
   });
   const body = el("tbody", {}, ...rows.reverse().flat());
-  if (first) body.append(el("tr", { className: "query-none" }, el("td", { colSpan: COLUMNS.length }, `… and ${count(first, "earlier query", "earlier queries")}, which the table doesn't show`)));
-  if (!log.entries.length) body.append(el("tr", { className: "query-none" }, el("td", { colSpan: COLUMNS.length }, "No queries yet: rudof prepares the run.")));
+  if (first) body.append(el("tr", { className: "query-none" }, el("td", { colSpan: COLUMNS.length }, t("endpoint.earlier", { queries: count(first, "earlier-query") }))));
+  if (!log.entries.length) body.append(el("tr", { className: "query-none" }, el("td", { colSpan: COLUMNS.length }, t("endpoint.no-queries"))));
   const table = el("table", { className: "queries" }, el("thead", {}, el("tr", {}, ...COLUMNS.map((c) => el("th", {}, c)))), body);
   // The borders of the columns change their widths, which stay when the
   // table is drawn again (at each request)

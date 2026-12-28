@@ -444,15 +444,15 @@ diagram, to a SPARQL query or to a shape map.
 [`schema-convert.js`](schema-convert.js) has the conversions of each
 language:
 
-| From \ To | ShEx | SHACL | DCTAP | CoShaMo | rdf-config | PGSchema | Shape map | Diagram | UML (ShEx) | UML (CoShaMo) | SPARQL |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| ShEx | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | ✓ | ✓ | ✓ |
-| SHACL | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | ✓ | ✓ | ✓ | ✓ |
-| DCTAP | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | ✓ | ✓ | ✓ |
-| CoShaMo | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | – | ✓ | ✓ |
-| rdf-config | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | – | ✓ | ✓ |
-| UML (PlantUML) | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | ✓ | ✓ | ✓ |
-| PGSchema | – | – | – | – | – | ✓ | – | ✓ | – | – | – |
+| From \ To | ShEx | SHACL | DCTAP | CoShaMo | rdf-config | PGSchema | Shape map | Diagram | UML | SPARQL |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ShEx | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | ✓ | ✓ |
+| SHACL | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | ✓ | ✓ | ✓ |
+| DCTAP | ✓ | ✓ | ✓ | ✓ | ✓ | – | – | – | ✓ | ✓ |
+| CoShaMo | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | ✓ | ✓ |
+| rdf-config | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | ✓ | ✓ |
+| UML (PlantUML) | ✓ | ✓ | ✓ | ✓ | ✓ | – | ✓ | – | ✓ | ✓ |
+| PGSchema | – | – | – | – | – | ✓ | – | ✓ | – | – |
 
 Since rudof 0.3.51, rudof converts ShEx, SHACL, DCTAP, CoShaMo and rdf-config
 to each other through [CoShaMo](https://github.com/rudof-project/rudof), the
@@ -470,11 +470,11 @@ error that lists these parts.
   diagrams, not any PlantUML. The diagrams keep the target classes, the
   closed shapes, `EXTRA`, the start shape and the logical operators. The
   examples are in [`examples/inputs/uml/`](examples/inputs/uml/). **Use as
-  input** reads a UML diagram of a result (via ShEx or via CoShaMo) as the
-  schema: its PlantUML.
-- **UML diagram (via CoShaMo)** is the UML diagram that rudof draws from
-  CoShaMo. **UML diagram (via ShEx)** is the UML diagram of the ShEx schema,
-  as before. SPARQL queries come from CoShaMo.
+  input** reads a UML diagram of a result as the schema: its PlantUML.
+- **UML diagram** is the UML diagram that rudof draws from CoShaMo. Since
+  rudof 0.3.53, the UML diagram of a ShEx schema is the same diagram, so the
+  menus have one UML diagram. A permalink with the old value `coshamo-uml`
+  opens the UML diagram. SPARQL queries come from CoShaMo.
 - **Shape map, from the targets** converts the targets of SHACL shapes (and
   of CoShaMo and rdf-config models) to a ShEx shape map, in the compact syntax
   or in JSON.
@@ -499,11 +499,11 @@ result is a schema in a format that the tab reads (also a UML diagram),
 The **Convert the schema to** menus of the ShEx and SHACL tabs of Validate
 also use CoShaMo:
 
-- ShEx: **SHACL (Turtle, via CoShaMo)**, **SHACL, with the shape map as
-  targets** (the shape map of the tab gives the targets), **CoShaMo (YAML)**,
-  **DCTAP (CSV)** and **UML diagram (via CoShaMo)**.
+- ShEx: **SHACL (Turtle)**, **SHACL, with the shape map as targets** (the
+  shape map of the tab gives the targets), **CoShaMo (YAML)**, **DCTAP
+  (CSV)** and **UML diagram**.
 - SHACL: **CoShaMo (YAML)**, **DCTAP (CSV)**, **Shape map, from the targets**
-  and **UML diagram (via CoShaMo)**.
+  and **UML diagram**.
 
 ## Compare
 
@@ -870,12 +870,45 @@ three menus:
 Examples and About are `<details>` menus, thus they also open without
 JavaScript.
 
-Next to the menus is the theme (the sun or the moon): **As the system**,
+Next to the menus is the language (the icon with the letters 文A, see
+[Languages](#languages)), then the theme (the sun or the moon): **As the system**,
 **Light** or **Dark**. The browser keeps the theme. An inline script in the
 `<head>` of the pages applies it before the browser draws the page. The dark
 colors are in `:root[data-theme="dark"]` of [`demo.css`](demo.css), and in the
 rules for the dark theme of the system (when no theme is set). A unit test
 makes sure that the two sets of colors are the same.
+
+## Languages
+
+The page is in English and Spanish. The first time, the page uses the
+language of the browser, or English if it has no texts in that language. The
+language menu of the header (the icon with the letters 文A, as in Wikipedia)
+shows the languages by their own names: **English** and **Español**. Choose
+one, and the page loads again in that language, with the inputs of the tab.
+The browser keeps the choice. The help page uses the same language.
+
+The texts are in [`locales/`](locales/), one JSON file for each language.
+[`locales/en.json`](locales/en.json) is the reference. The messages of rudof
+itself (errors and results) stay in English.
+
+[`i18n.js`](i18n.js) reads the files and writes the texts:
+
+- In the HTML, `data-i18n="key"` sets the text of an element, and
+  `data-i18n-attr="title:key"` sets its attributes. A child with
+  `data-slot="name"`, such as a link, goes in place of `{name}` in the
+  message.
+- In JavaScript, `t("key", { name: value })` gives a message, with the values
+  in place of `{name}`. A message with `.one` and `.other` forms changes with
+  the number `count`.
+
+The page in English is in the HTML. For other languages, the page stays
+hidden until `header.js` writes the texts (at most 2 seconds), thus it does
+not show English first.
+
+To add a language, copy `locales/en.json` to `locales/<code>.json`, set
+`meta.name` to the name of the language, and translate the messages. The
+unit tests check that the file has all the keys and placeholders of English.
+[`AGENTS.md`](AGENTS.md) has the rules for keys and texts.
 
 ## Settings
 

@@ -5,6 +5,7 @@
 
 import { elementIn as el } from "./dom.js";
 import { SETTINGS, ALL_SETTINGS, emptySettings, settingValue, changedCount } from "./settings.js";
+import { t } from "./i18n.js";
 
 
 const fieldId = (key) => `setting-${key.replace(/\./g, "-")}`;
@@ -27,7 +28,7 @@ function field(doc, setting) {
     if (setting.type === "char") input.maxLength = 2;
     if (setting.type === "iri") input.placeholder = "http://example.org/";
     if (setting.type === "iris") input.placeholder = "rdfs:label";
-    if (setting.key === "shex_validator.max_steps") input.placeholder = "No limit";
+    if (setting.key === "shex_validator.max_steps") input.placeholder = t("settings.no-limit");
     if (setting.placeholder) input.placeholder = setting.placeholder;
   }
   const label = el(doc, "label", { className: "setting", htmlFor: id }, el(doc, "span", {}, setting.label), input);
@@ -93,7 +94,7 @@ export function setupSettingsDialog({ dialog, opener, badge, getSettings, onSave
     const n = changedCount(getSettings());
     badge.hidden = n === 0;
     badge.textContent = String(n);
-    opener.title = n ? `Settings of rudof (${n} changed)` : "Settings of rudof";
+    opener.title = n ? t("settings.changed", { count: n }) : t("common.settings-of-rudof");
   }
 
   dialog.addEventListener("input", (e) => {
@@ -119,7 +120,7 @@ export function setupSettingsDialog({ dialog, opener, badge, getSettings, onSave
 
   // Opens the dialog, at a section (its id) or at the start. With { only,
   // title }, it shows only these sections.
-  function open(section, { only: ids = null, title: heading = "Options" } = {}) {
+  function open(section, { only: ids = null, title: heading = t("common.options") } = {}) {
     showSections(ids, heading);
     show(getSettings());
     dialog.showModal();
@@ -153,7 +154,7 @@ export function setupSettingsDialog({ dialog, opener, badge, getSettings, onSave
       check(settings);
     } catch (err) {
       e.preventDefault();
-      error.textContent = `rudof can't use these settings: ${err.message ?? err}`;
+      error.textContent = t("settings.cannot-use", { error: err.message ?? err });
       error.hidden = false;
       return;
     }

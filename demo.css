@@ -617,12 +617,16 @@ table.solutions .term-note { color: var(--muted); font: 11px var(--mono); }
 /* The section tabs, and the Permalink button at their right */
 .tabs-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   border-bottom: 1px solid var(--border);
   margin-bottom: 1rem;
 }
-.tabs-row > .tabs { flex: 1; min-width: 0; border-bottom: none; margin-bottom: 0; align-self: flex-end; }
+/* The tabs keep their width: in languages with longer names, Layout and
+   Permalink go to the next line */
+.tabs-row > .tabs { flex: 1 0 auto; min-width: 0; border-bottom: none; margin-bottom: 0; align-self: flex-end; }
+.tabs-row > .tabs + * { margin-left: auto; }
 #permalink { flex: none; padding: 0.25rem 0.8rem; font-size: 0.9em; }
 /* Narrow screens: the section tabs get a row of their own, below Permalink,
    and wrap to a second line. Without this, the other items of the row make
@@ -1173,3 +1177,8 @@ ul.compare-bnodes code { font-size: 0.9em; }
   .cm-editor .cm-use-example { min-height: 2.5rem; padding: 0.4rem 0.9rem; font-size: 0.9rem; }
   .cm-suggestion-hint { display: inline-block; max-width: calc(100% - 9.5rem); min-height: 2.5rem; vertical-align: top; }
 }
+
+/* Not in English: the page is hidden until header.js writes its texts (at
+   most 2 s, if the scripts fail) */
+html.i18n-pending body { visibility: hidden; animation: i18n-show 0s 2s forwards; }
+@keyframes i18n-show { to { visibility: visible; } }

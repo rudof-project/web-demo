@@ -4,18 +4,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Help: manifests of examples — rudof online demo</title>
+  <title data-i18n="help.title">Help: manifests of examples — rudof online demo</title>
   <meta name="description"
-    content="How to run the examples of a manifest in the rudof online demo, and the format of manifest files.">
+    content="How to run the examples of a manifest in the rudof online demo, and the format of manifest files." data-i18n-attr="content:help.description">
   <link rel="icon" href="images/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="icon" href="images/favicon-64.png" type="image/png" sizes="64x64">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <link rel="stylesheet" href="demo.css">
-  <!-- The theme kept in the browser (header.js), before the page is drawn -->
+  <!-- The theme and the language kept in the browser (header.js), before the page is drawn -->
   <script>
     try {
       const theme = localStorage.getItem("rudof-demo-theme");
       if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+      // Not in English: the page is shown when header.js writes its texts
+      const language = localStorage.getItem("rudof-demo-locale") ?? navigator.languages?.[0] ?? navigator.language;
+      if (!/^en\b/i.test(language ?? "en")) document.documentElement.classList.add("i18n-pending");
     } catch { }
   </script>
   <script type="module" src="header.js"></script>
@@ -25,48 +28,52 @@
   <header class="topbar">
     <div class="brand">
       <a href="../index.html" class="logo"><img src="images/logo.png" alt="" width="41" height="32">rudof</a>
-      <a href="./" class="subtitle" title="Back to the demo">online demo</a>
+      <a href="./" class="subtitle" title="Back to the demo" data-i18n-attr="title:header.back-to-the-demo" data-i18n="header.online-demo">online demo</a>
     </div>
-    <nav class="links" aria-label="Main">
+    <nav class="links" aria-label="Main" data-i18n-attr="aria-label:header.main">
       <details class="menu">
-        <summary>Examples</summary>
+        <summary data-i18n="header.examples">Examples</summary>
         <div class="menu-panel">
           <div class="menu-item">
-            <a href="./?manifestURL=https%3A%2F%2Fraw.githubusercontent.com%2Fvalidatingrdf%2FTutorial%2Frefs%2Fheads%2Fmaster%2FISWC_2026%2Fmanifest.yml">ISWC 2026 tutorial</a>
-            <small>The examples of <a href="https://www.validatingrdf.com/tutorial/iswc2026/">the tutorial on validating RDF data</a></small>
+            <a href="./?manifestURL=https%3A%2F%2Fraw.githubusercontent.com%2Fvalidatingrdf%2FTutorial%2Frefs%2Fheads%2Fmaster%2FISWC_2026%2Fmanifest.yml" data-i18n="header.iswc-2026-tutorial">ISWC 2026 tutorial</a>
+            <small data-i18n="header.the-examples-of">The examples of <a href="https://www.validatingrdf.com/tutorial/iswc2026/" data-slot="link" data-i18n="header.the-tutorial-on-validating-rdf-data">the tutorial on validating RDF data</a></small>
           </div>
           <div class="menu-item">
             <a href="./?manifestURL=https%3A%2F%2Fraw.githubusercontent.com%2Fcogsl%2Fsheval%2Frefs%2Fheads%2Fmain%2Frudof.yaml">DMKG 26</a>
-            <small>Examples from the <a href="https://github.com/cogsl/sheval">sheval</a> paper</small>
+            <small data-i18n="header.examples-from-the-paper">Examples from the <a href="https://github.com/cogsl/sheval" data-slot="link">sheval</a> paper</small>
           </div>
           <div class="menu-item">
-            <a href="./?manifestURL=examples%2Fgenerate%2Fmanifest.yml#generate/gen-shacl">Generate examples</a>
-            <small>Synthetic data from SHACL, ShEx and PGSchema schemas, in the <a href="./#generate/gen-shacl">Generate</a> tab</small>
+            <a href="./?manifestURL=examples%2Fgenerate%2Fmanifest.yml#generate/gen-shacl" data-i18n="header.generate-examples">Generate examples</a>
+            <small data-i18n="header.synthetic-data-from-schemas-in-the">Synthetic data from schemas, in the <a href="./#generate/gen-shacl" data-slot="link" data-i18n="common.generate">Generate</a> tab</small>
           </div>
           <div class="menu-item">
-            <a href="help.html#format">Your own examples</a>
-            <small>How to write a manifest of examples</small>
+            <a href="help.html#format" data-i18n="header.your-own-examples">Your own examples</a>
+            <small data-i18n="header.how-to-write-a-manifest-of">How to write a manifest of examples</small>
           </div>
         </div>
       </details>
-      <a href="help.html" aria-current="page">Help</a>
+      <a href="help.html" aria-current="page" data-i18n="header.help">Help</a>
       <details class="menu">
-        <summary>About</summary>
+        <summary data-i18n="header.about">About</summary>
         <div class="menu-panel">
-          <a href="../index.html">rudof manual</a>
-          <a href="https://github.com/rudof-project/rudof">rudof on GitHub</a>
-          <a href="https://github.com/rudof-project/web-demo">Source code of this demo</a>
-          <a href="https://www.npmjs.com/package/@rudof/rudof">@rudof/rudof on npm</a>
+          <a href="../index.html" data-i18n="header.rudof-manual">rudof manual</a>
+          <a href="https://github.com/rudof-project/rudof" data-i18n="header.rudof-on-github">rudof on GitHub</a>
+          <a href="https://github.com/rudof-project/web-demo" data-i18n="header.source-code-of-this-demo">Source code of this demo</a>
+          <a href="https://www.npmjs.com/package/@rudof/rudof" data-i18n="header.rudof-rudof-on-npm">@rudof/rudof on npm</a>
           <dl class="menu-versions">
             <dt>rudof</dt>
             <dd id="about-rudof-version"></dd>
-            <dt>This demo</dt>
+            <dt data-i18n="header.this-demo">This demo</dt>
             <dd><span id="about-demo-version"></span> <span id="about-demo-commit"></span></dd>
           </dl>
         </div>
       </details>
+      <details class="menu menu-icon language-menu">
+        <summary aria-label="Language" title="Language" data-i18n-attr="title:header.language;aria-label:header.language" data-i18n-attr="title:header.language;aria-label:header.language"><!-- The icon of languages, as in Wikipedia (Material Icons "translate", Apache 2.0) --><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg></summary>
+        <div class="menu-panel"></div>
+      </details>
       <details class="menu menu-icon">
-        <summary aria-label="Theme" title="Theme"><svg class="icon-light" viewBox="0 0 24 24" width="20" height="20"
+        <summary aria-label="Theme" title="Theme" data-i18n-attr="title:header.theme;aria-label:header.theme"><svg class="icon-light" viewBox="0 0 24 24" width="20" height="20"
             aria-hidden="true" focusable="false">
             <circle cx="12" cy="12" r="4.5" fill="currentColor" />
             <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -77,128 +84,115 @@
             <path fill="currentColor"
               d="M20.7 14.6A8.6 8.6 0 0 1 9.4 3.3a.6.6 0 0 0-.8-.7 9.8 9.8 0 1 0 12.8 12.8.6.6 0 0 0-.7-.8z" />
           </svg></summary>
-        <div class="menu-panel" role="radiogroup" aria-label="Theme">
-          <label><input type="radio" name="theme" value="system" checked> As the system</label>
-          <label><input type="radio" name="theme" value="light"> Light</label>
-          <label><input type="radio" name="theme" value="dark"> Dark</label>
+        <div class="menu-panel" role="radiogroup" aria-label="Theme" data-i18n-attr="aria-label:header.theme">
+          <label><input type="radio" name="theme" value="system" checked> <span data-i18n="header.as-the-system">As the system</span></label>
+          <label><input type="radio" name="theme" value="light"> <span data-i18n="header.light">Light</span></label>
+          <label><input type="radio" name="theme" value="dark"> <span data-i18n="header.dark">Dark</span></label>
         </div>
       </details>
     </nav>
   </header>
 
   <main class="help">
-    <h1>Manifests of examples</h1>
-    <p class="lead">
-      A <em>manifest</em> is a YAML file with a list of examples. The demo can list the examples of a manifest, and
-      load the one you choose: it puts the data, schema or query of the example in the editors of its tab, ready to
-      validate, query or convert.
-    </p>
+    <h1 data-i18n="help.manifests-of-examples">Manifests of examples</h1>
+    <p class="lead" data-i18n="help.a-is-a-yaml-file-with">A <em data-slot="em" data-i18n="help.manifest">manifest</em> is a YAML file with a list of examples. The demo shows the list. Choose an
+      example, and the demo puts its inputs in its tab.</p>
 
-    <nav class="toc" aria-label="Contents">
+    <nav class="toc" aria-label="Contents" data-i18n-attr="aria-label:help.contents">
       <ol>
-        <li><a href="#run">Run the examples of a manifest</a></li>
-        <li><a href="#format">The format of a manifest</a>
+        <li><a href="#run" data-i18n="help.run-the-examples-of-a-manifest">Run the examples of a manifest</a></li>
+        <li><a href="#format" data-i18n="help.the-format-of-a-manifest">The format of a manifest</a>
           <ul>
-            <li><a href="#sections">Sections</a></li>
+            <li><a href="#sections" data-i18n="help.sections">Sections</a></li>
           </ul>
         </li>
-        <li><a href="#examples">Examples of entries</a>
+        <li><a href="#examples" data-i18n="help.examples-of-entries">Examples of entries</a>
           <ol>
-            <li><a href="#example-shex">Validate with ShEx</a></li>
-            <li><a href="#example-shacl">Validate with SHACL</a></li>
-            <li><a href="#example-pgschema">Validate a property graph with PGSchema</a></li>
-            <li><a href="#example-dctap">Validate with a DCTAP profile</a></li>
-            <li><a href="#example-data">Load data</a></li>
-            <li><a href="#example-query">Run a SPARQL query</a></li>
+            <li><a href="#example-shex" data-i18n="help.validate-with-shex">Validate with ShEx</a></li>
+            <li><a href="#example-shacl" data-i18n="help.validate-with-shacl">Validate with SHACL</a></li>
+            <li><a href="#example-pgschema" data-i18n="help.validate-a-property-graph-with-pgschema">Validate a property graph with PGSchema</a></li>
+            <li><a href="#example-dctap" data-i18n="help.validate-with-a-dctap-profile">Validate with a DCTAP profile</a></li>
+            <li><a href="#example-data" data-i18n="help.load-data">Load data</a></li>
+            <li><a href="#example-query" data-i18n="help.run-a-sparql-query">Run a SPARQL query</a></li>
           </ol>
         </li>
-        <li><a href="#keys">All the keys</a></li>
-        <li><a href="#defaults">How the tab and the formats are chosen</a></li>
-        <li><a href="#unsupported">Examples that can't be run</a></li>
-        <li><a href="#shexjs">Manifests of shex.js</a></li>
+        <li><a href="#keys" data-i18n="help.all-the-keys">All the keys</a></li>
+        <li><a href="#defaults" data-i18n="help.how-the-tab-and-the-formats">How the tab and the formats are chosen</a></li>
+        <li><a href="#unsupported" data-i18n="help.examples-that-cannot-run">Examples that cannot run</a></li>
+        <li><a href="#shexjs" data-i18n="help.manifests-of-shex-js">Manifests of shex.js</a></li>
       </ol>
     </nav>
 
     <section id="run">
-      <h2>Run the examples of a manifest</h2>
+      <h2 data-i18n="help.run-the-examples-of-a-manifest">Run the examples of a manifest</h2>
       <ol>
         <li>
-          <p>Open the demo with the URL of the manifest in <code>manifestURL</code>:</p>
+          <p data-i18n="help.open-the-demo-with-the-url">Open the demo with the URL of the manifest in <code data-slot="code">manifestURL</code>:</p>
           <pre><code>https://rudof-project.github.io/web-demo/?manifestURL=https://example.org/my-examples.yaml</code></pre>
-          <p>The URL can be relative to the page, for example <code>?manifestURL=examples.yml</code> for a manifest
+          <p data-i18n="help.the-url-can-be-relative-to">The URL can be relative to the page, for example <code data-slot="code">?manifestURL=examples.yml</code> for a manifest
             next to the demo. Try the
             <a
-              href="./?manifestURL=https://raw.githubusercontent.com/validatingrdf/Tutorial/refs/heads/master/ISWC_2026/manifest.yml">manifest
+              href="./?manifestURL=https://raw.githubusercontent.com/validatingrdf/Tutorial/refs/heads/master/ISWC_2026/manifest.yml" data-slot="link" data-i18n="help.manifest-of-the-iswc-2026-tutorial">manifest
               of the ISWC 2026 tutorial</a>.
           </p>
         </li>
         <li>
-          <p>Above the tabs, the demo shows <strong>Examples from</strong> the manifest, and a list of its examples.
-            Each example is named by its <code>comment</code> (or its <code>dataLabel</code>), and the examples are
-            grouped by <code>schemaLabel</code>. ✓ and ✗ mark the examples whose <code>status</code> is
-            <code>conformant</code> or <code>nonconformant</code>.
+          <p data-i18n="help.above-the-tabs-the-demo-shows">Above the tabs, the demo shows <strong data-slot="strong" data-i18n="help.examples-from">Examples from</strong> the manifest, and a list of its examples.
+            Each example is named by its <code data-slot="code">comment</code> (or its <code data-slot="code2">dataLabel</code>), and the examples are
+            grouped by <code data-slot="code3">schemaLabel</code>. ✓ and ✗ mark the examples whose <code data-slot="code4">status</code> is
+            <code data-slot="code5">conformant</code> or <code data-slot="code6">nonconformant</code>.
           </p>
         </li>
         <li>
-          <p>Choose an example. The demo opens the tab of its <a href="#key-action"><code>action</code></a> and puts
+          <p data-i18n="help.choose-an-example-the-demo-opens">Choose an example. The demo opens the tab of its <a href="#key-action" data-slot="link"><code>action</code></a> and puts
             its inputs in the editors:</p>
           <ul>
-            <li><strong>validate</strong>: the Validate tab of its engine (ShEx, SHACL, DCTAP or PGSchema). Press
-              <strong>Validate</strong> to validate it: the verdict says whether the result is the one of its
-              <code>status</code> (“as the manifest expects”).
+            <li data-i18n="help.the-validate-tab-of-its-engine"><strong data-slot="strong" data-i18n="help.validate">validate</strong>: the Validate tab of its engine (ShEx, SHACL, DCTAP or PGSchema). Press
+              <strong data-slot="strong2" data-i18n="help.validate-2">Validate</strong> to validate it: the verdict says whether the result is the one of its
+              <code data-slot="code">status</code> (“as the manifest expects”).
             </li>
-            <li><strong>query</strong>: the SPARQL tab. Press <strong>Run query</strong> to run the query.</li>
-            <li><strong>data</strong>: the RDF or Property graph tab of the Data section. Press
-              <strong>Convert</strong> to convert the data.
+            <li data-i18n="help.the-sparql-tab-press-to-run"><strong data-slot="strong" data-i18n="help.query">query</strong>: the SPARQL tab. Press <strong data-slot="strong2" data-i18n="help.run-query">Run query</strong> to run the query.</li>
+            <li data-i18n="help.the-rdf-or-property-graph-tab"><strong data-slot="strong" data-i18n="help.data">data</strong>: the RDF or Property graph tab of the Data section. Press
+              <strong data-slot="strong2" data-i18n="help.convert">Convert</strong> to convert the data.
             </li>
-            <li><strong>schema</strong>: the Schema tab, with the language and the format of the schema. Choose what
-              to convert it to, and press <strong>Convert</strong>.</li>
-            <li><strong>generate</strong>: the Generate tab, with the schema and the configuration of the generator.
-              Press <strong>Generate</strong> to generate data from the schema.</li>
+            <li data-i18n="help.the-schema-tab-with-the-language"><strong data-slot="strong" data-i18n="help.schema">schema</strong>: the Schema tab, with the language and the format of the schema. Choose what
+              to convert it to, and press <strong data-slot="strong2" data-i18n="help.convert">Convert</strong>.</li>
+            <li data-i18n="help.the-generate-tab-with-the-schema"><strong data-slot="strong" data-i18n="help.generate">generate</strong>: the Generate tab, with the schema and the configuration of the generator.
+              Press <strong data-slot="strong2" data-i18n="help.generate-2">Generate</strong> to generate data from the schema.</li>
           </ul>
-          <p>Below the list, the demo shows what the example expects and its comment.</p>
+          <p data-i18n="help.below-the-list-the-demo-shows">Below the list, the demo shows what the example expects and its comment.</p>
         </li>
         <li>
-          <p>You can change the inputs and run them again. The verdict compares the result with the
-            <code>status</code> only while the inputs are those of the example.
+          <p data-i18n="help.you-can-change-the-inputs-and">You can change the inputs and run them again. The verdict compares the result with the
+            <code data-slot="code">status</code> only while the inputs are those of the example.
           </p>
         </li>
       </ol>
-      <p>When you choose an example, the URL of the page gets <code>&amp;example=&lt;n&gt;</code> (the n-th example,
-        from 1) and the inputs of the tab, so it is a permalink of the example as it is now. To start again from the
-        list, use <strong>Reload the examples</strong>, at the right of the list: it opens the page with only
-        <code>?manifestURL=…</code>. A URL with <code>?manifestURL=…&amp;example=3</code> and no inputs loads the third
-        example when the page opens.
-      </p>
-      <p class="note">The browser reads the manifest and the files of its examples, so their server must allow other
-        sites to read them (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS">CORS</a>). GitHub Pages and
-        <code>raw.githubusercontent.com</code> do. If a manifest can't be read, the demo says why below the list.
+      <p data-i18n="help.when-you-choose-an-example-the">When you choose an example, the URL of the page gets <code data-slot="code">&amp;example=&lt;n&gt;</code> (the n-th example, from 1) and the inputs of the tab. So it is a permalink of the example. To start again from the list, use <strong data-slot="strong" data-i18n="help.reload-the-examples">Reload the examples</strong>, at the right of the list. It opens the page with only <code data-slot="code2">?manifestURL=…</code>. A URL with <code data-slot="code3">?manifestURL=…&amp;example=3</code> and no inputs loads the third example.</p>
+      <p class="note" data-i18n="help.the-browser-reads-the-manifest-and">The browser reads the manifest and the files of its examples, so their server must allow other
+        sites to read them (<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS" data-slot="link" data-i18n="help.cors">CORS</a>). GitHub Pages and
+        <code data-slot="code">raw.githubusercontent.com</code> do. If a manifest cannot be read, the demo says why below the list.
       </p>
     </section>
 
     <section id="format">
-      <h2>The format of a manifest</h2>
-      <p>A manifest is a YAML list. Each item of the list is an example: a map of keys and values. Each input of an
-        example (its data, schema, shape map, type map or query) is given either as text, with the name of the input,
-        or as the URL of a file, with the name and <code>URL</code>:</p>
+      <h2 data-i18n="help.the-format-of-a-manifest">The format of a manifest</h2>
+      <p data-i18n="help.a-manifest-is-a-yaml-list">A manifest is a YAML list. Each item of the list is an example: a map of keys and values. Each input of an example is text, with the name of the input. Or it is the URL of a file, with the name and <code data-slot="code">URL</code>:</p>
       <pre><code>- data: |                  # the data, as text…
     PREFIX : &lt;http://example.org/&gt;
     :alice :name "Alice" .
 - dataURL: data/alice.ttl  # …or the URL of a file with the data</code></pre>
-      <p>URLs are relative to the URL of the manifest. Use <code>|</code> for text of several lines, and quotes for
-        text with a <code>:</code> followed by a space, or that starts with <code>@</code>, <code>[</code> or
-        <code>{</code> (for example <code>queryMap: ":alice@:Person"</code>).
-      </p>
-      <p>Every key is optional. Without <code>action</code>, an example is a validation, as in the manifests of shex.js,
-        and without <code>validationEngine</code> the demo chooses the engine from the inputs
-        (<a href="#defaults">see below</a>).</p>
+      <p data-i18n="help.urls-are-relative-to-the-url">URLs are relative to the URL of the manifest. Use <code data-slot="code">|</code> for text of several lines. Use quotes for text with <code data-slot="code2">:</code> and a space, or that starts with <code data-slot="code3">@</code>, <code data-slot="code4">[</code> or <code data-slot="code5">{</code>. For example: <code data-slot="code6">queryMap: ":alice@:Person"</code>.</p>
+      <p data-i18n="help.every-key-is-optional-without-an">Every key is optional. Without <code data-slot="code">action</code>, an example is a validation, as in the manifests of shex.js,
+        and without <code data-slot="code2">validationEngine</code> the demo chooses the engine from the inputs
+        (<a href="#defaults" data-slot="link" data-i18n="help.see-below">see below</a>).</p>
 
-      <h3 id="sections">Sections</h3>
-      <p>A manifest can put its examples in sections, which can have sections too. A section is an item with
-        <code>section</code> (its title), an optional <code>comment</code> (more about it) and <code>examples</code>:
+      <h3 id="sections" data-i18n="help.sections">Sections</h3>
+      <p data-i18n="help.a-manifest-can-put-its-examples">A manifest can put its examples in sections, which can have sections too. A section is an item with
+        <code data-slot="code">section</code> (its title), an optional <code data-slot="code2">comment</code> (more about it) and <code data-slot="code3">examples</code>:
         a list of examples and sections. A manifest can have examples out of sections too, and a manifest without
-        sections is a list of examples, as before. A section can have an <code>id</code>, which names it: the
-        examples of the Generate tab are the sections of <a href="#example-generate">its manifest</a>.</p>
+        sections is a list of examples, as before. A section can have an <code data-slot="code4">id</code>, which names it: the
+        examples of the Generate tab are the sections of <a href="#example-generate" data-slot="link" data-i18n="help.its-manifest">its manifest</a>.</p>
       <pre><code>- section: Knowledge Graphs
   comment: Examples about Knowledge Graphs
   examples:
@@ -214,18 +208,18 @@
 - comment: An example out of the sections
   dataURL: ex02.ttl
   action: data</code></pre>
-      <p>The demo shows the titles of the sections, with the number of their examples, closed. A click on a title
+      <p data-i18n="help.the-demo-shows-the-titles-of">The demo shows the titles of the sections, with the number of their examples, closed. A click on a title
         opens the section (its comment, then its examples and its sections), and another click closes it.
-        <strong>Open all the sections</strong> and <strong>Close all the sections</strong> do it for all of them. The
-        examples are numbered in the order of the manifest, in their sections too: <code>&amp;example=4</code> is the
+        <strong data-slot="strong" data-i18n="help.open-all-the-sections">Open all the sections</strong> and <strong data-slot="strong2" data-i18n="help.close-all-the-sections">Close all the sections</strong> do it for all of them. The
+        examples are numbered in the order of the manifest, in their sections too: <code data-slot="code">&amp;example=4</code> is the
         fourth example of the manifest, and the demo opens its sections.</p>
     </section>
 
     <section id="examples">
-      <h2>Examples of entries</h2>
+      <h2 data-i18n="help.examples-of-entries">Examples of entries</h2>
 
-      <h3 id="example-shex">Validate with ShEx</h3>
-      <p>ShEx needs a schema, data, and a shape map (<code>queryMap</code>) that says which nodes to validate with which
+      <h3 id="example-shex" data-i18n="help.validate-with-shex">Validate with ShEx</h3>
+      <p data-i18n="help.shex-needs-a-schema-data-and">ShEx needs a schema, data, and a shape map (<code data-slot="code">queryMap</code>) that says which nodes to validate with which
         shapes.</p>
       <pre class="manifest-example"><code>- schemaLabel: Person
   schema: |
@@ -240,15 +234,15 @@
   status: conformant
   comment: Alice has a name, so she is a Person</code></pre>
 
-      <p id="shex-imports">A ShEx schema can import other schemas (<code>IMPORT &lt;iri&gt;</code>). The demo gets them in
+      <p id="shex-imports" data-i18n="help.a-shex-schema-can-import-other">A ShEx schema can import other schemas (<code data-slot="code">IMPORT &lt;iri&gt;</code>). The demo gets them in
         Chrome and Edge 137 or later; their servers must allow other sites to read them (CORS). Relative imports
-        (<code>IMPORT &lt;book.shex&gt;</code>) are relative to the file of the schema (<code>schemaURL</code>).</p>
+        (<code data-slot="code2">IMPORT &lt;book.shex&gt;</code>) are relative to the file of the schema (<code data-slot="code3">schemaURL</code>).</p>
 
-      <h3 id="example-shacl">Validate with SHACL</h3>
-      <p>Set <code>validationEngine: shacl</code>. The schema is the shapes graph, in an RDF format
-        (<code>schemaFormat</code>, Turtle by default). Without a schema, the shapes are taken from the data. SHACL has
-        no shape map: the shapes say which nodes they apply to (<code>sh:targetClass</code>,
-        <code>sh:targetNode</code>…).</p>
+      <h3 id="example-shacl" data-i18n="help.validate-with-shacl">Validate with SHACL</h3>
+      <p data-i18n="help.set-the-schema-is-the-shapes">Set <code data-slot="code">validationEngine: shacl</code>. The schema is the shapes graph, in an RDF format
+        (<code data-slot="code2">schemaFormat</code>, Turtle by default). Without a schema, the shapes are taken from the data. SHACL has
+        no shape map: the shapes say which nodes they apply to (<code data-slot="code3">sh:targetClass</code>,
+        <code data-slot="code4">sh:targetNode</code>…).</p>
       <pre class="manifest-example"><code>- schemaLabel: Person (SHACL)
   validationEngine: shacl
   schema: |
@@ -263,10 +257,10 @@
     :bob a :Person .
   status: nonconformant
   comment: A Person needs a name</code></pre>
-      <p id="example-shacl-targets">The targets can also be given apart from the shapes, with <code>targets</code> (or
-        <code>targetsURL</code>, a file) and <code>targetsFormat</code> (Turtle by default). They are RDF triples,
+      <p id="example-shacl-targets" data-i18n="help.the-targets-can-also-be-given">The targets can also be given apart from the shapes, with <code data-slot="code">targets</code> (or
+        <code data-slot="code2">targetsURL</code>, a file) and <code data-slot="code3">targetsFormat</code> (Turtle by default). They are RDF triples,
         merged
-        with the shapes graph before the validation, as the <b>Target declarations</b> of the SHACL tab:
+        with the shapes graph before the validation, as the <b data-slot="strong" data-i18n="help.target-declarations">Target declarations</b> of the SHACL tab:
       </p>
       <pre class="manifest-example"><code>- schemaLabel: Person (SHACL), with the targets apart
   validationEngine: shacl
@@ -278,15 +272,10 @@
   targetsFormat: turtle
   dataURL: people.ttl
   comment: Bob, validated with the shapes of person-shapes.ttl</code></pre>
-      <p>Without <code>validationEngine</code>, an example is also validated with SHACL when its schema is in an RDF
-        format (a <code>schemaFormat</code> such as <code>turtle</code>, or a file such as <code>shapes.ttl</code>) and
-        it has no <code>queryMap</code>, or when it gives its schema as <code>shapes</code> or
-        <code>shapesURL</code>. Writing <code>validationEngine: shacl</code> makes it clear.
-      </p>
+      <p data-i18n="help.without-an-example-is-also-validated">Without <code data-slot="code">validationEngine</code>, SHACL also validates an example in these cases. Its schema is in an RDF format (a <code data-slot="code2">schemaFormat</code> such as <code data-slot="code3">turtle</code>, or a file such as <code data-slot="code4">shapes.ttl</code>) and it has no <code data-slot="code5">queryMap</code>. Or it gives its schema as <code data-slot="code6">shapes</code> or <code data-slot="code7">shapesURL</code>. Write <code data-slot="code8">validationEngine: shacl</code> to make it clear.</p>
 
-      <h3 id="example-pgschema">Validate a property graph with PGSchema</h3>
-      <p>The data is a property graph in YARS-PG (<code>dataFormat: yars-pg</code>), the schema is in PGSchemaC, and
-        the type map (<code>typeMap</code>) says which type each node or edge should have.</p>
+      <h3 id="example-pgschema" data-i18n="help.validate-a-property-graph-with-pgschema">Validate a property graph with PGSchema</h3>
+      <p data-i18n="help.the-data-is-a-property-graph">The data is a property graph in YARS-PG (<code data-slot="code">dataFormat: yars-pg</code>). The schema is in PGSchemaC. The type map (<code data-slot="code2">typeMap</code>) says which type each node or edge has.</p>
       <pre class="manifest-example"><code>- schemaLabel: Person (PGSchema)
   validationEngine: pgschema
   schema: |
@@ -299,20 +288,15 @@
   status: conformant
   comment: A person in a property graph</code></pre>
 
-      <h3 id="example-dctap">Validate with a DCTAP profile</h3>
-      <p>A <a href="https://www.dublincore.org/specifications/dctap/">DCTAP</a> profile is a table in CSV. Its language
-        is <code>schemaLanguage: dctap</code>, which a CSV schema (<code>schemaFormat: csv</code>, or a
-        <code>.csv</code> file) has without saying it. The DCTAP tab converts the profile to ShEx and validates the data
-        with it, for the shape map (<code>queryMap</code>): <code>validationEngine</code> is <code>shex</code> by
-        default. With <code>validationEngine: shacl</code>, the tab converts the profile to SHACL, and the shape map
+      <h3 id="example-dctap" data-i18n="help.validate-with-a-dctap-profile">Validate with a DCTAP profile</h3>
+      <p data-i18n="help.a-profile-is-a-table-in">A <a href="https://www.dublincore.org/specifications/dctap/" data-slot="link">DCTAP</a> profile is a table in CSV. Its language
+        is <code data-slot="code">schemaLanguage: dctap</code>, which a CSV schema (<code data-slot="code2">schemaFormat: csv</code>, or a
+        <code data-slot="code3">.csv</code> file) has without saying it. The DCTAP tab converts the profile to ShEx and validates the data
+        with it, for the shape map (<code data-slot="code4">queryMap</code>): <code data-slot="code5">validationEngine</code> is <code data-slot="code6">shex</code> by
+        default. With <code data-slot="code7">validationEngine: shacl</code>, the tab converts the profile to SHACL, and the shape map
         gives the targets of the shapes.
       </p>
-      <p>The names of the profile are prefixed names (<code>foaf:name</code>) or names without prefix
-        (<code>Person</code>), so the example gives the prefixes of the profile in <code>prefixes</code> (or
-        <code>prefixesURL</code>), as Turtle declarations: <code>PREFIX</code>, and <code>BASE</code> for the names
-        without
-        prefix. The values of picklists are separated by spaces, unless <code>picklistSeparator: "|"</code>.
-      </p>
+      <p data-i18n="help.the-names-of-the-profile-are">The names of the profile are prefixed names (<code data-slot="code">foaf:name</code>) or names without prefix (<code data-slot="code2">Person</code>). The example gives the prefixes in <code data-slot="code3">prefixes</code> (or <code data-slot="code4">prefixesURL</code>), as Turtle declarations. For example <code data-slot="code5">PREFIX</code>, and <code data-slot="code6">BASE</code> for the names without prefix. Spaces separate the values of picklists, unless <code data-slot="code7">picklistSeparator: "|"</code>.</p>
       <pre class="manifest-example"><code>- schemaLabel: Person (DCTAP)
   schemaLanguage: dctap
   validationEngine: shex
@@ -340,9 +324,9 @@
   queryMap: ":bob@:Person"
   comment: The same, with files (the .csv file makes it DCTAP)</code></pre>
 
-      <h3 id="example-data">Load data</h3>
-      <p><code>action: data</code> puts the data in the Data section, to convert it to other formats: RDF data in the
-        RDF tab, property graphs (<code>dataFormat: yars-pg</code>) in the Property graph tab.</p>
+      <h3 id="example-data" data-i18n="help.load-data">Load data</h3>
+      <p data-i18n="help.puts-the-data-in-the-data"><code data-slot="code">action: data</code> puts the data in the Data section, to convert it to other formats: RDF data in the
+        RDF tab, property graphs (<code data-slot="code2">dataFormat: yars-pg</code>) in the Property graph tab.</p>
       <pre class="manifest-example"><code>- action: data
   dataFormat: turtle
   data: |
@@ -357,9 +341,9 @@
     (n1) - ({knows}) -&gt; (n2)
   comment: Alice knows Bob, as a property graph</code></pre>
 
-      <h3 id="example-query">Run a SPARQL query</h3>
-      <p><code>action: query</code> puts the query in the SPARQL tab, with the data it runs on, or with an
-        <code>endpoint</code>: then the query runs on the endpoint (which must allow other sites to query it, as
+      <h3 id="example-query" data-i18n="help.run-a-sparql-query">Run a SPARQL query</h3>
+      <p data-i18n="help.puts-the-query-in-the-sparql"><code data-slot="code">action: query</code> puts the query in the SPARQL tab, with the data it runs on, or with an
+        <code data-slot="code2">endpoint</code>: then the query runs on the endpoint (which must allow other sites to query it, as
         Wikidata does), and the example needs no data.
       </p>
       <pre class="manifest-example"><code>- action: query
@@ -380,10 +364,10 @@
     SELECT ?occupation WHERE { wd:Q80 wdt:P106 ?occupation }
   comment: The occupations of Tim Berners-Lee, in Wikidata</code></pre>
 
-      <h3 id="example-endpoint">Validate the data of an endpoint</h3>
-      <p>A validation with ShEx, SHACL or DCTAP can run on the data of a SPARQL endpoint, given by
-        <code>endpoint</code>, instead of <code>data</code>: rudof asks the endpoint for the data of each node it
-        validates. The shape map can use the prefixes of the schema (for DCTAP, its <code>prefixes</code>).
+      <h3 id="example-endpoint" data-i18n="help.validate-the-data-of-an-endpoint">Validate the data of an endpoint</h3>
+      <p data-i18n="help.a-validation-with-shex-shacl-or">A validation with ShEx, SHACL or DCTAP can run on the data of a SPARQL endpoint, given by
+        <code data-slot="code">endpoint</code>, instead of <code data-slot="code2">data</code>: rudof asks the endpoint for the data of each node it
+        validates. The shape map can use the prefixes of the schema (for DCTAP, its <code data-slot="code3">prefixes</code>).
       </p>
       <pre class="manifest-example"><code>- endpoint: https://query.wikidata.org/sparql
   schema: |
@@ -394,18 +378,13 @@
   queryMap: "wd:Q80@:Human"
   status: conformant
   comment: Tim Berners-Lee is a human, in Wikidata</code></pre>
-      <p class="note">For this, the demo loads rudof built with endpoints, which needs a browser with JSPI
-        (JavaScript Promise Integration): Chrome or Edge 137 or later. In other browsers, these examples can't be run;
+      <p class="note" data-i18n="help.for-this-the-demo-loads-rudof">For this, the demo loads rudof built with endpoints, which needs a browser with JSPI
+        (JavaScript Promise Integration): Chrome or Edge 137 or later. In other browsers, these examples cannot run;
         queries on endpoints can, as the demo sends them itself. As for queries, the endpoint must allow other sites to
         query it (CORS).</p>
 
-      <h3 id="example-schema">Show a schema</h3>
-      <p><code>action: schema</code> puts the schema in the Schema tab, to convert it to other formats, to other
-        languages, to a UML diagram or to a SPARQL query. The language of the schema is its
-        <code>schemaLanguage</code>; without it, the demo chooses it as for validations
-        (<a href="#defaults">see below</a>). A DCTAP profile can have its <code>prefixes</code> and its
-        <code>picklistSeparator</code>.
-      </p>
+      <h3 id="example-schema" data-i18n="help.show-a-schema">Show a schema</h3>
+      <p data-i18n="help.puts-the-schema-in-the-schema"><code data-slot="code">action: schema</code> puts the schema in the Schema tab. There you convert it to other formats, other languages, a UML diagram or a SPARQL query. The language of the schema is its <code data-slot="code2">schemaLanguage</code>. Without it, the demo chooses it as for validations (<a href="#defaults" data-slot="link" data-i18n="help.see-below">see below</a>). A DCTAP profile can have its <code data-slot="code3">prefixes</code> and its <code data-slot="code4">picklistSeparator</code>.</p>
       <pre class="manifest-example"><code>- action: schema
   schemaLanguage: shex
   schemaFormat: shexc
@@ -423,17 +402,8 @@
     PREFIX : &lt;http://example.org/&gt;
   comment: The same people, in a DCTAP profile</code></pre>
 
-      <h3 id="example-generate">Generate data</h3>
-      <p><code>action: generate</code> puts the schema in the Generate tab, which generates synthetic data from it
-        with rudof. An example can have its schema in each of the languages of the tab, with
-        <code>shacl</code> (or <code>shaclURL</code>), <code>shex</code> (or <code>shexURL</code>) and
-        <code>pgschema</code> (or <code>pgschemaURL</code>), or one schema, with <code>schema</code> (or
-        <code>schemaURL</code>) and its <code>schemaLanguage</code>. It opens in its <code>schemaLanguage</code>
-        (SHACL by default), and the other languages of the tab show its schema in them: the data can be validated
-        with all of them. <code>config</code> (or <code>configURL</code>) is the configuration of the generator
-        (TOML, <code>version = 2</code> by default), <code>entities</code> and <code>seed</code> how many entities
-        and the random seed, and <code>kind</code> the kind of data, which the tab names with the comment of the
-        example.</p>
+      <h3 id="example-generate" data-i18n="help.generate-data">Generate data</h3>
+      <p data-i18n="help.puts-the-schema-in-the-generate"><code data-slot="code">action: generate</code> puts the schema in the Generate tab, which generates synthetic data from it. An example can have a schema in each language of the tab: <code data-slot="code2">shacl</code> (or <code data-slot="code3">shaclURL</code>), <code data-slot="code4">shex</code> (or <code data-slot="code5">shexURL</code>) and <code data-slot="code6">pgschema</code> (or <code data-slot="code7">pgschemaURL</code>). Or it has one schema, with <code data-slot="code8">schema</code> (or <code data-slot="code9">schemaURL</code>) and its <code data-slot="code10">schemaLanguage</code>. It opens in its <code data-slot="code11">schemaLanguage</code> (SHACL by default). <code data-slot="code12">config</code> (or <code data-slot="code13">configURL</code>) is the configuration of the generator (TOML, <code data-slot="code14">version = 2</code> by default). <code data-slot="code15">entities</code> is the number of entities, <code data-slot="code16">seed</code> the random seed, and <code data-slot="code17">kind</code> the kind of data.</p>
       <pre class="manifest-example"><code>- action: generate
   schemaLanguage: shex
   shex: |
@@ -448,191 +418,191 @@
   entities: 20
   seed: 1
   comment: People, 20% of them with an error</code></pre>
-      <p>The examples of the Generate tab are in the manifest
-        <a href="examples/generate/manifest.yml"><code>examples/generate/manifest.yml</code></a>, which the
-        <strong>Examples</strong> menu opens (<strong>Generate examples</strong>): a section for each example (with
-        its <code>id</code>), and an entry for each kind of data.</p>
+      <p data-i18n="help.the-examples-of-the-generate-tab">The examples of the Generate tab are in the manifest
+        <a href="examples/generate/manifest.yml" data-slot="link"><code>examples/generate/manifest.yml</code></a>, which the
+        <strong data-slot="strong" data-i18n="help.examples">Examples</strong> menu opens (<strong data-slot="strong2" data-i18n="help.generate-examples">Generate examples</strong>): a section for each example (with
+        its <code data-slot="code">id</code>), and an entry for each kind of data.</p>
     </section>
 
     <section id="keys">
-      <h2>All the keys</h2>
-      <p>The names of the keys are case-sensitive; their values (actions, engines and formats) are not.</p>
+      <h2 data-i18n="help.all-the-keys">All the keys</h2>
+      <p data-i18n="help.the-names-of-the-keys-are">The names of the keys are case-sensitive; their values (actions, engines and formats) are not.</p>
 
-      <h3>What the example is</h3>
+      <h3 data-i18n="help.what-the-example-is">What the example is</h3>
       <div class="table-wrap">
         <table class="keys">
           <thead>
             <tr>
-              <th>Key</th>
-              <th>Values</th>
-              <th>Default</th>
+              <th data-i18n="help.key">Key</th>
+              <th data-i18n="help.values">Values</th>
+              <th data-i18n="help.default">Default</th>
             </tr>
           </thead>
           <tbody>
             <tr id="key-action">
               <td><code>action</code></td>
-              <td><code>validate</code>: validate the data with a schema;<br><code>data</code>: load the
-                data;<br><code>query</code>: run a query on the data or on an endpoint;<br><code>schema</code>: show the
-                schema in the Schema tab, to convert it;<br><code>generate</code>: generate data from the schema, in the
-                Generate tab</td>
+              <td><code>validate</code><span data-i18n="help.validate-the-data-with-a-schema">: validate the data with a schema;</span><br><code>data</code><span data-i18n="help.load-the-data">: load the
+                data;</span><br><code>query</code><span data-i18n="help.run-a-query-on-the-data">: run a query on the data or on an endpoint;</span><br><code>schema</code><span data-i18n="help.show-the-schema-in-the-schema">: show the
+                schema in the Schema tab, to convert it;</span><br><code>generate</code><span data-i18n="help.generate-data-from-the-schema-in">: generate data from the schema, in the
+                Generate tab</span></td>
               <td><code>validate</code></td>
             </tr>
             <tr>
               <td><code>validationEngine</code></td>
-              <td><code>shex</code>, <code>shacl</code> or <code>pgschema</code>, for <code>action: validate</code>.
-                <code>type</code> (of shex.js) is read as <code>validationEngine</code> too.</td>
-              <td>The engine of the <code>schemaLanguage</code>, or from the inputs (<a href="#defaults">see below</a>);
-                <code>shex</code> in the end</td>
+              <td data-i18n="help.or-for-of-shex-js-is"><code data-slot="code">shex</code>, <code data-slot="code2">shacl</code> or <code data-slot="code3">pgschema</code>, for <code data-slot="code4">action: validate</code>.
+                <code data-slot="code5">type</code> (of shex.js) is read as <code data-slot="code6">validationEngine</code> too.</td>
+              <td data-i18n="help.the-engine-of-the-or-from">The engine of the <code data-slot="code">schemaLanguage</code>, or from the inputs (<a href="#defaults" data-slot="link" data-i18n="help.see-below">see below</a>);
+                <code data-slot="code2">shex</code> in the end</td>
             </tr>
             <tr>
               <td><code>schemaLanguage</code></td>
-              <td>The language of the schema: <code>shex</code>, <code>shacl</code>, <code>pgschema</code> or
-                <code>dctap</code>. <code>schemaEngine</code> is another name of this key. A <code>dctap</code> schema
+              <td data-i18n="help.the-language-of-the-schema-or">The language of the schema: <code data-slot="code">shex</code>, <code data-slot="code2">shacl</code>, <code data-slot="code3">pgschema</code> or
+                <code data-slot="code4">dctap</code>. <code data-slot="code5">schemaEngine</code> is another name of this key. A <code data-slot="code6">dctap</code> schema
                 is
-                validated with <code>shex</code> or <code>shacl</code>; the others with their own engine.
+                validated with <code data-slot="code7">shex</code> or <code data-slot="code8">shacl</code>; the others with their own engine.
               </td>
-              <td><code>dctap</code> for a CSV schema; else the language of the <code>validationEngine</code></td>
+              <td data-i18n="help.for-a-csv-schema-else-the"><code data-slot="code">dctap</code> for a CSV schema; else the language of the <code data-slot="code2">validationEngine</code></td>
             </tr>
             <tr>
               <td><code>queryEngine</code></td>
-              <td><code>sparql</code>, for <code>action: query</code></td>
+              <td data-i18n="help.for"><code data-slot="code">sparql</code>, for <code data-slot="code2">action: query</code></td>
               <td><code>sparql</code></td>
             </tr>
             <tr>
               <td><code>status</code></td>
-              <td><code>conformant</code> or <code>nonconformant</code>: the result the validation should have</td>
-              <td>None</td>
+              <td data-i18n="help.or-the-result-the-validation-should"><code data-slot="code">conformant</code> or <code data-slot="code2">nonconformant</code>: the result the validation should have</td>
+              <td data-i18n="help.none">None</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3>Its inputs</h3>
-      <p>Each input is text, or the URL of a file with the input (the key with <code>URL</code>).</p>
+      <h3 data-i18n="help.its-inputs">Its inputs</h3>
+      <p data-i18n="help.each-input-is-text-or-the">Each input is text, or the URL of a file with the input (the key with <code data-slot="code">URL</code>).</p>
       <div class="table-wrap">
         <table class="keys">
           <thead>
             <tr>
-              <th>Key</th>
-              <th>What it is</th>
-              <th>Used by</th>
+              <th data-i18n="help.key">Key</th>
+              <th data-i18n="help.what-it-is">What it is</th>
+              <th data-i18n="help.used-by">Used by</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><code>data</code>, <code>dataURL</code></td>
-              <td>The data: RDF, or a property graph in YARS-PG</td>
-              <td>All the actions. Optional with an <code>endpoint</code></td>
+              <td><code data-slot="code">data</code>, <code data-slot="code2">dataURL</code></td>
+              <td data-i18n="help.the-data-rdf-or-a-property">The data: RDF, or a property graph in YARS-PG</td>
+              <td data-i18n="help.all-the-actions-optional-with-an">All the actions. Optional with an <code data-slot="code">endpoint</code></td>
             </tr>
             <tr>
-              <td><code>schema</code>, <code>schemaURL</code></td>
-              <td>The schema: ShEx, SHACL shapes (also <code>shapes</code>, <code>shapesURL</code>) or PGSchemaC</td>
-              <td><code>validate</code>; optional for SHACL, which takes the shapes from the data without it</td>
+              <td><code data-slot="code">schema</code>, <code data-slot="code2">schemaURL</code></td>
+              <td data-i18n="help.the-schema-shex-shacl-shapes-also">The schema: ShEx, SHACL shapes (also <code data-slot="code">shapes</code>, <code data-slot="code2">shapesURL</code>) or PGSchemaC</td>
+              <td data-i18n="help.optional-for-shacl-which-takes-the"><code data-slot="code">validate</code>; optional for SHACL, which takes the shapes from the data without it</td>
             </tr>
             <tr>
-              <td><code>targets</code>, <code>targetsURL</code></td>
-              <td>Target declarations of SHACL in RDF, such as <code>:PersonShape sh:targetNode :alice .</code>: they
+              <td><code data-slot="code">targets</code>, <code data-slot="code2">targetsURL</code></td>
+              <td data-i18n="help.target-declarations-of-shacl-in-rdf">Target declarations of SHACL in RDF, such as <code data-slot="code">:PersonShape sh:targetNode :alice .</code>: they
                 are merged with the shapes graph (or with the shapes of the data) before the validation
-                (<a href="#example-shacl-targets">see above</a>)</td>
-              <td>Optional, <code>validate</code> with SHACL</td>
+                (<a href="#example-shacl-targets" data-slot="link" data-i18n="help.see-above">see above</a>)</td>
+              <td data-i18n="help.optional-with-shacl">Optional, <code data-slot="code">validate</code> with SHACL</td>
             </tr>
             <tr>
-              <td><code>queryMap</code>, <code>queryMapURL</code></td>
-              <td>The shape map of ShEx: which nodes to validate with which shapes, such as
-                <code>":alice@:Person"</code> or <code>"{FOCUS a :Person}@:Person"</code>
+              <td><code data-slot="code">queryMap</code>, <code data-slot="code2">queryMapURL</code></td>
+              <td data-i18n="help.the-shape-map-of-shex-which">The shape map of ShEx: which nodes to validate with which shapes, such as
+                <code data-slot="code">":alice@:Person"</code> or <code data-slot="code2">"{FOCUS a :Person}@:Person"</code>
               </td>
-              <td><code>validate</code> with ShEx</td>
+              <td data-i18n="help.with-shex"><code data-slot="code">validate</code> with ShEx</td>
             </tr>
             <tr>
-              <td><code>typeMap</code>, <code>typeMapURL</code></td>
-              <td>The type map of PGSchema: which type each node or edge should have, such as
-                <code>"n1: PersonType, e1: KnowsType"</code> (<code>queryMap</code> is read as the type map too)
+              <td><code data-slot="code">typeMap</code>, <code data-slot="code2">typeMapURL</code></td>
+              <td data-i18n="help.the-type-map-of-pgschema-which">The type map of PGSchema: which type each node or edge should have, such as
+                <code data-slot="code">"n1: PersonType, e1: KnowsType"</code> (<code data-slot="code2">queryMap</code> is read as the type map too)
               </td>
-              <td><code>validate</code> with PGSchema</td>
+              <td data-i18n="help.with-pgschema"><code data-slot="code">validate</code> with PGSchema</td>
             </tr>
             <tr>
-              <td><code>query</code>, <code>queryURL</code></td>
-              <td>The SPARQL query</td>
+              <td><code data-slot="code">query</code>, <code data-slot="code2">queryURL</code></td>
+              <td data-i18n="help.the-sparql-query">The SPARQL query</td>
               <td><code>query</code></td>
             </tr>
             <tr>
               <td><code>endpoint</code></td>
-              <td>The URL of a SPARQL endpoint: the query or the validation runs on it, instead of the data
-                (<a href="#example-endpoint">see above</a>)</td>
-              <td><code>query</code>, and <code>validate</code> with ShEx, SHACL or DCTAP</td>
+              <td data-i18n="help.the-url-of-a-sparql-endpoint">The URL of a SPARQL endpoint: the query or the validation runs on it, instead of the data
+                (<a href="#example-endpoint" data-slot="link" data-i18n="help.see-above">see above</a>)</td>
+              <td data-i18n="help.and-with-shex-shacl-or-dctap"><code data-slot="code">query</code>, and <code data-slot="code2">validate</code> with ShEx, SHACL or DCTAP</td>
             </tr>
             <tr>
-              <td><code>prefixes</code>, <code>prefixesURL</code></td>
-              <td>The prefixes of a DCTAP profile, as Turtle declarations (<code>PREFIX ex: &lt;…&gt;</code>, and
-                <code>BASE &lt;…&gt;</code> for the names without prefix). <code>rdf</code>, <code>rdfs</code>,
-                <code>xsd</code>, <code>sh</code> and <code>dc</code> are always there.
+              <td><code data-slot="code">prefixes</code>, <code data-slot="code2">prefixesURL</code></td>
+              <td data-i18n="help.the-prefixes-of-a-dctap-profile">The prefixes of a DCTAP profile, as Turtle declarations (<code data-slot="code">PREFIX ex: &lt;…&gt;</code>, and
+                <code data-slot="code2">BASE &lt;…&gt;</code> for the names without prefix). <code data-slot="code3">rdf</code>, <code data-slot="code4">rdfs</code>,
+                <code data-slot="code5">xsd</code>, <code data-slot="code6">sh</code> and <code data-slot="code7">dc</code> are always there.
               </td>
-              <td><code>validate</code> with DCTAP</td>
+              <td data-i18n="help.with-dctap"><code data-slot="code">validate</code> with DCTAP</td>
             </tr>
             <tr>
               <td><code>picklistSeparator</code></td>
-              <td>What separates the values of picklists in a DCTAP profile: <code>space</code> (the default, as in
-                DCTAP) or <code>"|"</code> (or <code>bar</code>)</td>
-              <td><code>validate</code> with DCTAP</td>
+              <td data-i18n="help.what-separates-the-values-of-picklists">What separates the values of picklists in a DCTAP profile: <code data-slot="code">space</code> (the default, as in
+                DCTAP) or <code data-slot="code2">"|"</code> (or <code data-slot="code3">bar</code>)</td>
+              <td data-i18n="help.with-dctap"><code data-slot="code">validate</code> with DCTAP</td>
             </tr>
             <tr>
-              <td><code>shacl</code>, <code>shaclURL</code>, <code>shex</code>, <code>shexURL</code>,
-                <code>pgschema</code>, <code>pgschemaURL</code></td>
-              <td>The schema in each language it has</td>
-              <td><code>generate</code> (or <code>schema</code> with its <code>schemaLanguage</code>)</td>
+              <td><code data-slot="code">shacl</code>, <code data-slot="code2">shaclURL</code>, <code data-slot="code3">shex</code>, <code data-slot="code4">shexURL</code>,
+                <code data-slot="code5">pgschema</code>, <code data-slot="code6">pgschemaURL</code></td>
+              <td data-i18n="help.the-schema-in-each-language-it">The schema in each language it has</td>
+              <td data-i18n="help.or-with-its"><code data-slot="code">generate</code> (or <code data-slot="code2">schema</code> with its <code data-slot="code3">schemaLanguage</code>)</td>
             </tr>
             <tr>
-              <td><code>config</code>, <code>configURL</code></td>
-              <td>The configuration of the generator (TOML)</td>
-              <td><code>generate</code>; <code>version = 2</code> by default</td>
+              <td><code data-slot="code">config</code>, <code data-slot="code2">configURL</code></td>
+              <td data-i18n="help.the-configuration-of-the-generator-toml">The configuration of the generator (TOML)</td>
+              <td data-i18n="help.by-default"><code data-slot="code">generate</code>; <code data-slot="code2">version = 2</code> by default</td>
             </tr>
             <tr>
-              <td><code>entities</code>, <code>seed</code>, <code>kind</code></td>
-              <td>How many entities, the random seed, and the kind of data</td>
-              <td><code>generate</code>; optional</td>
+              <td><code data-slot="code">entities</code>, <code data-slot="code2">seed</code>, <code data-slot="code3">kind</code></td>
+              <td data-i18n="help.how-many-entities-the-random-seed">How many entities, the random seed, and the kind of data</td>
+              <td data-i18n="help.optional"><code data-slot="code">generate</code>; optional</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <h3>The formats of the inputs</h3>
+      <h3 data-i18n="help.the-formats-of-the-inputs">The formats of the inputs</h3>
       <div class="table-wrap">
         <table class="keys">
           <thead>
             <tr>
-              <th>Key</th>
-              <th>Values</th>
-              <th>Default</th>
+              <th data-i18n="help.key">Key</th>
+              <th data-i18n="help.values">Values</th>
+              <th data-i18n="help.default">Default</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>dataFormat</code></td>
-              <td>RDF: <code>turtle</code>, <code>ntriples</code>, <code>rdfxml</code>, <code>jsonld</code>,
-                <code>trig</code>, <code>n3</code>, <code>nquads</code>;<br>HTML: <code>html</code> (a file
-                <code>.html</code> or <code>.htm</code>; the demo extracts all its RDF data: Microdata, RDFa and
-                JSON-LD);<br>property graphs: <code>yars-pg</code>
+              <td><span data-i18n="help.rdf">RDF:</span> <code>turtle</code>, <code>ntriples</code>, <code>rdfxml</code>, <code>jsonld</code>,
+                <code>trig</code>, <code>n3</code>, <code>nquads</code>;<br><span data-i18n="help.html">HTML:</span> <code>html</code> <span data-i18n="help.a-file">(a file</span>
+                <code>.html</code> <span data-i18n="help.or">or</span> <code>.htm</code><span data-i18n="help.the-demo-extracts-all-its-rdf">; the demo extracts all its RDF data: Microdata, RDFa and
+                JSON-LD);</span><br><span data-i18n="help.property-graphs">property graphs:</span> <code>yars-pg</code>
               </td>
-              <td>The format of the file extension, else <code>turtle</code> (<code>jsonld</code> for text that starts
-                with <code>{</code> or <code>[</code>)</td>
+              <td data-i18n="help.the-format-of-the-file-extension">The format of the file extension, else <code data-slot="code">turtle</code> (<code data-slot="code2">jsonld</code> for text that starts
+                with <code data-slot="code3">{</code> or <code data-slot="code4">[</code>)</td>
             </tr>
             <tr>
               <td><code>schemaFormat</code></td>
-              <td>ShEx: <code>shex</code> (ShExC), <code>shexj</code> or <code>json</code> (ShExJ), or an RDF format
-                (ShExR);<br>SHACL: an RDF format (<code>json</code> is JSON-LD);<br>PGSchema:
-                <code>pgschema</code>;<br>DCTAP:
+              <td><span data-i18n="help.shex">ShEx:</span> <code>shex</code> <span data-i18n="help.shexc">(ShExC),</span> <code>shexj</code> <span data-i18n="help.or">or</span> <code>json</code> <span data-i18n="help.shexj-or-an-rdf-format-shexr">(ShExJ), or an RDF format
+                (ShExR);</span><br><span data-i18n="help.shacl-an-rdf-format">SHACL: an RDF format (</span><code>json</code> <span data-i18n="help.is-json-ld">is JSON-LD);</span><br><span data-i18n="help.pgschema">PGSchema:</span>
+                <code>pgschema</code>;<br><span data-i18n="help.dctap">DCTAP:</span>
                 <code>csv</code>
               </td>
-              <td>The format of the file extension, else <code>shex</code> for ShEx (<code>shexj</code> for text that
-                starts with <code>{</code>) and <code>turtle</code> for SHACL</td>
+              <td data-i18n="help.the-format-of-the-file-extension-2">The format of the file extension, else <code data-slot="code">shex</code> for ShEx (<code data-slot="code2">shexj</code> for text that
+                starts with <code data-slot="code3">{</code>) and <code data-slot="code4">turtle</code> for SHACL</td>
             </tr>
             <tr>
               <td><code>targetsFormat</code></td>
-              <td>An RDF format: <code>turtle</code>, <code>ntriples</code>, <code>rdfxml</code>, <code>jsonld</code>,
-                <code>trig</code>, <code>n3</code>, <code>nquads</code>, or <code>html</code>
+              <td data-i18n="help.an-rdf-format-or">An RDF format: <code data-slot="code">turtle</code>, <code data-slot="code2">ntriples</code>, <code data-slot="code3">rdfxml</code>, <code data-slot="code4">jsonld</code>,
+                <code data-slot="code5">trig</code>, <code data-slot="code6">n3</code>, <code data-slot="code7">nquads</code>, or <code data-slot="code8">html</code>
               </td>
-              <td>The format of the file extension, else <code>turtle</code> (<code>jsonld</code> for text that starts
-                with <code>{</code> or <code>[</code>)</td>
+              <td data-i18n="help.the-format-of-the-file-extension">The format of the file extension, else <code data-slot="code">turtle</code> (<code data-slot="code2">jsonld</code> for text that starts
+                with <code data-slot="code3">{</code> or <code data-slot="code4">[</code>)</td>
             </tr>
             <tr>
               <td><code>queryFormat</code></td>
@@ -642,41 +612,41 @@
           </tbody>
         </table>
       </div>
-      <p>The file extensions the demo knows: <code>.ttl</code>, <code>.nt</code>, <code>.rdf</code>, <code>.xml</code>,
-        <code>.owl</code>, <code>.jsonld</code>, <code>.trig</code>, <code>.n3</code>, <code>.nq</code> (RDF);
-        <code>.shex</code>, <code>.shexc</code>, <code>.shexj</code>, <code>.json</code> (ShEx); <code>.pg</code>,
-        <code>.ypg</code>, <code>.yarspg</code> (YARS-PG); <code>.pgs</code>, <code>.pgschema</code> (PGSchemaC);
-        <code>.csv</code> (DCTAP).
+      <p data-i18n="help.the-file-extensions-the-demo-knows">The file extensions the demo knows: <code data-slot="code">.ttl</code>, <code data-slot="code2">.nt</code>, <code data-slot="code3">.rdf</code>, <code data-slot="code4">.xml</code>,
+        <code data-slot="code5">.owl</code>, <code data-slot="code6">.jsonld</code>, <code data-slot="code7">.trig</code>, <code data-slot="code8">.n3</code>, <code data-slot="code9">.nq</code> (RDF);
+        <code data-slot="code10">.shex</code>, <code data-slot="code11">.shexc</code>, <code data-slot="code12">.shexj</code>, <code data-slot="code13">.json</code> (ShEx); <code data-slot="code14">.pg</code>,
+        <code data-slot="code15">.ypg</code>, <code data-slot="code16">.yarspg</code> (YARS-PG); <code data-slot="code17">.pgs</code>, <code data-slot="code18">.pgschema</code> (PGSchemaC);
+        <code data-slot="code19">.csv</code> (DCTAP).
       </p>
 
-      <h3>How it is shown</h3>
+      <h3 data-i18n="help.how-it-is-shown">How it is shown</h3>
       <div class="table-wrap">
         <table class="keys">
           <thead>
             <tr>
-              <th>Key</th>
-              <th>What it is</th>
+              <th data-i18n="help.key">Key</th>
+              <th data-i18n="help.what-it-is">What it is</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td><code>comment</code></td>
-              <td>The name of the example in the list, also shown below the list when it is chosen</td>
+              <td data-i18n="help.the-name-of-the-example-in">The name of the example in the list, also shown below the list when it is chosen</td>
             </tr>
             <tr>
-              <td><code>dataLabel</code> (or <code>name</code>)</td>
-              <td>The name of the example when it has no <code>comment</code>; else shown when the mouse is on the
+              <td data-i18n="help.or-2"><code data-slot="code">dataLabel</code> (or <code data-slot="code2">name</code>)</td>
+              <td data-i18n="help.the-name-of-the-example-when">The name of the example when it has no <code data-slot="code">comment</code>; else shown when the mouse is on the
                 example</td>
             </tr>
             <tr>
-              <td><code>schemaLabel</code> (or <code>label</code>)</td>
-              <td>The group of the example in the list: consecutive examples with the same label are in one group
+              <td data-i18n="help.or-2"><code data-slot="code">schemaLabel</code> (or <code data-slot="code2">label</code>)</td>
+              <td data-i18n="help.the-group-of-the-example-in">The group of the example in the list: consecutive examples with the same label are in one group
                 (in manifests without sections)</td>
             </tr>
             <tr>
-              <td><code>section</code>, <code>examples</code></td>
-              <td>Not keys of examples: an item with <code>section</code> is a section, with its title, an optional
-                <code>comment</code> and its <code>examples</code> (<a href="#sections">see above</a>)</td>
+              <td><code data-slot="code">section</code>, <code data-slot="code2">examples</code></td>
+              <td data-i18n="help.not-keys-of-examples-an-item">Not keys of examples: an item with <code data-slot="code">section</code> is a section, with its title, an optional
+                <code data-slot="code2">comment</code> and its <code data-slot="code3">examples</code> (<a href="#sections" data-slot="link" data-i18n="help.see-above">see above</a>)</td>
             </tr>
           </tbody>
         </table>
@@ -684,68 +654,64 @@
     </section>
 
     <section id="defaults">
-      <h2>How the tab and the formats are chosen</h2>
+      <h2 data-i18n="help.how-the-tab-and-the-formats">How the tab and the formats are chosen</h2>
       <ul>
-        <li><code>action: data</code> goes to the Property graph tab when the data is a property graph
-          (<code>dataFormat: yars-pg</code>, or a <code>.pg</code> file), and to the RDF tab otherwise.</li>
-        <li><code>action: query</code> goes to the SPARQL tab.</li>
-        <li><code>action: generate</code> goes to the Generate tab, in the <code>schemaLanguage</code> of the
+        <li data-i18n="help.goes-to-the-property-graph-tab"><code data-slot="code">action: data</code> goes to the Property graph tab when the data is a property graph
+          (<code data-slot="code2">dataFormat: yars-pg</code>, or a <code data-slot="code3">.pg</code> file), and to the RDF tab otherwise.</li>
+        <li data-i18n="help.goes-to-the-sparql-tab"><code data-slot="code">action: query</code> goes to the SPARQL tab.</li>
+        <li data-i18n="help.goes-to-the-generate-tab-in"><code data-slot="code">action: generate</code> goes to the Generate tab, in the <code data-slot="code2">schemaLanguage</code> of the
           example, or else the first language it has a schema in (SHACL, ShEx, PGSchema).</li>
-        <li><code>action: schema</code> goes to the Schema tab, in the <code>schemaLanguage</code> of the schema.
+        <li data-i18n="help.goes-to-the-schema-tab-in"><code data-slot="code">action: schema</code> goes to the Schema tab, in the <code data-slot="code2">schemaLanguage</code> of the schema.
           Without
-          it, the language is <code>dctap</code> for a DCTAP profile, else the language of the engine that would
+          it, the language is <code data-slot="code3">dctap</code> for a DCTAP profile, else the language of the engine that would
           validate the schema (below).</li>
-        <li><code>action: validate</code> (or no <code>action</code>) with a DCTAP profile
-          (<code>schemaLanguage: dctap</code>, <code>schemaFormat: csv</code> or a <code>.csv</code> file) goes to the
+        <li data-i18n="help.or-no-with-a-dctap-profile"><code data-slot="code">action: validate</code> (or no <code data-slot="code2">action</code>) with a DCTAP profile
+          (<code data-slot="code3">schemaLanguage: dctap</code>, <code data-slot="code4">schemaFormat: csv</code> or a <code data-slot="code5">.csv</code> file) goes to the
           DCTAP tab.</li>
-        <li>Other validations go to the tab of their <code>schemaLanguage</code> or <code>validationEngine</code>.
-          Without them, the engine is:
+        <li><span data-i18n="help.other-validations-go-to-the-tab">Other validations go to the tab of their</span> <code>schemaLanguage</code> <span data-i18n="help.or">or</span> <code>validationEngine</code><span data-i18n="help.without-them-the-engine-is">.
+          Without them, the engine is:</span>
           <ol>
-            <li><code>pgschema</code> when the data is a property graph or the schema is PGSchemaC
-              (<code>schemaFormat: pgschema</code>, or a <code>.pgs</code> file);</li>
-            <li><code>shacl</code> when the schema is given as <code>shapes</code> or <code>shapesURL</code>, or is in
-              an RDF format and there is no <code>queryMap</code> (ShEx needs one);</li>
-            <li><code>shex</code> otherwise.</li>
+            <li data-i18n="help.when-the-data-is-a-property"><code data-slot="code">pgschema</code> when the data is a property graph or the schema is PGSchemaC
+              (<code data-slot="code2">schemaFormat: pgschema</code>, or a <code data-slot="code3">.pgs</code> file);</li>
+            <li data-i18n="help.when-the-schema-is-given-as"><code data-slot="code">shacl</code> when the schema is given as <code data-slot="code2">shapes</code> or <code data-slot="code3">shapesURL</code>, or is in
+              an RDF format and there is no <code data-slot="code4">queryMap</code> (ShEx needs one);</li>
+            <li data-i18n="help.otherwise"><code data-slot="code">shex</code> otherwise.</li>
           </ol>
         </li>
-        <li>The format of each input is its key (<code>dataFormat</code>, <code>schemaFormat</code>…), else the format
+        <li data-i18n="help.the-format-of-each-input-is">The format of each input is its key (<code data-slot="code">dataFormat</code>, <code data-slot="code2">schemaFormat</code>…), else the format
           of the extension of its file, else the default of its tab.</li>
       </ul>
     </section>
 
     <section id="unsupported">
-      <h2>Examples that can't be run</h2>
-      <p>They are in the list, marked “(not supported)”, and can't be chosen. Below the list, <strong>Why … examples
-          can't be run</strong> opens the list of these examples: for each one, the reason, a hint on how to change its
-        entry, a link to this page, and the entry as the demo read it from the manifest. They are:</p>
+      <h2 data-i18n="help.examples-that-cannot-run">Examples that cannot run</h2>
+      <p data-i18n="help.they-are-in-the-list-marked">They are in the list, marked “(not supported)”, and you cannot choose them. Below the list, <strong data-slot="strong" data-i18n="help.why-examples-cannot-run">Why … examples cannot run</strong> opens the list of these examples. For each one, it shows the reason, a hint, a link to this page, and the entry. They are:</p>
       <ul>
-        <li>examples without an input that their tab needs (for example a ShEx validation without
-          <code>queryMap</code>, or a query without <code>data</code> or <code>endpoint</code>);
+        <li data-i18n="help.examples-without-an-input-that-their">examples without an input that their tab needs (for example a ShEx validation without
+          <code data-slot="code">queryMap</code>, or a query without <code data-slot="code2">data</code> or <code data-slot="code3">endpoint</code>);
         </li>
-        <li>formats that their tab can't read (for example TriX, or a <code>shex</code> schema for SHACL);</li>
-        <li>unknown actions, validation engines or query engines;</li>
-        <li>queries on property graphs;</li>
-        <li>validations on an <code>endpoint</code>, in browsers without JSPI, such as Firefox and Safari
-          (<a href="#example-endpoint">see above</a>), and validations that read their data as they go
-          (<code>neighborhood</code> in the manifests of shex.js) without an <code>endpoint</code>.</li>
+        <li data-i18n="help.formats-that-their-tab-cannot-read">formats that their tab cannot read (for example TriX, or a <code data-slot="code">shex</code> schema for SHACL);</li>
+        <li data-i18n="help.unknown-actions-validation-engines-or-query">unknown actions, validation engines or query engines;</li>
+        <li data-i18n="help.queries-on-property-graphs">queries on property graphs;</li>
+        <li data-i18n="help.validations-on-an-in-browsers-without">validations on an <code data-slot="code">endpoint</code> in browsers without JSPI, such as Firefox and Safari (<a href="#example-endpoint" data-slot="link" data-i18n="help.see-above">see above</a>). Also validations that read their data as they go (<code data-slot="code2">neighborhood</code> in shex.js), without an <code data-slot="code3">endpoint</code>.</li>
       </ul>
     </section>
 
     <section id="shexjs">
-      <h2>Manifests of shex.js</h2>
-      <p>The demo reads the manifests of <a href="https://shex.js.org/">shex.js</a>, such as
-        <a href="./?manifestURL=https://shex.js.org/doc/tests-manifest.yaml">its own examples</a>: they have no
-        <code>action</code>, so they are ShEx validations, with <code>schemaLabel</code>, <code>schemaURL</code>,
-        <code>dataLabel</code>, <code>dataURL</code>, <code>queryMap</code> and <code>status</code>. Examples written
+      <h2 data-i18n="help.manifests-of-shex-js">Manifests of shex.js</h2>
+      <p data-i18n="help.the-demo-reads-the-manifests-of">The demo reads the manifests of <a href="https://shex.js.org/" data-slot="link" data-i18n="help.shex-js">shex.js</a>, such as
+        <a href="./?manifestURL=https://shex.js.org/doc/tests-manifest.yaml" data-slot="link2" data-i18n="help.its-own-examples">its own examples</a>: they have no
+        <code data-slot="code">action</code>, so they are ShEx validations, with <code data-slot="code2">schemaLabel</code>, <code data-slot="code3">schemaURL</code>,
+        <code data-slot="code4">dataLabel</code>, <code data-slot="code5">dataURL</code>, <code data-slot="code6">queryMap</code> and <code data-slot="code7">status</code>. Examples written
         for
-        the plugins of shex.js (<code>plugins</code>) can be loaded, with a note: rudof may not run their semantic
+        the plugins of shex.js (<code data-slot="code8">plugins</code>) can be loaded, with a note: rudof may not run their semantic
         actions.
       </p>
     </section>
   </main>
 
   <footer>
-    <a href="./">Back to the demo</a>
+    <a href="./" data-i18n="header.back-to-the-demo">Back to the demo</a>
   </footer>
 </body>
 

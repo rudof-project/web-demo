@@ -67,6 +67,7 @@
 // all of it for the users of the demo.
 
 import { parse, stringify } from "yaml";
+import { t } from "./i18n.js";
 
 // Names of formats in manifests, and the format of the demo each one is.
 const RDF_FORMATS = {
@@ -123,7 +124,7 @@ const convertSchema = (language, input, ...others) => ({
   tab: "schema/convert",
   action: "schema",
   validator: "convert",
-  what: `the Schema tab (${language})`,
+  what: t("manifest.what-schema", { language }),
   // The language goes first: choosing it changes the formats of the schema
   selects: { "convert-language": language },
   inputs: [{ name: "schema", key: "schemaFormat", textarea: "convert-schema", formatSelect: "convert-format", ...input }, ...others],
@@ -139,8 +140,8 @@ export const GENERATE_LANGUAGES = ["shacl", "shex", "pgschema"];
 // of that key, and the formats of the file extensions. It also has the select
 // of the format (if you can select one) and the format of inline text.
 export const TARGETS = {
-  rdf: { tab: "data/rdf", action: "data", what: "RDF data", inputs: [rdfData("rdf-data", "rdf-data-format")] },
-  pg: { tab: "data/pg", action: "data", what: "property graphs", inputs: [pgData("pg-data")] },
+  rdf: { tab: "data/rdf", action: "data", what: t("manifest.what-rdf"), inputs: [rdfData("rdf-data", "rdf-data-format")] },
+  pg: { tab: "data/pg", action: "data", what: t("manifest.what-pg"), inputs: [pgData("pg-data")] },
   shex: {
     tab: "validate/shex",
     action: "validate",
@@ -226,7 +227,7 @@ export const TARGETS = {
 };
 // DCTAP validated with SHACL (rudof 0.3.51 or later): the DCTAP tab, with
 // the SHACL engine
-TARGETS["dctap-shacl"] = { ...TARGETS.dctap, what: "DCTAP (with SHACL)", validator: "dctap", selects: { "dctap-engine": "shacl" } };
+TARGETS["dctap-shacl"] = { ...TARGETS.dctap, what: t("manifest.what-dctap-shacl"), validator: "dctap", selects: { "dctap-engine": "shacl" } };
 
 export const ACTIONS = ["data", "validate", "query", "schema", "generate"];
 const VALIDATION_ENGINES = ["shex", "shacl", "pgschema"];
@@ -265,23 +266,23 @@ const problem = (reason, hint, help) => ({ reason, hint, help });
 function targetOf(entry, isPg, manifestURL) {
   const action = lower(entry.action) ?? "validate";
   if (!ACTIONS.includes(action)) {
-    return { problem: problem(`has an unknown action "${entry.action}"`, `Write action: ${ACTIONS.join(", action: ")}, or leave it out to validate.`, "key-action") };
+    return { problem: problem(t("manifest.unknown-action", { action: entry.action }), t("manifest.unknown-action-hint", { actions: ACTIONS.join(", action: ") }), "key-action") };
   }
   if (action === "data") return { target: isPg ? "pg" : "rdf" };
   if (action === "generate") {
     const language = lower(entry.schemaLanguage);
     if (language != null && !GENERATE_LANGUAGES.includes(language)) {
-      return { problem: problem(`generates data from a schema in "${entry.schemaLanguage}", which rudof can't do`, `Write schemaLanguage: ${GENERATE_LANGUAGES.join(", ")}.`, "example-generate") };
+      return { problem: problem(t("manifest.generate-language", { language: entry.schemaLanguage }), t("manifest.generate-language-hint", { languages: GENERATE_LANGUAGES.join(", ") }), "example-generate") };
     }
     return { target: "generate" };
   }
   if (action === "query") {
     const engine = lower(entry.queryEngine) ?? "sparql";
     if (!QUERY_ENGINES.includes(engine)) {
-      return { problem: problem(`is for the query engine "${entry.queryEngine}", which this demo doesn't have`, `Write queryEngine: ${QUERY_ENGINES.join(", ")}, or leave it out.`, "keys") };
+      return { problem: problem(t("manifest.query-engine", { engine: entry.queryEngine }), t("manifest.query-engine-hint", { engines: QUERY_ENGINES.join(", ") }), "keys") };
     }
     if (isPg) {
-      return { problem: problem("queries a property graph, which this demo can't do yet", "The demo runs SPARQL queries on RDF data: give the data in an RDF format (dataFormat).", "example-query") };
+      return { problem: problem(t("manifest.query-pg"), t("manifest.query-pg-hint"), "example-query") };
     }
     return { target: engine };
   }
@@ -291,8 +292,8 @@ function targetOf(entry, isPg, manifestURL) {
   if (language != null && !SCHEMA_LANGUAGES[language]) {
     return {
       problem: problem(
-        `has a schema in the unknown language "${entry[languageKey]}"`,
-        `Write ${languageKey}: ${Object.keys(SCHEMA_LANGUAGES).join(", ")}, or leave it out.`,
+        t("manifest.unknown-language", { language: entry[languageKey] }),
+        t("manifest.unknown-language-hint", { key: languageKey, languages: Object.keys(SCHEMA_LANGUAGES).join(", ") }),
         "keys",
       ),
     };
@@ -306,10 +307,8 @@ function targetOf(entry, isPg, manifestURL) {
     if (!engines.includes(engine)) {
       return {
         problem: problem(
-          `validates a ${language} schema with ${engine}, which this demo can't do`,
-          language === "dctap"
-            ? `The demo converts DCTAP to ShEx or to SHACL to validate: write validationEngine: shex or shacl, or leave it out.`
-            : `Write validationEngine: ${engines.join(", ")}, or leave it out.`,
+          t("manifest.engine-of-language", { language, engine }),
+          language === "dctap" ? t("manifest.engine-of-dctap-hint") : t("manifest.engine-of-language-hint", { engines: engines.join(", ") }),
           language === "dctap" ? "example-dctap" : "keys",
         ),
       };
@@ -323,8 +322,8 @@ function targetOf(entry, isPg, manifestURL) {
   if (!VALIDATION_ENGINES.includes(engine)) {
     return {
       problem: problem(
-        `is for the validation engine "${entry.validationEngine ?? entry.type}", which this demo doesn't have`,
-        `Write validationEngine: ${VALIDATION_ENGINES.join(", validationEngine: ")}, or leave it out.`,
+        t("manifest.validation-engine", { engine: entry.validationEngine ?? entry.type }),
+        t("manifest.validation-engine-hint", { engines: VALIDATION_ENGINES.join(", validationEngine: ") }),
         "keys",
       ),
     };
@@ -395,20 +394,19 @@ export function parseManifest(source, manifestURL, options) {
 // { example }], and `hasSections` whether it has sections.
 export function parseSections(source, manifestURL, { endpoints = false } = {}) {
   const entries = parse(source);
-  if (!Array.isArray(entries)) throw new Error("a manifest is a YAML list of examples");
+  if (!Array.isArray(entries)) throw new Error(t("manifest.not-list"));
   const examples = [];
   let hasSections = false;
   const read = (list, sections) =>
     list.map((entry, i) => {
-      const where = sections.length ? `entry ${i + 1} of the section “${sections.at(-1)}”` : `entry ${i + 1} of the manifest`;
       if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
-        throw new Error(`${where} is not a map of keys and values`);
+        throw new Error(sections.length ? t("manifest.entry-of-section-not-map", { n: i + 1, section: sections.at(-1) }) : t("manifest.entry-not-map", { n: i + 1 }));
       }
       if (entry.section != null) {
         hasSections = true;
         const title = text(entry.section);
         const items = entry.examples ?? [];
-        if (!Array.isArray(items)) throw new Error(`the examples of the section “${title}” are not a YAML list`);
+        if (!Array.isArray(items)) throw new Error(t("manifest.section-not-list", { section: title }));
         return { section: { title, id: text(entry.id), comment: text(entry.comment), items: read(items, [...sections, title]) } };
       }
       const example = parseEntry(entry, examples.length, manifestURL, endpoints);
@@ -456,7 +454,7 @@ function parseEntry(entry, index, manifestURL, endpoints) {
   const notes = [];
   if (entry.plugins?.length) {
     const names = [].concat(entry.plugins).map((p) => String(p).split("/").pop().replace(/\.js$/, ""));
-    notes.push(`Written for shex.js with ${names.join(", ")}: rudof may not run its semantic actions.`);
+    notes.push(t("manifest.plugins", { plugins: names.join(", ") }));
   }
   const why = noTarget ?? unsupported(entry, target, inputs, problems, endpoints);
   return {
@@ -464,7 +462,7 @@ function parseEntry(entry, index, manifestURL, endpoints) {
     action,
     target,
     group: text(entry.schemaLabel ?? entry.label) ?? "",
-    label: text(entry.comment ?? entry.dataLabel ?? entry.name) ?? `Example ${index + 1}`,
+    label: text(entry.comment ?? entry.dataLabel ?? entry.name) ?? t("manifest.example", { n: index + 1 }),
     dataLabel: text(entry.dataLabel ?? entry.name),
     status: text(entry.status),
     comment: text(entry.comment),
@@ -483,14 +481,11 @@ function parseEntry(entry, index, manifestURL, endpoints) {
 
 // What to add for each input an entry does not have, and where help.html says it.
 const MISSING = {
-  data: ["Add the data, with data: (text) or dataURL: (a file).", "format"],
-  schema: ["Add the schema, with schema: (text) or schemaURL: (a file).", "format"],
-  queryMap: [
-    "ShEx needs a shape map, with queryMap: or queryMapURL:, such as queryMap: \":alice@:Person\". If the schema is SHACL shapes, write validationEngine: shacl.",
-    "example-shex",
-  ],
-  typeMap: ["PGSchema needs a type map, with typeMap: or typeMapURL:, such as typeMap: \"n1: PersonType\".", "example-pgschema"],
-  query: ["Add the query, with query: (text) or queryURL: (a file).", "example-query"],
+  data: [t("manifest.missing-data"), "format"],
+  schema: [t("manifest.missing-schema"), "format"],
+  queryMap: [t("manifest.missing-shape-map"), "example-shex"],
+  typeMap: [t("manifest.missing-type-map"), "example-pgschema"],
+  query: [t("manifest.missing-query"), "example-query"],
 };
 
 // Entries that need something the demo does not have.
@@ -501,35 +496,35 @@ function unsupported(entry, target, inputs, problems, endpoints) {
   if (entry.neighborhood && !(action === "validate" && inputs.endpoint)) {
     const source = entry.endpoint ?? entry.base ?? entry.dataBase;
     return problem(
-      `reads its data from ${source ? `${source} ` : ""}as validation goes, which this demo can't do`,
-      "The demo reads all the data before it validates: give the data with data: or dataURL:, instead of neighborhood:.",
+      source ? t("manifest.neighborhood-from", { source }) : t("manifest.neighborhood"),
+      t("manifest.neighborhood-hint"),
       "unsupported",
     );
   }
   if (problems.length) {
     const what = TARGETS[target].what;
     return problem(
-      `has ${problems.map(({ key, value }) => `a ${key} "${value}"`).join(" and ")} that ${what} can't use`,
-      problems.map(({ key, names }) => `The ${key} of ${what} can be ${names}.`).join(" "),
+      t("manifest.values", { values: problems.map(({ key, value }) => t("manifest.value", { key, value })).join(t("manifest.and")), what }),
+      problems.map(({ key, names }) => t("manifest.values-hint", { key, what, names })).join(" "),
       "keys",
     );
   }
   if (action === "validate" && inputs.endpoint && !endpoints) {
     return problem(
-      `validates the data of ${inputs.endpoint.text ?? "an endpoint"}, which needs a browser with JSPI (JavaScript Promise Integration)`,
-      "Open the example in Chrome or Edge 137 or later, or give the data with data: or dataURL:, instead of endpoint:.",
+      inputs.endpoint.text ? t("manifest.endpoint-of", { endpoint: inputs.endpoint.text }) : t("manifest.endpoint"),
+      t("manifest.endpoint-hint"),
       "example-endpoint",
     );
   }
   if (target === "generate" && !GENERATE_LANGUAGES.some((l) => inputs[l])) {
-    return problem("has no schema to generate data from", "Add the schema, with shaclURL:, shexURL: or pgschemaURL: (or shacl:, shex:, pgschema: with its text).", "example-generate");
+    return problem(t("manifest.no-generate-schema"), t("manifest.no-generate-schema-hint"), "example-generate");
   }
   // The data is in the endpoint
   const given = (name) => inputs[name] || (name === "data" && inputs.endpoint);
   const missing = TARGETS[target].inputs.filter(({ name, optional }) => !optional && !given(name)).map(({ name }) => name);
-  if (missing.length) return problem(`has no ${missing.join(" or ")}`, missing.map((name) => MISSING[name][0]).join(" "), MISSING[missing[0]][1]);
+  if (missing.length) return problem(t("manifest.has-no", { inputs: missing.join(t("manifest.or")) }), missing.map((name) => MISSING[name][0]).join(" "), MISSING[missing[0]][1]);
   if (target === "sparql" && !inputs.data && !inputs.endpoint) {
-    return problem("has no data or endpoint to query", "Add the data (data: or dataURL:), or the endpoint: the query runs on.", "example-query");
+    return problem(t("manifest.no-query-data"), t("manifest.no-query-data-hint"), "example-query");
   }
   return undefined;
 }
@@ -549,7 +544,7 @@ export function groupExamples(examples) {
 // [{ textarea, text, formatSelect, format }], in the order of TARGETS. The
 // optional inputs that the example does not have are empty.
 export async function loadExample(example, fetchText = defaultFetchText) {
-  if (example.unsupported) throw new Error(`This example ${example.unsupported}.`);
+  if (example.unsupported) throw new Error(t("manifest.this-example", { reason: example.unsupported }));
   return Promise.all(
     TARGETS[example.target].inputs.map(async ({ name, textarea, formatSelect, inline, default: missing = "" }) => {
       const input = example.inputs[name] ?? { text: missing };
@@ -566,8 +561,8 @@ export async function defaultFetchText(url) {
     response = await fetch(url);
   } catch (e) {
     // fetch says only "Failed to fetch", whatever the reason
-    throw new Error(`could not read ${url} (is it online, and does its server allow other sites to read it, with CORS?)`, { cause: e });
+    throw new Error(t("manifest.cannot-read", { url }), { cause: e });
   }
-  if (!response.ok) throw new Error(`could not read ${url}: ${response.status} ${response.statusText}`.trim());
+  if (!response.ok) throw new Error(t("manifest.cannot-read-status", { url, status: `${response.status} ${response.statusText}`.trim() }));
   return response.text();
 }

@@ -21,6 +21,7 @@
 // columns (the table of a tab, run again).
 
 import { elementIn as el } from "./dom.js";
+import { t } from "./i18n.js";
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
@@ -72,7 +73,7 @@ export function makeTableTools(table) {
     headers.forEach((th, c) => th.classList.toggle("filtered", Boolean(filters[c])));
     const active = filters.some(Boolean);
     status.hidden = !active;
-    status.textContent = active ? `Showing ${shown} of ${rows.length} rows` : "";
+    status.textContent = active ? t("table.showing", { shown, rows: rows.length }) : "";
   }
 
   function sortBy(column, order) {
@@ -137,7 +138,7 @@ export function makeTableTools(table) {
     const chosen = new Set(filters[column] ? all.filter((v) => filters[column].has(v)) : all);
 
     const search = el(doc, "input", { type: "search", placeholder: "Search", className: "filter-search" });
-    search.setAttribute("aria-label", `Search the values of ${headers[column].dataset.label}`);
+    search.setAttribute("aria-label", t("table.search", { column: headers[column].dataset.label }));
     const selectAll = el(doc, "input", { type: "checkbox" });
     const list = el(doc, "div", { className: "filter-values" });
     const items = all.map((value) => {
@@ -192,23 +193,23 @@ export function makeTableTools(table) {
       doc,
       "div",
       { className: "filter-menu" },
-      el(doc, "div", { className: "filter-sort" }, action("Sort A → Z", () => sortBy(column, "ascending")), action("Sort Z → A", () => sortBy(column, "descending"))),
+      el(doc, "div", { className: "filter-sort" }, action(t("table.sort-ascending"), () => sortBy(column, "ascending")), action(t("table.sort-descending"), () => sortBy(column, "descending"))),
       search,
-      el(doc, "label", { className: "filter-value filter-all" }, selectAll, el(doc, "span", {}, "(Select all)")),
+      el(doc, "label", { className: "filter-value filter-all" }, selectAll, el(doc, "span", {}, t("table.select-all"))),
       list,
       el(
         doc,
         "div",
         { className: "filter-actions" },
-        action("Clear filter", () => {
+        action(t("table.clear-filter"), () => {
           filters[column] = undefined;
           applyFilters();
         }),
-        action("Close", () => {}),
+        action(t("table.close"), () => {}),
       ),
     );
     menu.setAttribute("role", "dialog");
-    menu.setAttribute("aria-label", `Filter of ${headers[column].dataset.label}`);
+    menu.setAttribute("aria-label", t("table.filter-of", { column: headers[column].dataset.label }));
     menu.column = column;
     menu.button = button;
     menu.addEventListener("keydown", (e) => {
@@ -232,7 +233,7 @@ export function makeTableTools(table) {
     th.dataset.label = label;
     th.setAttribute("aria-sort", "none");
     th.classList.add("sortable");
-    const name = el(doc, "span", { className: "th-label", tabIndex: 0, title: "Sort by this column" }, ...th.childNodes);
+    const name = el(doc, "span", { className: "th-label", tabIndex: 0, title: t("table.sort-title") }, ...th.childNodes);
     const next = () => sortBy(column, NEXT[th.getAttribute("aria-sort")] ?? "ascending");
     name.addEventListener("click", next);
     name.addEventListener("keydown", (e) => {
@@ -241,8 +242,8 @@ export function makeTableTools(table) {
         next();
       }
     });
-    const button = el(doc, "button", { type: "button", className: "filter-button", title: `Filter by ${label}` }, "▾");
-    button.setAttribute("aria-label", `Filter by ${label}`);
+    const button = el(doc, "button", { type: "button", className: "filter-button", title: t("table.filter-by", { column: label }) }, "▾");
+    button.setAttribute("aria-label", t("table.filter-by", { column: label }));
     button.setAttribute("aria-haspopup", "dialog");
     button.setAttribute("aria-expanded", "false");
     button.addEventListener("click", (e) => {
@@ -302,10 +303,10 @@ export function makeResizable(table, { key, fixed = () => false } = {}) {
   }
 
   function resizer(column, label) {
-    const handle = el(doc, "span", { className: "col-resizer", tabIndex: 0, title: "Drag to change the width of the column. Double click: the widths as at the start." });
+    const handle = el(doc, "span", { className: "col-resizer", tabIndex: 0, title: t("table.resizer-title") });
     handle.setAttribute("role", "separator");
     handle.setAttribute("aria-orientation", "vertical");
-    handle.setAttribute("aria-label", `Width of ${label}`);
+    handle.setAttribute("aria-label", t("table.width-of", { column: label }));
     // A separator that has the focus needs its value: the width, in pixels
     const showWidth = () => handle.setAttribute("aria-valuenow", String(Math.round(current().currentWidths()[column] ?? 0)));
     handle.setAttribute("aria-valuemin", String(MIN_WIDTH));

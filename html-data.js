@@ -21,13 +21,14 @@
 
 import { parse, stringify } from "smol-toml";
 import { RDF_FORMATS } from "./schema-convert.js";
+import { t } from "./i18n.js";
 
 export const HTML_FORMAT = "html";
 
 // The ways to extract RDF data from HTML: [value, label]. The values are those
 // of rudof (html_extraction).
 export const HTML_EXTRACTIONS = [
-  ["any", "Any"],
+  ["any", t("html.any")],
   ["microdata", "Microdata"],
   ["rdfa", "RDFa"],
   ["jsonld", "JSON-LD"],
@@ -54,7 +55,7 @@ export function extractionLabel(extraction) {
 // over it
 export function htmlConfig(toml, extraction = DEFAULT_EXTRACTION) {
   if (!extractions.has(extraction)) {
-    throw new Error(`Unknown extraction of RDF data from HTML: '${extraction}'. It must be one of: ${[...extractions.keys()].join(", ")}`);
+    throw new Error(t("html.unknown", { extraction, extractions: [...extractions.keys()].join(", ") }));
   }
   const config = parse(toml);
   config.rdf = { ...config.rdf, html_extraction: extraction };
@@ -124,7 +125,7 @@ export function extractRdf(rudofModule, html, { extraction = DEFAULT_EXTRACTION,
     const declarations = htmlPrefixes(html).map(([alias, iri]) => `PREFIX ${alias}: <${iri}>\n`).join("");
     return `${declarations}\n${rudof.serializeData(EXTRACTED_FORMAT)}`;
   } catch (e) {
-    throw new Error(`The RDF data can't be extracted from the HTML (${extractionLabel(extraction)}): ${e.message ?? e}`, { cause: e });
+    throw new Error(t("html.cannot-extract", { extraction: extractionLabel(extraction), error: e.message ?? e }), { cause: e });
   } finally {
     rudof.free();
   }

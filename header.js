@@ -1,13 +1,17 @@
 // The header of the pages (index.html and help.html). It has the menus
-// Examples and About, and the theme of the page (light, dark or the theme of
-// the system). The menus are <details> elements, thus they also open without
-// JavaScript.
+// Examples and About, the language of the page (i18n.js) and the theme of the
+// page (light, dark or the theme of the system). The menus are <details>
+// elements, thus they also open without JavaScript.
+//
+// This module is the first module of the pages: it writes the texts of the
+// page in its language before the other modules read them.
 //
 // An inline script in the <head> of the pages applies the theme kept in the
 // browser before the page is drawn; this module changes it.
 
 import { elementIn } from "./dom.js";
 import { storageOrNone } from "./storage.js";
+import { DEFAULT_LOCALE, locale, setupLanguageMenu, t, translatePage } from "./i18n.js";
 import { devDependencies } from "./package.json";
 // The version of the demo: the VERSION file
 import VERSION from "./VERSION?raw";
@@ -48,6 +52,12 @@ function keepTheme(storage, theme) {
 const COMMIT = typeof __DEMO_COMMIT__ === "string" ? __DEMO_COMMIT__ : "";
 
 export function setupHeader(doc = document, storage = storageOrNone()) {
+  // The texts of the page, in its language. The HTML is in English.
+  if (locale() === DEFAULT_LOCALE) doc.documentElement.lang = DEFAULT_LOCALE;
+  else translatePage(doc);
+  doc.documentElement.classList.remove("i18n-pending");
+  setupLanguageMenu(doc);
+
   const menus = [...doc.querySelectorAll("header details.menu")];
 
   // Only one menu is open at a time. A click outside the menu or Escape closes
@@ -91,7 +101,7 @@ export function setupHeader(doc = document, storage = storageOrNone()) {
     const link = elementIn(doc, "a", {
       href: `https://github.com/rudof-project/web-demo/commit/${COMMIT}`,
       textContent: COMMIT,
-      title: "The commit of the demo",
+      title: t("header.commit"),
     });
     commit.replaceChildren("(", link, ")");
   }

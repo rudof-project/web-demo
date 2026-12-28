@@ -135,7 +135,7 @@ test.describe("without rudof with endpoints", () => {
   test("says why the examples that can't be run can't be run", async ({ page }) => {
     await open(page, `?manifestURL=${encodeURIComponent(MANIFEST_URL)}`);
     const problems = page.locator("#manifest-problems");
-    await expect(problems.locator("summary").first()).toHaveText("Why 1 example can't be run");
+    await expect(problems.locator("summary").first()).toHaveText("Why 1 example cannot run");
     await expect(problems.locator("ul")).toBeHidden();
     await problems.locator("summary").first().click();
     const item = problems.locator("li");

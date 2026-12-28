@@ -152,5 +152,5 @@ test("an error says that the RDF data can't be extracted from the HTML", async (
   await page.locator("#rdf-data-extraction").selectOption("jsonld");
   await page.locator("#rdf-validate").click();
   await expect(page.locator("#rdf-result")).toHaveAttribute("data-kind", "error");
-  await expect(page.locator("#rdf-output")).toContainText("can't be extracted from the HTML (JSON-LD)");
+  await expect(page.locator("#rdf-output")).toContainText("rudof cannot extract the RDF data from the HTML (JSON-LD)");
 });

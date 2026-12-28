@@ -132,6 +132,6 @@ test.describe("without rudof with endpoints", () => {
     await shex(page, AUDIOBOOK(BOOK_IRI));
     await page.locator("#shex-validate").click();
     await expect(result(page, "shex")).toHaveAttribute("data-kind", "error");
-    await expect(page.locator("#shex-output")).toContainText("This schema imports other schemas (IMPORT). rudof can get them only in browsers with JSPI");
+    await expect(page.locator("#shex-output")).toContainText("This schema imports other schemas (IMPORT). rudof gets them only with endpoints, in browsers with JSPI");
   });
 });

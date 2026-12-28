@@ -6,6 +6,7 @@
 import { elementIn as el } from "./dom.js";
 import { setupEditors, editorFor } from "./codemirror-setup.js";
 import { expandInput, extractionOf } from "./inputs.js";
+import { t } from "./i18n.js";
 
 export const DATA_TABS = ["rdf", "shex", "shacl", "dctap", "sparql", "inference"];
 
@@ -30,10 +31,10 @@ export function addData(doc, prefix, { text = "", format, extraction, onChange }
   added += 1;
   const id = `${prefix}-data-more${added}`;
   // The input of RDF data of the page (inputs.js), with Remove in its head
-  const remove = el(doc, "button", { type: "button", className: "link remove-data", title: "Remove this RDF data" }, "Remove");
+  const remove = el(doc, "button", { type: "button", className: "link remove-data", title: t("extra.remove-title") }, t("extra.remove"));
   remove.dataset.head = "";
-  const textarea = el(doc, "textarea", { id, className: "medium", placeholder: "More RDF data, merged with the data above" });
-  Object.assign(textarea.dataset, { input: "rdf", label: "RDF data" });
+  const textarea = el(doc, "textarea", { id, className: "medium", placeholder: t("extra.placeholder") });
+  Object.assign(textarea.dataset, { input: "rdf", label: t("extra.label") });
   textarea.value = text;
   const block = el(doc, "div", { className: "extra-data" }, remove, textarea);
   doc.getElementById(`${prefix}-extra-data`).append(block);
@@ -78,8 +79,8 @@ export function setupExtraData(doc, { onChange } = {}) {
   for (const prefix of DATA_TABS) {
     const field = doc.getElementById(`${prefix}-data`).closest(".field");
     const list = el(doc, "div", { id: `${prefix}-extra-data`, className: "extra-data-list" });
-    const add = el(doc, "button", { type: "button", className: "link add-data", id: `${prefix}-add-data` }, "+ Add RDF data");
-    add.title = "Merge other RDF data with this one";
+    const add = el(doc, "button", { type: "button", className: "link add-data", id: `${prefix}-add-data` }, t("extra.add"));
+    add.title = t("extra.add-title");
     add.addEventListener("click", () => {
       const { textarea } = addData(doc, prefix, { onChange });
       textarea.focus();

@@ -1,9 +1,11 @@
 // Helpers for the text that the page shows.
 
-// A number and a word, in the singular or the plural: "1 triple", "2
-// triples". `words` is the plural, when it is not the word with an "s".
-// With `grouped`, the number has thousands separators ("1,200 nodes").
-export function count(n, word, words = `${word}s`, { grouped = false } = {}) {
-  const number = grouped ? n.toLocaleString("en-US") : String(n);
-  return `${number} ${n === 1 ? word : words}`;
+import { locale, t } from "./i18n.js";
+
+// A number and a word, in the singular or the plural of the language of the
+// page: count(2, "triple") is "2 triples". The words are the plural forms of
+// count.<key> in locales/. With `grouped`, the number has the thousands
+// separators of the language ("1,200 nodes").
+export function count(n, key, { grouped = false } = {}) {
+  return t(`count.${key}`, { count: n }).replace(String(n), grouped ? n.toLocaleString(locale()) : String(n));
 }

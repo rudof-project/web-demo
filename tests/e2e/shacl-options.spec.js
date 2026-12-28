@@ -98,7 +98,7 @@ test("the menu of the recursion says what LFP and GFP mean", async ({ page }) =>
   await expect(recursion).toHaveAttribute("title", /false unless proven/);
   await recursion.selectOption("gfp");
   await expect(recursion).toHaveAttribute("title", /true unless disproven/);
-  await expect(page.locator("#shacl-recursion-info")).toHaveAttribute("title", /False unless proven[\s\S]*True unless disproven/);
+  await expect(page.locator("#shacl-recursion-info")).toHaveAttribute("title", /false unless proven[\s\S]*true unless disproven/);
 });
 
 test("permalinks with the old names of the recursion still work", async ({ page }) => {

@@ -11,7 +11,7 @@ test.describe("Compare data", () => {
   test("says how the two graphs are related, with the triples only in one of them", async ({ page }) => {
     await open(page, "#compare/compare-data");
     await page.locator("#compare-data-validate").click();
-    await expect(result(page, "compare-data").locator(".verdict")).toHaveText("The first graph is contained in the second one · 1 triple only in the second");
+    await expect(result(page, "compare-data").locator(".verdict")).toHaveText("The second graph contains the first one · 1 triple only in the second");
     await expect(result(page, "compare-data")).toHaveAttribute("data-kind", "fail");
     // The table: the prefixes of the data, links to the IRIs
     const rows = result(page, "compare-data").locator("tbody tr");
@@ -38,7 +38,7 @@ test.describe("Compare data", () => {
     await expect(page.locator("#compare-data-1")).toHaveValue(/2001-07-04/);
     await page.locator("#compare-data-2-format").selectOption("turtle");
     await page.locator("#compare-data-validate").click();
-    await expect(result(page, "compare-data").locator(".verdict")).toHaveText("The second graph is contained in the first one · 1 triple only in the first");
+    await expect(result(page, "compare-data").locator(".verdict")).toHaveText("The first graph contains the second one · 1 triple only in the first");
     const url = new URL(page.url());
     expect(url.hash).toBe("#compare/compare-data");
     expect(url.searchParams.get("data2")).toContain(':name "Carol" .');
@@ -56,7 +56,7 @@ test.describe("Compare data", () => {
     await setInput(page, "compare-data-1", `${PREFIXES}:a :p [] .`);
     await setInput(page, "compare-data-2", `${PREFIXES}:a :p [], [] .`);
     await page.locator("#compare-data-validate").click();
-    await expect(result(page, "compare-data").locator(".verdict")).toHaveText(/^The first graph is contained in the second one/);
+    await expect(result(page, "compare-data").locator(".verdict")).toHaveText(/^The second graph contains the first one/);
     await page.locator("#compare-data-mode").selectOption("homomorphic");
     await page.locator("#compare-data-validate").click();
     await expect(result(page, "compare-data").locator(".verdict")).toHaveText(/^The graphs are equivalent/);
@@ -73,7 +73,7 @@ test.describe("Compare data", () => {
     await setInput(page, "compare-data-2", "not turtle");
     await page.locator("#compare-data-validate").click();
     await expect(result(page, "compare-data")).toHaveAttribute("data-kind", "error");
-    await expect(page.locator("#compare-data-output")).toContainText("The second RDF data can't be read:");
+    await expect(page.locator("#compare-data-output")).toContainText("rudof cannot read the second RDF data:");
     // rudof can still be used: no crash
     await expect(page.locator("#status")).not.toHaveText(/loaded again/);
   });
@@ -109,7 +109,7 @@ test.describe("Compare schemas", () => {
     await expect(page.locator("#compare-schemas-output")).toContainText("Shape not found for label http://example.org/Missing");
     await page.locator("#compare-schemas-1-label").fill("foo:S");
     await page.locator("#compare-schemas-validate").click();
-    await expect(page.locator("#compare-schemas-output")).toHaveText("The prefix of the shape foo:S is not declared in its schema");
+    await expect(page.locator("#compare-schemas-output")).toHaveText("The schema does not declare the prefix of the shape foo:S");
   });
 
   test("says which schema can't be read", async ({ page }) => {
@@ -117,7 +117,7 @@ test.describe("Compare schemas", () => {
     await setInput(page, "compare-schemas-2", ":S {");
     await page.locator("#compare-schemas-validate").click();
     await expect(result(page, "compare-schemas")).toHaveAttribute("data-kind", "error");
-    await expect(page.locator("#compare-schemas-output")).toContainText("The second schema can't be read:");
+    await expect(page.locator("#compare-schemas-output")).toContainText("rudof cannot read the second schema:");
   });
 
   test("has the languages and formats that rudof can't compare yet in its menus, which can't be chosen", async ({ page }) => {

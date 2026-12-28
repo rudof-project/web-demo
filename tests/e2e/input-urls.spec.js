@@ -103,7 +103,7 @@ test("a URL that can't be read is an error that says which input and why", async
   await page.locator("#shex-schema-url").fill("https://files.example/none.shex");
   await page.locator("#shex-validate").click();
   await expect(page.locator("#shex-result")).toHaveAttribute("data-kind", "error");
-  await expect(page.locator("#shex-output")).toContainText("The ShEx schema can't be read from https://files.example/none.shex: 404");
+  await expect(page.locator("#shex-output")).toContainText("The ShEx schema cannot be read from https://files.example/none.shex: 404");
 });
 
 test("an example of a manifest puts its inputs as text", async ({ page }) => {

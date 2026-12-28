@@ -77,7 +77,7 @@ test("wrong settings are not saved, and say why", async ({ page }) => {
   await setInput(page, "settings-toml", "[shex_validator]\nmax_steps = \"many\"\n");
   await save(page);
   await expect(dialog(page)).toBeVisible();
-  await expect(dialog(page).locator(".settings-error")).toContainText("rudof can't use these settings");
+  await expect(dialog(page).locator(".settings-error")).toContainText("rudof cannot use these settings");
   await setInput(page, "settings-toml", "not TOML");
   await expect(dialog(page).locator(".settings-error")).toBeVisible();
 });

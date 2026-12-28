@@ -17,6 +17,8 @@
 // The demo makes the PNG image of an SVG (svgToPng). The page that Download
 // HTML gives and the HTML source are the page of rudof, without the script.
 
+import { t } from "./i18n.js";
+
 export const EXPORT_REQUEST = "rudof-demo-export-request";
 export const EXPORT_ANSWER = "rudof-demo-export-answer";
 
@@ -176,7 +178,7 @@ export function requestExport(frame, format, { timeout = 5000 } = {}) {
   const view = frame.ownerDocument.defaultView;
   const id = `export-${++requests}`;
   return new Promise((resolve, reject) => {
-    if (!target) return reject(new Error("The diagram is not shown"));
+    if (!target) return reject(new Error(t("diagram.not-shown")));
     const done = () => {
       view.removeEventListener("message", listen);
       clearTimeout(timer);
@@ -189,7 +191,7 @@ export function requestExport(frame, format, { timeout = 5000 } = {}) {
     };
     const timer = setTimeout(() => {
       done();
-      reject(new Error("The diagram did not answer: it may still be loading"));
+      reject(new Error(t("diagram.no-answer")));
     }, timeout);
     view.addEventListener("message", listen);
     // The frame has no origin of its own (sandbox)
@@ -218,7 +220,7 @@ export async function svgToPng(svg, { scale = 2, doc = document } = {}) {
   context.fillStyle = "white";
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("The browser can't make the PNG image"))), "image/png"));
+  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(t("diagram.no-png")))), "image/png"));
 }
 
 // A PNG data URL as a Blob

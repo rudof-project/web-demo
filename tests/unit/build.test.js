@@ -22,12 +22,12 @@ afterAll(() => rmSync(outDir, { recursive: true, force: true }));
 
 describe("vite build", () => {
   it("writes index.html", () => {
-    expect(html).toContain("<title>rudof online demo</title>");
+    expect(html).toContain('<title data-i18n="head.title">rudof online demo</title>');
   });
 
   it("writes the help page, with its styles", () => {
     const help = readFileSync(join(outDir, "help.html"), "utf8");
-    expect(help).toContain("<title>Help: manifests of examples");
+    expect(help).toContain('<title data-i18n="help.title">Help: manifests of examples');
     expect(help).toMatch(/href="\.\/assets\/[^"]+\.css"/);
   });
 

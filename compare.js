@@ -19,19 +19,20 @@ import { count } from "./text.js";
 import { elementIn as el } from "./dom.js";
 import { makeTableTools } from "./table-tools.js";
 import { iriCode } from "./iri-links.js";
+import { t } from "./i18n.js";
 
 // The modes of the comparison of RDF graphs: [value, label, title]
 export const DATA_MODES = [
-  ["injective", "Injective", "Two blank nodes of a graph can't be mapped to the same term of the other graph"],
-  ["homomorphic", "Homomorphic", "Two blank nodes of a graph can be mapped to the same term of the other graph"],
-  ["entailment", "Entailment", "A blank node can be mapped to any term, also an IRI or a literal (simple entailment)"],
+  ["injective", t("compare.injective"), t("compare.injective-title")],
+  ["homomorphic", t("compare.homomorphic"), t("compare.homomorphic-title")],
+  ["entailment", t("compare.entailment"), t("compare.entailment-title")],
 ];
 
 // The kinds of data and the languages of schemas that can be compared. The
 // others are in the menus, and cannot be chosen.
 export const DATA_KINDS = [
   ["rdf", "RDF", true],
-  ["pg", "Property graph", false],
+  ["pg", t("common.property-graph"), false],
 ];
 export const SCHEMA_LANGUAGES = [
   ["shex", "ShEx", true],
@@ -85,7 +86,7 @@ export function readComparedSchema(rudof, language, text, format) {
     }
     return { schema: turtle, format: "turtle", first };
   }
-  throw new Error(`rudof can't compare ${language} schemas yet`);
+  throw new Error(t("compare.no-language", { language }));
 }
 
 // The report of rudof on two shapes: { language, schema, format, iri } each
@@ -94,20 +95,20 @@ export function compareShapes(rudof, first, second) {
 }
 
 const RELATIONS = {
-  isomorphic: ["The graphs are isomorphic: they are the same graph, up to the names of their blank nodes", "ok"],
-  equivalent: ["The graphs are equivalent: each one is contained in the other, but they are not isomorphic", "ok"],
-  subgraph: ["The first graph is contained in the second one", "fail"],
-  supergraph: ["The second graph is contained in the first one", "fail"],
-  different: ["The graphs are different: neither one is contained in the other", "fail"],
+  isomorphic: [t("compare.isomorphic"), "ok"],
+  equivalent: [t("compare.equivalent"), "ok"],
+  subgraph: [t("compare.subgraph"), "fail"],
+  supergraph: [t("compare.supergraph"), "fail"],
+  different: [t("compare.different"), "fail"],
 };
 
 
 // The verdict of a comparison of graphs (a GraphDiff of rudof), and its kind
 export function dataVerdict(diff) {
-  const [text, kind] = RELATIONS[diff.relation] ?? [`The graphs are ${diff.relation}`, "fail"];
+  const [text, kind] = RELATIONS[diff.relation] ?? [t("compare.relation", { relation: diff.relation }), "fail"];
   const differences = [];
-  if (diff.onlyInFirst.length) differences.push(`${count(diff.onlyInFirst.length, "triple")} only in the first`);
-  if (diff.onlyInSecond.length) differences.push(`${count(diff.onlyInSecond.length, "triple")} only in the second`);
+  if (diff.onlyInFirst.length) differences.push(t("compare.only-in-first", { triples: count(diff.onlyInFirst.length, "triple") }));
+  if (diff.onlyInSecond.length) differences.push(t("compare.only-in-second", { triples: count(diff.onlyInSecond.length, "triple") }));
   return { verdict: differences.length ? `${text} · ${differences.join(", ")}` : text, kind };
 }
 
@@ -178,21 +179,21 @@ export function differencesView(doc, diff, prefixes = []) {
     ...diff.onlyInSecond.map((t) => ["Second", t]),
   ];
   if (!rows.length) {
-    box.append(el(doc, "p", { className: "hint" }, "No differences: each triple of a graph is in the other one."));
+    box.append(el(doc, "p", { className: "hint" }, t("compare.no-differences")));
   } else {
     const cell = (term) => el(doc, "td", {}, iriCode(doc, compactTerm(term, prefixes), prefixes));
     const table = el(
       doc,
       "table",
       { className: "report compare-table" },
-      el(doc, "thead", {}, el(doc, "tr", {}, ...["Only in", "Subject", "Predicate", "Object"].map((h) => el(doc, "th", {}, h)))),
+      el(doc, "thead", {}, el(doc, "tr", {}, ...[t("compare.only-in"), t("compare.subject"), t("compare.predicate"), t("compare.object")].map((h) => el(doc, "th", {}, h)))),
       el(doc, "tbody", {}, ...rows.map(([graph, triple]) => el(doc, "tr", {}, el(doc, "td", {}, graph), ...splitTriple(triple).map(cell)))),
     );
     box.append(makeTableTools(table));
   }
   if (diff.firstToSecond.length) {
     box.append(
-      el(doc, "p", { className: "hint compare-bnodes" }, `Blank nodes of the first graph matched in the second one${diff.exact ? "" : " (maybe not the best match: rudof stopped searching)"}:`),
+      el(doc, "p", { className: "hint compare-bnodes" }, diff.exact ? t("compare.blank-nodes-matched") : t("compare.blank-nodes-maybe")),
       el(doc, "ul", { className: "compare-bnodes" }, ...diff.firstToSecond.map(([from, to]) => el(doc, "li", {}, el(doc, "code", {}, `${from} → ${compactTerm(to, prefixes)}`)))),
     );
   }
@@ -210,6 +211,6 @@ export function shapeIri(label, prefixes = []) {
   if (/^[a-z][\w+.-]*:\/\//i.test(value)) return value;
   const prefixed = value.match(/^([A-Za-z][\w.-]*)?:(.*)$/);
   const namespace = prefixed && new Map(prefixes).get(prefixed[1] ?? "");
-  if (namespace === undefined || namespace === null) throw new Error(`The prefix of the shape ${value} is not declared in its schema`);
+  if (namespace === undefined || namespace === null) throw new Error(t("compare.no-prefix", { shape: value }));
   return namespace + prefixed[2];
 }

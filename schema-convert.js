@@ -7,7 +7,8 @@
 // languages (convertSchemas). It also draws UML diagrams and writes SPARQL
 // queries from CoShaMo, and converts the targets of SHACL shapes to a shape
 // map. From ShEx to SHACL, a shape map becomes the targets of the shapes.
-// rudof still draws UML diagrams from ShEx (UML diagram via ShEx). For a
+// Since rudof 0.3.53, the UML diagram of ShEx is the one of CoShaMo too, so
+// each schema has one UML diagram. For a
 // different format of the same language, rudof writes the schema that it
 // read. Since rudof 0.3.48, rudof also draws SHACL shapes graphs and
 // PG-Schemas directly (Diagram). Since rudof 0.3.53, rudof reads the UML
@@ -15,7 +16,8 @@
 // UML result can be the schema again. What rudof cannot do yet is in
 // CONVERSIONS, marked as not available, so that the page can show it.
 
-import { shexDiagram, shaclDiagram, pgschemaDiagram, coshamoDiagram } from "./diagram-engine.js";
+import { shaclDiagram, pgschemaDiagram, coshamoDiagram } from "./diagram-engine.js";
+import { t } from "./i18n.js";
 
 // The formats of RDF data: [value, label]
 export const RDF_FORMATS = [
@@ -77,7 +79,7 @@ export const TARGETS = {
   dctap: {
     label: "DCTAP",
     formats: [
-      ["internal", "As rudof reads it", true],
+      ["internal", t("convert.as-rudof-reads-it"), true],
       ["dctap-json", "JSON", true],
       ["dctap-csv", "CSV", true],
     ],
@@ -85,33 +87,32 @@ export const TARGETS = {
   coshamo: { label: "CoShaMo", formats: [["yaml", "YAML", true]] },
   "rdf-config": { label: "rdf-config", formats: [["yaml", "YAML", true]] },
   shapemap: {
-    label: "Shape map, from the targets",
+    label: t("validate.shape-map-from-the-targets"),
     formats: [
-      ["shapemap", "Compact", true],
+      ["shapemap", t("validate.compact"), true],
       ["shapemap-json", "JSON", true],
     ],
   },
   pgschema: {
     label: "PGSchema",
     formats: [
-      ["pgschema-internal", "As rudof reads it", true],
+      ["pgschema-internal", t("convert.as-rudof-reads-it"), true],
       ["pgschemac", "PGSchemaC", false],
     ],
   },
-  uml: { label: "UML diagram (via ShEx)", formats: [["plantuml", "PlantUML", true]] },
-  "coshamo-uml": { label: "UML diagram (via CoShaMo)", formats: [["plantuml", "PlantUML", true]] },
-  diagram: { label: "Diagram", formats: [["plantuml", "PlantUML", true]] },
-  sparql: { label: "SPARQL query", formats: [["sparql", "SPARQL", true]] },
+  uml: { label: t("validate.uml-diagram"), formats: [["plantuml", "PlantUML", true]] },
+  diagram: { label: t("common.diagram"), formats: [["plantuml", "PlantUML", true]] },
+  sparql: { label: t("validate.sparql-query"), formats: [["sparql", "SPARQL", true]] },
 };
 
 // What rudof can convert each language to
 export const CONVERSIONS = {
-  shex: ["shex", "shacl", "dctap", "coshamo", "rdf-config", "uml", "coshamo-uml", "sparql"],
-  shacl: ["shacl", "shex", "dctap", "coshamo", "rdf-config", "shapemap", "diagram", "uml", "coshamo-uml", "sparql"],
-  dctap: ["dctap", "shex", "shacl", "coshamo", "rdf-config", "uml", "coshamo-uml", "sparql"],
-  coshamo: ["coshamo", "shex", "shacl", "dctap", "rdf-config", "shapemap", "coshamo-uml", "sparql"],
-  "rdf-config": ["rdf-config", "shex", "shacl", "dctap", "coshamo", "shapemap", "coshamo-uml", "sparql"],
-  uml: ["shex", "shacl", "dctap", "coshamo", "rdf-config", "shapemap", "uml", "coshamo-uml", "sparql"],
+  shex: ["shex", "shacl", "dctap", "coshamo", "rdf-config", "uml", "sparql"],
+  shacl: ["shacl", "shex", "dctap", "coshamo", "rdf-config", "shapemap", "diagram", "uml", "sparql"],
+  dctap: ["dctap", "shex", "shacl", "coshamo", "rdf-config", "uml", "sparql"],
+  coshamo: ["coshamo", "shex", "shacl", "dctap", "rdf-config", "shapemap", "uml", "sparql"],
+  "rdf-config": ["rdf-config", "shex", "shacl", "dctap", "coshamo", "shapemap", "uml", "sparql"],
+  uml: ["shex", "shacl", "dctap", "coshamo", "rdf-config", "shapemap", "uml", "sparql"],
   pgschema: ["pgschema", "diagram"],
 };
 
@@ -166,8 +167,7 @@ export const hasRelativeImports = (text) => /^\s*import\s*<(?![a-z][\w+.-]*:)/im
 
 // Why the schemas that a schema imports cannot be read: rudof gets them with
 // readShexAsync, which only rudof with endpoints has (it needs JSPI)
-export const IMPORTS_NEED_ENDPOINTS =
-  "This schema imports other schemas (IMPORT). rudof can get them only in browsers with JSPI (Chrome and Edge 137 or later), with rudof with endpoints, which this page could not load.";
+export const IMPORTS_NEED_ENDPOINTS = t("convert.imports-need-endpoints");
 
 // Reads a ShEx schema in a rudof session: with its imports (a promise, when
 // it has imports), which rudof gets with fetch. `base` resolves relative
@@ -241,12 +241,12 @@ function toShexj(rudof, source) {
 // shapemap, the shape map that gives the targets of SHACL shapes from ShEx.
 export function convertSchema(rudof, shexSession, source, { to, format }, { shapemap } = {}) {
   if (!canConvert(source.language, to, format)) {
-    throw new Error(`rudof can't convert ${sourceLabel(source)} to ${targetLabel({ to, format })} yet`);
+    throw new Error(t("convert.cannot-convert", { from: sourceLabel(source), to: targetLabel({ to, format }) }));
   }
   const same = source.language === to;
   if (to === "pgschema") return rudof.serializePgschema("compact");
   if (to === "diagram") return source.language === "shacl" ? shaclDiagram(rudof) : pgschemaDiagram(rudof);
-  if (to === "coshamo-uml") return umlThroughCoshamo(rudof, source);
+  if (to === "uml") return umlThroughCoshamo(rudof, source);
   if (to === "sparql") return throughCoshamo(rudof, source, "sparql", "internal");
   if (to === "shapemap") return throughCoshamo(rudof, source, "shapemap", format === "shapemap-json" ? "json" : "default");
   if (to === "coshamo" || to === "rdf-config") return throughCoshamo(rudof, source, to, "yaml");
@@ -267,15 +267,13 @@ export function convertSchema(rudof, shexSession, source, { to, format }, { shap
     shexSession.readDctap(csv, "csv");
     return shexSession.serializeDctap("internal");
   }
-  // A ShEx schema to ShEx or UML: from the schema read (with its imports)
-  if (source.language === "shex" && to === "uml") return shexDiagram(rudof);
+  // A ShEx schema to ShEx: from the schema read (with its imports)
   if (source.language === "shex" && to === "shex") return rudof.serializeCurrentShex(format);
-  // ShEx, and the UML diagram of ShEx
+  // ShEx
   const shexj = toShexj(rudof, source);
   if (to === "shex" && (format === "shexc" || format === "shexj")) return throughCoshamo(rudof, source, "shex", format);
   shexSession.resetAll();
   shexSession.readShex(shexj, "shexj");
-  if (to === "uml") return shexDiagram(shexSession);
   return shexSession.serializeCurrentShex(format);
 }
 
@@ -283,8 +281,8 @@ export function convertSchema(rudof, shexSession, source, { to, format }, { shap
 // and format, or undefined
 export function asSource({ to, format }) {
   if (to === "dctap" && format === "dctap-csv") return { language: "dctap", format: "dctap" };
-  // Both UML diagrams of a schema (rudof 0.3.53)
-  if ((to === "uml" || to === "coshamo-uml") && format === "plantuml") return { language: "uml", format: "plantuml" };
+  // The UML diagram of a schema (rudof 0.3.53)
+  if (to === "uml" && format === "plantuml") return { language: "uml", format: "plantuml" };
   const language = LANGUAGES[to];
   if (!language) return undefined;
   return language.formats.some(([value]) => value === format) ? { language: to, format } : undefined;

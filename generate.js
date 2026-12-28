@@ -5,10 +5,11 @@
 
 import { el } from "./dom.js";
 import { count } from "./text.js";
+import { locale, t, tParts } from "./i18n.js";
 import { makeTableTools } from "./table-tools.js";
 
 // A count with thousands separators: "1,200 nodes"
-const countGrouped = (n, word, words) => count(n, word, words, { grouped: true });
+const countGrouped = (n, key) => count(n, key, { grouped: true });
 
 // The format of the schema editor (the values of #gen-language) → the
 // language rudof generate reads, and the extension of the examples
@@ -99,7 +100,7 @@ function validateGenerated(rudofModule, generated, language, schema) {
 // Generates, validates and compares: the result of the tab (see run in demo.js)
 export function generateData(rudofModule, { schema, format, config, entities, seed }) {
   if (typeof rudofModule.generate !== "function") {
-    throw new Error("This version of rudof cannot generate data: generate comes with rudof 0.3.37.");
+    throw new Error(t("generate.no-generate"));
   }
   const language = GENERATE_LANGUAGES[format];
   const start = performance.now();
@@ -119,21 +120,20 @@ export function validateWith(rudofModule, result, language, schema) {
   // else the report of the RDF copy when the generator wrote one
   const labels = jsonl(language === "pgschema" ? generated.labels : (generated.rdfLabels ?? generated.labels));
   const expected = new Set(labels.filter((l) => l.kind !== "trap").map((l) => strip(l.node)));
-  const what = language === "pgschema" ? ["node or edge", "nodes or edges"] : ["node", "nodes"];
-  const head = `${countGrouped(nodes.length, "node")} of ${countGrouped(shapes, "shape")} generated`;
+  const what = language === "pgschema" ? "node-or-edge" : "node";
+  const head = t("generate.head", { nodes: countGrouped(nodes.length, "node"), shapes: countGrouped(shapes, "shape") });
   let verdict;
   let kind;
   if (generated.labels) {
     const common = [...validation.failing].filter((n) => expected.has(n)).length;
     const exact = common === expected.size && common === validation.failing.size;
-    verdict = exact
-      ? `${head}, ${countGrouped(expected.size, ...what)} broken: ${validation.validator} rejects exactly the ${expected.size} that the report says`
-      : `${head}, ${countGrouped(expected.size, ...what)} broken: ${validation.validator} rejects ${validation.failing.size}, ${common} of them in the report`;
+    const values = { head, broken: countGrouped(expected.size, what), validator: validation.validator, expected: expected.size, failing: validation.failing.size, common };
+    verdict = exact ? t("generate.broken-exact", values) : t("generate.broken-not-exact", values);
     kind = exact ? "ok" : "fail";
   } else {
     verdict = validation.failing.size
-      ? `${head}: ${countGrouped(validation.failing.size, ...what)} do not conform to the schema (${validation.validator})`
-      : `${head}: valid, every ${what[0]} conforms to the schema (${validation.validator})`;
+      ? t("generate.fail", { head, failing: countGrouped(validation.failing.size, what), validator: validation.validator })
+      : t(language === "pgschema" ? "generate.valid-pg" : "generate.valid", { head, validator: validation.validator });
     kind = validation.failing.size ? "fail" : "ok";
   }
   return { ...result, verdict, kind, labels, validation, validatedWith: language };
@@ -152,36 +152,36 @@ export function serializeGenerated(result, view) {
   switch (view) {
     case "summary": {
       const row = (what, value) => el("tr", {}, el("td", {}, what), el("td", { className: "number" }, value));
-      const number = (n) => n.toLocaleString("en-US");
-      const rows = [row("Nodes generated", number(result.nodes.length))];
+      const number = (n) => n.toLocaleString(locale());
+      const rows = [row(t("generate.nodes-generated"), number(result.nodes.length))];
       if (generated.propertyGraph) {
         const lines = generated.propertyGraph.split("\n").filter((l) => l.trim());
         const edges = lines.filter((l) => l.includes(")->")).length;
-        rows.push(row("Property graph: nodes / edges", `${number(lines.length - edges)} / ${number(edges)}`));
+        rows.push(row(t("generate.pg-nodes-edges"), `${number(lines.length - edges)} / ${number(edges)}`));
       }
       if (generated.labels) {
         const broken = labels.filter((l) => l.kind !== "trap");
-        rows.push(row("Report: rejected (direct, induced) / traps", `${number(broken.length)} (${number(broken.filter((l) => l.kind === "direct").length)}, ${number(broken.filter((l) => l.kind === "induced").length)}) / ${number(labels.length - broken.length)}`));
+        rows.push(row(t("generate.report-counts"), `${number(broken.length)} (${number(broken.filter((l) => l.kind === "direct").length)}, ${number(broken.filter((l) => l.kind === "induced").length)}) / ${number(labels.length - broken.length)}`));
       }
-      rows.push(row(`${validation.validator} rejects`, number(validation.failing.size)));
-      rows.push(row("Generation time", `${Math.max(1, Math.round(result.millis)).toLocaleString("en-US")} ms`));
+      rows.push(row(t("generate.rejects", { validator: validation.validator }), number(validation.failing.size)));
+      rows.push(row(t("generate.time"), `${Math.max(1, Math.round(result.millis)).toLocaleString(locale())} ms`));
       const perShape = new Map();
       for (const { shape } of result.nodes) perShape.set(local(shape), (perShape.get(local(shape)) ?? 0) + 1);
-      for (const [shape, n] of [...perShape].sort((a, b) => b[1] - a[1])) rows.push(row(el("span", {}, "Nodes of ", el("code", {}, shape)), number(n)));
-      return table(["Item", "Value"], rows);
+      for (const [shape, n] of [...perShape].sort((a, b) => b[1] - a[1])) rows.push(row(el("span", {}, ...tParts("generate.nodes-of", { shape: el("code", {}, shape) })), number(n)));
+      return table([t("generate.item"), t("generate.value")], rows);
     }
     case "turtle":
       return generated.data;
     case "yarspg":
-      return generated.propertyGraph ?? "No property graph: the data was generated from a ShEx or SHACL schema of its own.";
+      return generated.propertyGraph ?? t("generate.no-property-graph");
     case "typemap":
-      return generated.typeMap ?? "No type map: the data has no property graph.";
+      return generated.typeMap ?? t("generate.no-type-map");
     case "shapemap":
       return generated.shapemap.split(",").map((s) => s.trim()).join(",\n");
     case "report":
-      if (!generated.labels) return "No error report: choose the kind of data “With errors (20%) and their report”.";
+      if (!generated.labels) return t("generate.no-report");
       return table(
-        ["Node or edge", "Shape or type", "Kind", "Error", "Property"],
+        [t("generate.node-or-edge"), t("generate.shape-or-type"), t("generate.kind"), t("generate.error"), t("generate.property")],
         labels.map((l) =>
           el(
             "tr",
@@ -189,22 +189,22 @@ export function serializeGenerated(result, view) {
             el("td", {}, el("code", {}, local(l.node))),
             el("td", {}, el("code", {}, local(l.shape))),
             el("td", {}, l.kind),
-            el("td", {}, l.operator ?? (l.cause ? `through ${local(l.cause)}` : "")),
+            el("td", {}, l.operator ?? (l.cause ? t("generate.through", { cause: local(l.cause) }) : "")),
             el("td", {}, el("code", {}, local(l.property))),
           ),
         ),
       );
     case "validation":
-      if (!validation.entries.length) return `${validation.validator}: no violations.`;
+      if (!validation.entries.length) return t("generate.no-violations", { validator: validation.validator });
       return table(
-        ["Id", "Shape or type", "Result", "Details"],
+        [t("generate.id"), t("generate.shape-or-type"), t("generate.result"), t("generate.details")],
         validation.entries.map((e) =>
           el(
             "tr",
             { className: e.conforms ? "ok" : "fail" },
             el("td", {}, el("code", {}, local(e.id))),
             el("td", {}, el("code", {}, e.type)),
-            el("td", { className: "verdict-cell" }, e.conforms ? "✓ conforms" : "✗ fails"),
+            el("td", { className: "verdict-cell" }, e.conforms ? t("generate.conforms") : t("generate.fails")),
             el("td", {}, el("div", { className: "details" }, e.details)),
           ),
         ),

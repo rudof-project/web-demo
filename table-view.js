@@ -8,6 +8,7 @@ import { elementIn as el } from "./dom.js";
 import { stored, store } from "./storage.js";
 import { parseCsv, serializeCsv } from "./csv.js";
 import { makeResizable } from "./table-tools.js";
+import { t } from "./i18n.js";
 
 const VIEW_KEY = "rudof-demo-view-";
 
@@ -40,13 +41,13 @@ export function setupTableView({ textarea, container, toggle, cellClass = () => 
 
   function cell(value, column, header, tag) {
     const input = el(doc, "input", { type: "text", value, spellcheck: false });
-    input.setAttribute("aria-label", header ? `${header}` : `Column ${column + 1}`);
+    input.setAttribute("aria-label", header ? `${header}` : t("table.column", { n: column + 1 }));
     return el(doc, tag, { className: cellClass(header) }, input);
   }
 
   function rowActions(index) {
-    const remove = el(doc, "button", { type: "button", className: "icon row-delete", textContent: "×", title: "Delete the row" });
-    remove.setAttribute("aria-label", `Delete row ${index}`);
+    const remove = el(doc, "button", { type: "button", className: "icon row-delete", textContent: "×", title: t("table.delete-row-title") });
+    remove.setAttribute("aria-label", t("table.delete-row", { n: index }));
     return el(doc, "td", { className: "row-actions" }, remove);
   }
 
@@ -62,7 +63,7 @@ export function setupTableView({ textarea, container, toggle, cellClass = () => 
       {},
       ...body.map((row, r) => el(doc, "tr", {}, ...pad(row).map((v, i) => cell(v, i, names[i], "td")), rowActions(r + 1))),
     );
-    const add = el(doc, "button", { type: "button", className: "secondary add-row", textContent: "Add row" });
+    const add = el(doc, "button", { type: "button", className: "secondary add-row", textContent: t("table.add-row") });
     const table = el(doc, "table", { className: "csv-table" }, thead, tbody);
     container.replaceChildren(el(doc, "div", { className: "table-scroll" }, table), add);
     // The borders of the columns change their widths, which stay when the

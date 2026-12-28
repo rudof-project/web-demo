@@ -12,6 +12,7 @@
 // puts its text in the editor.
 
 import { elementIn as el } from "./dom.js";
+import { locale, t } from "./i18n.js";
 
 // The format of a file by its extension, for the format menus that have it
 const EXTENSIONS = {
@@ -58,7 +59,7 @@ export async function fetchText(url, fetchFn = (...args) => fetch(...args)) {
     response = await fetchFn(url);
   } catch (e) {
     // fetch says only "Failed to fetch", whatever the reason
-    throw new Error("is it online, and does its server allow other sites to read it (CORS)?", { cause: e });
+    throw new Error(t("source.cors"), { cause: e });
   }
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`.trim());
   return response.text();
@@ -128,12 +129,12 @@ export function setText(doc, id, text) {
 // into its format menu. Returns the URL read.
 export async function readUrlInput(doc, id) {
   const url = resolvedUrlOf(id);
-  if (!url) throw new Error(`Write the URL of the ${labelOf(doc, id)}, or choose Text.`);
+  if (!url) throw new Error(t("source.no-url", { input: labelOf(doc, id) }));
   let text;
   try {
     text = await fetchText(url, options.fetch);
   } catch (e) {
-    throw new Error(`The ${labelOf(doc, id)} can't be read from ${url}: ${e.message}`, { cause: e });
+    throw new Error(t("source.unreadable", { input: labelOf(doc, id), url, error: e.message }), { cause: e });
   }
   textareaOf(doc, id).value = text;
   const select = textareaOf(doc, id).dataset.formatSelect && doc.getElementById(textareaOf(doc, id).dataset.formatSelect);
@@ -142,7 +143,7 @@ export async function readUrlInput(doc, id) {
     select.value = format;
     select.dispatchEvent(new doc.defaultView.Event("change"));
   }
-  showResolved(doc, id, `Read ${text.length.toLocaleString("en")} characters from ${url}`);
+  showResolved(doc, id, t("source.read", { characters: text.length.toLocaleString(locale()), url }));
   return url;
 }
 
@@ -169,11 +170,11 @@ export function setupInputSources(doc, ids, { prefixesOf, onChange, fetch: fetch
       doc,
       "div",
       { className: "view-switch source-switch", id: `${id}-source` },
-      button("text", "Text", `Write the ${name}`),
-      button("url", "URL", `Read the ${name} from a URL, when the tab runs`),
+      button("text", t("source.text"), t("source.text-title", { input: name })),
+      button("url", "URL", t("source.url-title", { input: name })),
     );
     box.setAttribute("role", "group");
-    box.setAttribute("aria-label", `Where the ${name} comes from`);
+    box.setAttribute("aria-label", t("source.where", { input: name }));
     box.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b || (b.dataset.source === "url") === sources.has(id)) return;
@@ -184,13 +185,13 @@ export function setupInputSources(doc, ids, { prefixesOf, onChange, fetch: fetch
     doc.querySelector(`label[for="${id}"]`).after(box);
 
     const input = el(doc, "input", { type: "text", id: `${id}-url`, className: "url-input", spellcheck: false, autocomplete: "off", placeholder: "https://…" });
-    input.setAttribute("aria-label", `URL of the ${name}`);
+    input.setAttribute("aria-label", t("source.url-of", { input: name }));
     input.addEventListener("input", () => {
       sources.get(id).url = input.value;
       showResolved(doc, id);
       onChange?.(id);
     });
-    const edit = el(doc, "button", { type: "button", className: "link url-to-text", title: `Read the URL, and write its text in the editor of the ${name}` }, "Edit as text");
+    const edit = el(doc, "button", { type: "button", className: "link url-to-text", title: t("source.edit-title", { input: name }) }, t("source.edit-as-text"));
     const hint = el(doc, "span", { className: "hint url-hint", id: `${id}-url-hint` });
     edit.addEventListener("click", async () => {
       try {

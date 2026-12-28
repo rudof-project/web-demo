@@ -47,14 +47,14 @@ test("validates the data with the profile converted to SHACL", async ({ page }) 
   await setInput(page, "dctap-shapemap", "{ FOCUS :knows :alice }@:Person");
   await page.locator("#dctap-validate").click();
   await expect(page.locator("#dctap-result")).toHaveAttribute("data-kind", "error");
-  await expect(page.locator("#dctap-result .output")).toContainText("The profile can't be converted to SHACL");
+  await expect(page.locator("#dctap-result .output")).toContainText("rudof cannot convert the profile to SHACL");
 });
 
 test("the profile converts to SHACL and CoShaMo", async ({ page }) => {
   await open(page, "#validate/dctap");
   await page.locator("#dctap-schema-result-format").selectOption("shacl-turtle");
   await page.locator("#dctap-schema-validate").click();
-  await expect(verdict(page, "dctap-schema")).toHaveText("DCTAP → SHACL (Turtle, via CoShaMo)");
+  await expect(verdict(page, "dctap-schema")).toHaveText("DCTAP → SHACL (Turtle)");
   await expect(viewer(page).locator(".cm-content")).toContainText("sh:NodeShape");
   await page.locator("#dctap-schema-result-format").selectOption("coshamo");
   await expect(viewer(page).locator(".cm-content")).toContainText("shapes:");

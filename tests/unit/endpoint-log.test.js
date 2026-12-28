@@ -168,6 +168,6 @@ describe("the log of a run on an endpoint", () => {
     const table = renderQueries(doc, log);
     expect(table.querySelectorAll("tr.query-row")).toHaveLength(MAX_ROWS);
     expect(table.querySelector("tr.query-row td").textContent).toBe(String(MAX_ROWS + 3));
-    expect(table.querySelector("tr.query-none").textContent).toBe("… and 3 earlier queries, which the table doesn't show");
+    expect(table.querySelector("tr.query-none").textContent).toBe("… and 3 earlier queries, which the table does not show");
   });
 });

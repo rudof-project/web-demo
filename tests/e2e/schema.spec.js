@@ -68,7 +68,7 @@ test("draws UML diagrams of the schemas", async ({ page }) => {
   await page.locator("#convert-to").selectOption("uml");
   await page.locator("#convert-validate").click();
   await expect(page.locator("#convert-result .diagram")).toBeVisible();
-  await expect(verdict(page)).toHaveText("ShEx (ShExC) → UML diagram (via ShEx)");
+  await expect(verdict(page)).toHaveText("ShEx (ShExC) → UML diagram");
 });
 
 test("PGSchema is only written as rudof reads it", async ({ page }) => {
@@ -119,7 +119,7 @@ test("converts a UML diagram (PlantUML) to the other languages", async ({ page }
 
 test("a UML diagram of a schema is the schema again with Use as input", async ({ page }) => {
   await open(page, "#schema/convert");
-  await page.locator("#convert-to").selectOption("coshamo-uml");
+  await page.locator("#convert-to").selectOption("uml");
   await page.locator("#convert-validate").click();
   await expect(page.locator("#convert-result .diagram")).toBeVisible();
   await expect(page.locator("#convert-use-as-input")).toBeEnabled();

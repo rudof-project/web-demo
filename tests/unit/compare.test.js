@@ -11,10 +11,10 @@ const EX = [["", "http://example.org/"], ["xsd", "http://www.w3.org/2001/XMLSche
 
 describe("the verdict of a comparison of RDF graphs", () => {
   it("says how the graphs are related, and how many triples are only in one of them", () => {
-    expect(dataVerdict(diff("isomorphic"))).toEqual({ verdict: "The graphs are isomorphic: they are the same graph, up to the names of their blank nodes", kind: "ok" });
+    expect(dataVerdict(diff("isomorphic"))).toEqual({ verdict: "The graphs are isomorphic: the same graph, up to the names of the blank nodes", kind: "ok" });
     expect(dataVerdict(diff("equivalent")).kind).toBe("ok");
-    expect(dataVerdict(diff("subgraph", [], ["<a:s> <a:p> <a:o>"]))).toEqual({ verdict: "The first graph is contained in the second one · 1 triple only in the second", kind: "fail" });
-    expect(dataVerdict(diff("different", ["x", "y"], ["z"])).verdict).toBe("The graphs are different: neither one is contained in the other · 2 triples only in the first, 1 triple only in the second");
+    expect(dataVerdict(diff("subgraph", [], ["<a:s> <a:p> <a:o>"]))).toEqual({ verdict: "The second graph contains the first one · 1 triple only in the second", kind: "fail" });
+    expect(dataVerdict(diff("different", ["x", "y"], ["z"])).verdict).toBe("The graphs are different: neither one contains the other · 2 triples only in the first, 1 triple only in the second");
     expect(dataVerdict(diff("other")).verdict).toBe("The graphs are other");
   });
 });
@@ -75,7 +75,7 @@ describe("the shapes of the schemas", () => {
     expect(shapeIri("<http://example.org/S>", EX)).toBe("http://example.org/S");
     expect(shapeIri("http://example.org/S")).toBe("http://example.org/S");
     expect(shapeIri("  ")).toBeUndefined();
-    expect(() => shapeIri("foo:S", EX)).toThrow("The prefix of the shape foo:S is not declared in its schema");
+    expect(() => shapeIri("foo:S", EX)).toThrow("The schema does not declare the prefix of the shape foo:S");
   });
 });
 

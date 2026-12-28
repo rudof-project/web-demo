@@ -29,6 +29,7 @@ import { tags as t } from "@lezer/highlight";
 import { loadLanguage } from "./languages/index.js";
 import { prefixCompletion } from "./prefix-completion.js";
 import { exampleText } from "./examples.js";
+import { t as tr } from "./i18n.js";
 
 // The colors and font are those of the page (demo.css), so the editors follow
 // its light and dark schemes.
@@ -235,10 +236,10 @@ function suggestionOf(textarea) {
   hint.className = "cm-suggestion-hint";
   const keyboard = doc.createElement("span");
   keyboard.className = "hint-keyboard";
-  keyboard.textContent = "Tab: write this example, or type your own";
+  keyboard.textContent = tr("editor.hint-keyboard");
   const touch = doc.createElement("span");
   touch.className = "hint-touch";
-  touch.textContent = "Tap Use example, or type your own";
+  touch.textContent = tr("editor.hint-touch");
   hint.append(keyboard, touch);
   box.append(hint, "\n", text);
   const accept = (view, focus = true) => {
@@ -259,8 +260,8 @@ function useExampleButton(accept) {
     const button = view.dom.ownerDocument.createElement("button");
     button.type = "button";
     button.className = "cm-use-example";
-    button.textContent = "Use example";
-    button.title = "Write the suggested example in this input";
+    button.textContent = tr("editor.use-example");
+    button.title = tr("editor.use-example-title");
     button.addEventListener("mousedown", (e) => e.preventDefault());
     button.addEventListener("click", () => accept(view, false));
     button.hidden = view.state.doc.length > 0;
@@ -353,7 +354,7 @@ export function setupEditors(root = document) {
 export function createViewer(pre) {
   const select = pre.dataset.formatSelect && pre.ownerDocument.getElementById(pre.dataset.formatSelect);
   const result = pre.closest(".result");
-  const label = pre.dataset.viewer || (select && labelOf(select)) || "Result";
+  const label = pre.dataset.viewer || (select && labelOf(select)) || tr("generate.result");
   const language = new Compartment();
   const view = new EditorView({
     state: EditorState.create({

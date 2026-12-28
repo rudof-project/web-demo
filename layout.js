@@ -14,12 +14,13 @@
 // their bottom right corner (CSS resize).
 
 import { stored, store } from "./storage.js";
+import { t } from "./i18n.js";
 
 export const LAYOUTS = {
-  side: "Side by side",
-  "side-swapped": "Side by side, swapped",
-  stacked: "One above the other",
-  "stacked-swapped": "One above the other, swapped",
+  side: t("layout.side"),
+  "side-swapped": t("layout.side-swapped"),
+  stacked: t("layout.stacked"),
+  "stacked-swapped": t("layout.stacked-swapped"),
 };
 export const DEFAULT_LAYOUT = "side";
 
@@ -75,11 +76,11 @@ export function addSplitter(grid, key) {
   const splitter = Object.assign(grid.ownerDocument.createElement("div"), {
     className: "splitter",
     tabIndex: 0,
-    title: "Drag to change the widths (double click: equal widths)",
+    title: t("layout.splitter-title"),
   });
   splitter.setAttribute("role", "separator");
   splitter.setAttribute("aria-orientation", "vertical");
-  splitter.setAttribute("aria-label", "Widths of the two boxes");
+  splitter.setAttribute("aria-label", t("layout.splitter"));
   splitter.setAttribute("aria-valuemin", String(MIN_SPLIT));
   splitter.setAttribute("aria-valuemax", String(MAX_SPLIT));
   first.after(splitter);
@@ -132,7 +133,7 @@ function icon(doc, path) {
 }
 
 function showButtonState(button, on) {
-  const text = on ? "Exit full screen (Esc)" : "Full screen";
+  const text = on ? t("layout.exit-full-screen") : t("layout.full-screen");
   button.setAttribute("aria-pressed", String(on));
   button.setAttribute("aria-label", text);
   button.title = text;

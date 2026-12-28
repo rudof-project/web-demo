@@ -92,7 +92,7 @@ describe("the conversions rudof can do", () => {
     const result = convert(language, to, format);
     const text = typeof result === "string" ? result : result.plantuml;
     expect(text.trim().length).toBeGreaterThan(0);
-    if (["uml", "coshamo-uml", "diagram"].includes(to)) expect(text).toMatch(/^@startuml/);
+    if (["uml", "diagram"].includes(to)) expect(text).toMatch(/^@startuml/);
     if (to === "sparql") expect(text).toMatch(/SELECT/);
   });
 
@@ -118,8 +118,10 @@ describe("the conversions rudof can do", () => {
     expect(asSource({ to: "diagram", format: "plantuml" })).toBeUndefined();
   });
 
-  it.each(available.filter(([, to]) => to === "coshamo-uml"))("%s → UML via CoShaMo is a diagram for each engine", (language) => {
-    const diagram = convert(language, "coshamo-uml", "plantuml");
+  // rudof 0.3.53 draws all the UML diagrams from CoShaMo: there is one UML
+  // diagram for each schema
+  it.each(available.filter(([, to]) => to === "uml"))("%s → UML is drawn from CoShaMo", (language) => {
+    const diagram = convert(language, "uml", "plantuml");
     expect(isDiagram(diagram)).toBe(true);
     expect(diagram.kind).toBe("schema");
     expect(diagram.plantuml).toContain(":name");
@@ -145,7 +147,7 @@ describe("the conversions through CoShaMo", () => {
 
   it("each language converts to all the others, to UML and to SPARQL", () => {
     for (const from of LANGUAGES_OF_COSHAMO) {
-      for (const to of [...LANGUAGES_OF_COSHAMO, "coshamo-uml", "sparql"]) expect(canConvert(from, to), `${from} → ${to}`).toBe(true);
+      for (const to of [...LANGUAGES_OF_COSHAMO, "uml", "sparql"]) expect(canConvert(from, to), `${from} → ${to}`).toBe(true);
     }
   });
 
@@ -197,9 +199,12 @@ describe("the conversions through CoShaMo", () => {
     expect(asSource({ to: "dctap", format: "dctap-csv" })).toEqual({ language: "dctap", format: "dctap" });
   });
 
-  it("the two UML diagrams say how rudof makes them", () => {
-    expect(targetLabel({ to: "uml", format: "plantuml" })).toBe("UML diagram (via ShEx)");
-    expect(targetLabel({ to: "coshamo-uml", format: "plantuml" })).toBe("UML diagram (via CoShaMo)");
+  it("has one UML diagram, the same as the UML diagram of ShEx", () => {
+    expect(TARGETS["coshamo-uml"]).toBeUndefined();
+    expect(targetLabel({ to: "uml", format: "plantuml" })).toBe("UML diagram");
+    const rudof = new Rudof();
+    readSchema(rudof, { language: "shex", ...SOURCES.shex });
+    expect(convert("shex", "uml", "plantuml").plantuml).toBe(rudof.serializeCurrentShex("plantuml"));
   });
 });
 
@@ -213,7 +218,7 @@ describe("UML diagrams as schemas", () => {
   });
 
   it("convert to the other languages through CoShaMo", () => {
-    for (const to of ["shex", "shacl", "dctap", "coshamo", "rdf-config", "shapemap", "uml", "coshamo-uml", "sparql"]) expect(canConvert("uml", to), to).toBe(true);
+    for (const to of ["shex", "shacl", "dctap", "coshamo", "rdf-config", "shapemap", "uml", "sparql"]) expect(canConvert("uml", to), to).toBe(true);
     expect(canConvert("uml", "pgschema")).toBe(false);
     expect(canConvert("uml", "diagram")).toBe(false);
     expect(convert("uml", "shex", "shexc")).toMatch(/:Person \{ :name xsd:string; :birthDate xsd:date \?; :knows @:Person \* \}/);
@@ -223,7 +228,7 @@ describe("UML diagrams as schemas", () => {
 
   it("are the UML diagrams of rudof, which read back as the same schema", () => {
     const shex = convert("shex", "shex", "shexc");
-    for (const to of ["uml", "coshamo-uml"]) {
+    for (const to of ["uml"]) {
       const { plantuml } = convert("shex", to, "plantuml");
       expect(asSource({ to, format: "plantuml" })).toEqual({ language: "uml", format: "plantuml" });
       const source = { language: "uml", format: "plantuml", text: plantuml };
@@ -236,7 +241,7 @@ describe("UML diagrams as schemas", () => {
   });
 
   it("keep the target classes of SHACL shapes: their shape map", () => {
-    const { plantuml } = convert("shacl", "coshamo-uml", "plantuml");
+    const { plantuml } = convert("shacl", "uml", "plantuml");
     expect(plantuml).toContain("TARGET CLASS");
     const source = { language: "uml", format: "plantuml", text: plantuml };
     const rudof = new Rudof();
@@ -273,7 +278,7 @@ describe("the conversions rudof can't do yet", () => {
     ["dctap", "diagram"],
   ])("%s → %s is not available", (from, to) => {
     expect(canConvert(from, to)).toBe(false);
-    expect(() => convert(from, to, TARGETS[to].formats[0][0])).toThrow(/can't convert .* yet/);
+    expect(() => convert(from, to, TARGETS[to].formats[0][0])).toThrow(/cannot convert .* yet/);
   });
 
   it("some formats are not available", () => {

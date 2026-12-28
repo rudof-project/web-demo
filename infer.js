@@ -13,10 +13,11 @@
 
 import { RDF_FORMATS } from "./schema-convert.js";
 import { count } from "./text.js";
+import { t } from "./i18n.js";
 
 export const INFER_ENGINES = {
   shacl: {
-    label: "SHACL 1.2 rules",
+    label: t("infer.shacl-1-2-rules"),
     formats: RDF_FORMATS,
     example: "shacl-rules/person.ttl",
     read: (rudof, text, format) => rudof.readShacl(text, format),
@@ -56,6 +57,6 @@ export const countTriples = (ntriples) => ntriples.split("\n").filter((line) => 
 
 export function inferVerdict(triples, engine, formatLabel) {
   const { label } = engineOf(engine);
-  if (triples === 0) return `No triples inferred with ${label}`;
-  return `${count(triples, "triple")} inferred with ${label} → ${formatLabel}`;
+  if (triples === 0) return t("infer.none", { engine: label });
+  return t("infer.verdict", { triples: count(triples, "triple"), engine: label, format: formatLabel });
 }

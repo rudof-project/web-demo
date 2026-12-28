@@ -59,9 +59,9 @@ test("the targets of SHACL shapes become a shape map", async ({ page }) => {
 test("rudof draws the UML diagram of each language from CoShaMo", async ({ page }) => {
   await open(page, "#schema/convert");
   await page.locator("#convert-language").selectOption("dctap");
-  await page.locator("#convert-to").selectOption("coshamo-uml");
+  await page.locator("#convert-to").selectOption("uml");
   await page.locator("#convert-validate").click();
-  await expect(verdict(page)).toHaveText("DCTAP → UML diagram (via CoShaMo)");
+  await expect(verdict(page)).toHaveText("DCTAP → UML diagram");
   await expect(page.locator("#convert-result .diagram")).toBeVisible();
   await page.locator('#convert-result [data-action="source"]').click();
   await expect(viewer(page)).toContainText("@startuml");
@@ -78,8 +78,23 @@ test("the ShEx tab converts the schema to SHACL, with the shape map of the tab a
   await expect(viewer(page, "shex-schema-result")).toContainText(":alice");
   await page.locator("#shex-schema-result-format").selectOption("coshamo");
   await expect(viewer(page, "shex-schema-result")).toContainText("shapes:");
-  await page.locator("#shex-schema-result-format").selectOption("coshamo-uml");
+  // One UML diagram (rudof 0.3.53 draws ShEx from CoShaMo too)
+  await expect(page.locator('#shex-schema-result-format option[value="coshamo-uml"]')).toHaveCount(0);
+  await page.locator("#shex-schema-result-format").selectOption("plantuml");
   await expect(page.locator("#shex-schema-result .diagram")).toBeVisible();
+});
+
+test("the SHACL tab draws the UML diagram of the shapes from CoShaMo", async ({ page }) => {
+  await open(page, "#validate/shacl");
+  await page.locator("#shacl-schema-result-format").selectOption("plantuml");
+  await page.locator("#shacl-schema-validate").click();
+  await expect(page.locator("#shacl-schema-result .diagram")).toBeVisible();
+  await expect(page.locator("#shacl-schema-result .verdict")).toContainText("UML diagram");
+});
+
+test("an old permalink with the UML diagram via CoShaMo opens the UML diagram", async ({ page }) => {
+  await open(page, "?to=coshamo-uml#schema/convert");
+  await expect(page.locator("#convert-to")).toHaveValue("uml");
 });
 
 test("the SHACL tab gives the shape map of the targets, and CoShaMo", async ({ page }) => {

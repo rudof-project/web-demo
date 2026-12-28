@@ -274,9 +274,9 @@ describe("parseManifest, with actions", () => {
   });
 
   it("does not support formats that the tab can't read", () => {
-    expect(one("- schema: ''\n  schemaFormat: shex\n  validationEngine: shacl\n  data: ''\n").unsupported).toMatch(/schemaFormat "shex" that SHACL can't use/);
+    expect(one("- schema: ''\n  schemaFormat: shex\n  validationEngine: shacl\n  data: ''\n").unsupported).toMatch(/schemaFormat "shex" that SHACL cannot use/);
     expect(one("- data: ''\n  dataFormat: trix\n  action: data\n").unsupported).toMatch(/dataFormat "trix"/);
-    expect(one("- data: ''\n  dataFormat: yars-pg\n  validationEngine: shex\n  schema: ''\n  queryMap: ''\n").unsupported).toMatch(/dataFormat "yars-pg" that ShEx can't use/);
+    expect(one("- data: ''\n  dataFormat: yars-pg\n  validationEngine: shex\n  schema: ''\n  queryMap: ''\n").unsupported).toMatch(/dataFormat "yars-pg" that ShEx cannot use/);
     expect(one("- data: ''\n  query: ''\n  queryFormat: cypher\n  action: query\n").unsupported).toMatch(/queryFormat "cypher"/);
   });
 
@@ -344,7 +344,7 @@ describe("DCTAP examples", () => {
     expect(inputs.prefixes).toBe("");
     expect(one("- schemaURL: p.csv\n  data: ''\n  queryMap: ''\n  picklistSeparator: space\n").inputs.picklistSeparator.text).toBe(" ");
     expect(one("- schemaURL: p.csv\n  data: ''\n  queryMap: ''\n  picklistSeparator: ';'\n")).toMatchObject({
-      unsupported: 'has a picklistSeparator ";" that DCTAP can\'t use',
+      unsupported: 'has a picklistSeparator ";" that DCTAP cannot use',
       hint: "The picklistSeparator of DCTAP can be space or | or bar.",
     });
   });
@@ -356,7 +356,7 @@ describe("DCTAP examples", () => {
     expect(shacl.target).toBe("dctap-shacl");
     expect(TARGETS["dctap-shacl"]).toMatchObject({ tab: "validate/dctap", validator: "dctap", selects: { "dctap-engine": "shacl" } });
     const pg = one("- schemaURL: p.csv\n  validationEngine: pgschema\n  data: ''\n");
-    expect(pg.unsupported).toBe("validates a dctap schema with pgschema, which this demo can't do");
+    expect(pg.unsupported).toBe("validates a dctap schema with pgschema, which this demo cannot do");
     expect(pg).toMatchObject({ help: "example-dctap", hint: expect.stringMatching(/validationEngine: shex or shacl/) });
   });
 
@@ -413,7 +413,7 @@ describe("schema examples (action: schema)", () => {
 
   it("need a schema, in a format that the Schema tab reads", () => {
     expect(one("- action: schema\n  data: ''\n")).toMatchObject({ unsupported: "has no schema", help: "format" });
-    expect(one("- action: schema\n  schemaLanguage: shex\n  schemaFormat: n3\n  schema: ''\n").unsupported).toMatch(/schemaFormat "n3" that the Schema tab \(shex\) can't use/);
+    expect(one("- action: schema\n  schemaLanguage: shex\n  schemaFormat: n3\n  schema: ''\n").unsupported).toMatch(/schemaFormat "n3" that the Schema tab \(shex\) cannot use/);
     expect(one("- action: schema\n  schemaLanguage: owl\n  schema: ''\n").unsupported).toBe('has a schema in the unknown language "owl"');
   });
 });
@@ -427,7 +427,7 @@ describe("why an example can't be run", () => {
     expect(shex.hint).toMatch(/queryMap: or queryMapURL:.*validationEngine: shacl/);
 
     const format = one("- data: ''\n  dataFormat: trix\n  action: data\n");
-    expect(format.unsupported).toBe('has a dataFormat "trix" that RDF data can\'t use');
+    expect(format.unsupported).toBe('has a dataFormat "trix" that RDF data cannot use');
     expect(format).toMatchObject({ hint: "The dataFormat of RDF data can be turtle, ntriples, rdfxml, jsonld, trig, n3, nquads, html.", help: "keys" });
 
     const shacl = one("- schema: ''\n  schemaFormat: shex\n  validationEngine: shacl\n  data: ''\n");

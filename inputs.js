@@ -46,6 +46,7 @@ import { LANGUAGES, RDF_FORMATS } from "./schema-convert.js";
 import { DATA_FORMATS, HTML_EXTRACTIONS, DEFAULT_EXTRACTION, isHtml } from "./html-data.js";
 import { exampleText } from "./examples.js";
 import { stored } from "./storage.js";
+import { t } from "./i18n.js";
 
 export { exampleText };
 
@@ -83,7 +84,7 @@ function formatsOf(textarea) {
 // The menu of the formats of an input
 export function formatSelect(doc, id, label, formats = RDF_FORMATS) {
   const select = el(doc, "select", { id: `${id}-format` }, ...formats.map(([value, text]) => el(doc, "option", { value }, text)));
-  select.setAttribute("aria-label", `${label} format`);
+  select.setAttribute("aria-label", t("inputs.format", { input: label }));
   return select;
 }
 
@@ -91,8 +92,8 @@ export function formatSelect(doc, id, label, formats = RDF_FORMATS) {
 // when the menu of the formats (`format`) is HTML.
 function extractionSelect(doc, id, label, format) {
   const select = el(doc, "select", { id: `${id}-extraction`, className: "html-extraction" }, ...HTML_EXTRACTIONS.map(([value, text]) => el(doc, "option", { value }, text)));
-  select.setAttribute("aria-label", `${label}: RDF data to extract from the HTML`);
-  select.title = "The RDF data to extract from the HTML: all (Any), or only its Microdata, its RDFa or its JSON-LD";
+  select.setAttribute("aria-label", t("inputs.extraction", { input: label }));
+  select.title = t("inputs.extraction-title");
   select.value = DEFAULT_EXTRACTION;
   const show = () => (select.hidden = !isHtml(format.value));
   format.addEventListener("change", show);

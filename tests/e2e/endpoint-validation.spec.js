@@ -204,7 +204,7 @@ test.describe("without rudof with endpoints", () => {
     await expect(page.locator("#shacl-endpoint")).toBeDisabled();
     await expect(page.locator("#shacl-endpoint-choice")).toBeDisabled();
     // This browser has JSPI: the page says why rudof with endpoints could not be loaded
-    await expect(page.locator("#panel-shacl .endpoint-hint")).toContainText("rudof with endpoints could not be loaded in this browser");
+    await expect(page.locator("#panel-shacl .endpoint-hint")).toContainText("This browser could not load rudof with endpoints");
     await expect(page.locator("#panel-shacl .endpoint-hint")).toContainText("endpoints/web/rudof_wasm.js");
     await expect(page.locator("#status")).toHaveAttribute("title", /could not be loaded/);
     // A permalink with an endpoint says it too

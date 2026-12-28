@@ -8,6 +8,7 @@ import { elementIn as el } from "./dom.js";
 import { examplesOf, exampleOf } from "./examples.js";
 import { PREFILL_KEY, prefilled } from "./inputs.js";
 import { store, storageOrNone } from "./storage.js";
+import { t } from "./i18n.js";
 
 // The kind of the examples of an input: the folder of its suggested example
 export const kindOf = (textarea) => textarea.dataset.example?.split("/")[0];
@@ -45,8 +46,8 @@ function prefillOption(doc, onPrefill) {
     for (const other of doc.querySelectorAll("input.examples-prefill")) other.checked = box.checked;
     if (box.checked) onPrefill?.();
   });
-  const label = el(doc, "label", { className: "examples-prefill-label" }, box, " Start with the examples in all the inputs");
-  label.title = "When the page starts, the inputs have their examples, and not only suggest them";
+  const label = el(doc, "label", { className: "examples-prefill-label" }, box, ` ${t("examples.prefill")}`);
+  label.title = t("examples.prefill-title");
   return label;
 }
 
@@ -58,8 +59,8 @@ export function setupExamplesMenus(doc, { load, onPrefill }) {
   for (const textarea of doc.querySelectorAll("textarea[data-example]")) {
     const head = headOf(textarea);
     if (!head || !examplesOf(kindOf(textarea)).length) continue;
-    const summary = el(doc, "summary", { textContent: "Load examples" });
-    summary.title = "Write an example in this input";
+    const summary = el(doc, "summary", { textContent: t("examples.load") });
+    summary.title = t("examples.load-title");
     const panel = el(doc, "div", { className: "menu-panel" });
     const menu = el(doc, "details", { className: "menu examples-menu" }, summary, panel);
     menu.dataset.for = textarea.id;

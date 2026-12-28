@@ -33,6 +33,7 @@ import { rdfInput, isHtml, extractionLabel } from "./html-data.js";
 import { ENGINES, readEngine, storeEngine, engineLabel, isInteractive, dataDiagram, shexDiagram, pgDiagram, pgschemaDiagram, shaclDiagram, isDiagram, diagramSource, diagramFile, optionSections } from "./diagram-engine.js";
 import { exportFormats, exportName, withExport, requestExport, svgToPng, dataUrlBlob } from "./diagram-export.js";
 import { devDependencies } from "./package.json";
+import { onLocaleReload, t } from "./i18n.js";
 
 // The exact version of package.json (the one the tests use), so that updating
 // rudof is only a change of package.json. Use an exact version, not a range.
@@ -71,11 +72,11 @@ const URL_INPUTS = inputsOf(document, ...INPUT_KINDS);
 const VISUAL_INPUTS = Object.fromEntries([...document.querySelectorAll("textarea[id]")].map((t) => [t.id, visualOf(t)]).filter(([, kind]) => kind));
 // The title of Visualize, for each kind of input
 const VISUAL_TITLES = {
-  rdf: "Show the RDF data as a diagram",
-  shex: "Show the ShEx schema as a UML diagram",
-  shacl: "Show the SHACL shapes graph as a diagram",
-  pgschema: "Show the PG-Schema as a diagram",
-  pg: "Show the property graph as a diagram",
+  rdf: t("demo.visual-rdf"),
+  shex: t("demo.visual-shex"),
+  shacl: t("demo.visual-shacl"),
+  pgschema: t("demo.visual-pgschema"),
+  pg: t("demo.visual-pg"),
 };
 
 // The engine that draws the diagrams (diagram-engine.js): the same for all
@@ -306,6 +307,10 @@ function updatePermalink() {
 const VALUE_ALIASES = {
   // rudof 0.3.28 calls cautious and brave lfp and gfp
   "shacl-recursion": { cautious: "lfp", brave: "gfp" },
+  // Since rudof 0.3.53, the UML diagram via CoShaMo is the only UML diagram
+  "convert-to": { "coshamo-uml": "uml" },
+  "shex-schema-result-format": { "coshamo-uml": "plantuml" },
+  "shacl-schema-result-format": { "coshamo-uml": "plantuml" },
 };
 
 function restoreInputs() {
@@ -356,7 +361,7 @@ function restoreInputs() {
 // (schema-convert.js). The menus have the conversions rudof cannot do yet,
 // which cannot be chosen.
 
-const NOT_YET = " (not in rudof yet)";
+const NOT_YET = ` ${t("demo.not-yet")}`;
 
 // The example of each language: the schemas of the Validate tabs
 // The suggested example of each language of the Schema tab (examples.js)
@@ -489,11 +494,11 @@ $("convert-copy").addEventListener("click", async (e) => {
   const button = e.currentTarget;
   try {
     await navigator.clipboard.writeText($("convert-output").textContent);
-    button.textContent = "Copied";
+    button.textContent = t("demo.copied");
   } catch {
-    button.textContent = "Copy failed";
+    button.textContent = t("demo.copy-failed");
   }
-  setTimeout(() => (button.textContent = "Copy"), 1500);
+  setTimeout(() => (button.textContent = t("common.copy")), 1500);
 });
 
 $("convert-use-as-input").addEventListener("click", () => {
@@ -557,13 +562,17 @@ $("permalink").addEventListener("click", async (e) => {
   updatePermalink();
   try {
     await navigator.clipboard.writeText(location.href);
-    button.textContent = "Copied";
+    button.textContent = t("demo.copied");
   } catch {
     // The link is in the address bar anyway
-    button.textContent = "Copy failed";
+    button.textContent = t("demo.copy-failed");
   }
-  setTimeout(() => (button.textContent = "Permalink"), 1500);
+  setTimeout(() => (button.textContent = t("page.permalink")), 1500);
 });
+
+// The page reloads in another language (i18n.js) with the inputs of the tab
+// in its URL, as a permalink
+onLocaleReload(() => history.replaceState(null, "", permalinkURL()));
 
 // ---------------------------------------------------------------------------
 // Results
@@ -619,17 +628,16 @@ function showReadTriples(prefix, triples) {
   block.hidden = !triples;
   if (!triples) return;
   block.querySelector(":scope > summary").textContent =
-    `Subgraph read: ${count(triples.distinct, "distinct triple")} (${count(triples.read, "triple")} read)` +
-    ` · ${triples.valid.size} valid, ${triples.invalid.size} invalid`;
+    t("demo.subgraph-read", { distinct: count(triples.distinct, "distinct-triple"), read: count(triples.read, "triple"), valid: triples.valid.size, invalid: triples.invalid.size });
   for (const button of $(`${prefix}-subgraph-switch`).querySelectorAll("button")) {
     const which = button.dataset.subgraph;
     button.setAttribute("aria-pressed", String(which === subgraphShown[prefix]));
-    button.textContent = `Visited triples ${which} (${triples[which].size})`;
+    button.textContent = t(`demo.visited-${which}`, { count: triples[which].size });
   }
   const shown = shownSubgraph(prefix, triples);
   block.querySelector(`#${prefix}-read-triples-output`).textContent = shown.size
     ? subgraphIn(prefix, shown.text, $(`${prefix}-read-triples-format`).value)
-    : `No visited triples are ${subgraphShown[prefix]}.`;
+    : t(`demo.no-visited-${subgraphShown[prefix]}`);
   if (block.classList.contains("visual")) setSubgraphVisual(prefix, true, triples);
 }
 
@@ -646,7 +654,7 @@ function subgraphIn(prefix, turtle, format) {
   try {
     return convertSubgraph(prefix, turtle, format);
   } catch (e) {
-    return `The subgraph can't be written in ${format}: ${e.message ?? e}`;
+    return t("demo.subgraph-format", { format, error: e.message ?? e });
   }
 }
 
@@ -666,8 +674,8 @@ async function setSubgraphVisual(prefix, visual, triples = last[prefix]?.readTri
   const button = $(`${prefix}-read-triples-visualize`);
   block.classList.toggle("visual", visual);
   box.hidden = !visual;
-  button.textContent = visual ? "Text" : "Visualize";
-  button.title = visual ? "Show the subgraph as text again" : "Show the subgraph as a diagram";
+  button.textContent = visual ? t("demo.text") : t("validate.visualize");
+  button.title = visual ? t("demo.subgraph-as-text") : t("validate.show-the-subgraph-as-a-diagram");
   button.setAttribute("aria-pressed", String(visual));
   if (!visual || !triples) {
     forgetDiagram(box); // a diagram still being drawn is not shown
@@ -687,7 +695,7 @@ async function setSubgraphVisual(prefix, visual, triples = last[prefix]?.readTri
     await drawDiagram(box, diagram);
   } catch (e) {
     sourcePre.textContent = "";
-    diagramNote(image, `Could not visualize it: ${e.message ?? e}`, "diagram-status error");
+    diagramNote(image, t("demo.cannot-visualize", { error: e.message ?? e }), "diagram-status error");
   }
 }
 
@@ -752,7 +760,7 @@ function loadPlantuml() {
     await new Promise((resolve, reject) => {
       const script = el("script", { src: `${PLANTUML_BASE}viz-global.js` });
       script.onload = resolve;
-      script.onerror = () => reject(new Error("could not load Graphviz"));
+      script.onerror = () => reject(new Error(t("demo.no-graphviz")));
       document.head.append(script);
     });
     return import(/* @vite-ignore */ `${PLANTUML_BASE}plantuml.js`);
@@ -797,7 +805,7 @@ function setupVisualInputs() {
       type: "button",
       className: "secondary small visualize",
       id: `${id}-visualize`,
-      textContent: "Visualize",
+      textContent: t("validate.visualize"),
       title: VISUAL_TITLES[kind],
     });
     button.addEventListener("click", () => setVisual(id, !field.classList.contains("visual")));
@@ -806,7 +814,7 @@ function setupVisualInputs() {
     box.className = "input-visual";
     box.id = `${id}-visual`;
     box.hidden = true;
-    box.innerHTML = `<div class="diagram-tools"><button type="button" class="link" data-action="source">Show PlantUML source</button><details class="menu diagram-download" data-name="${id}"><summary>Download</summary></details></div><pre class="visual-source" hidden></pre><div class="diagram-image"></div>`;
+    box.innerHTML = `<div class="diagram-tools"><button type="button" class="link" data-action="source">${t("common.show-plantuml-source")}</button><details class="menu diagram-download" data-name="${id}"><summary>${t("common.download")}</summary></details></div><pre class="visual-source" hidden></pre><div class="diagram-image"></div>`;
     toggleVisualSource(box);
     head.after(box);
     // Text or URL: the input, to edit
@@ -822,8 +830,8 @@ async function setVisual(id, visual) {
   if (!box) return;
   field.classList.toggle("visual", visual);
   box.hidden = !visual;
-  button.textContent = visual ? "Edit" : "Visualize";
-  button.title = visual ? "Edit the input again" : VISUAL_TITLES[VISUAL_INPUTS[id]];
+  button.textContent = visual ? t("demo.edit") : t("validate.visualize");
+  button.title = visual ? t("demo.edit-title") : VISUAL_TITLES[VISUAL_INPUTS[id]];
   button.setAttribute("aria-pressed", String(visual));
   if (!visual) {
     forgetDiagram(box); // a diagram still being drawn is not shown
@@ -836,7 +844,7 @@ async function setVisual(id, visual) {
   shownDiagrams.delete(box);
   box.querySelector(".visual-source").textContent = "";
   try {
-    note("Reading the input…");
+    note(t("demo.reading-input"));
     if (isUrlSource(id)) await readUrlInput(document, id);
     const rudof = session(`${id}-visual`);
     rudof.resetAll();
@@ -873,7 +881,7 @@ async function setVisual(id, visual) {
     if (diagrams.get(box) !== token) return;
     await drawDiagram(box, diagram);
   } catch (e) {
-    if (diagrams.get(box) === token) note(`Could not visualize it: ${e.message ?? e}`, "diagram-status error");
+    if (diagrams.get(box) === token) note(t("demo.cannot-visualize", { error: e.message ?? e }), "diagram-status error");
   }
 }
 
@@ -899,7 +907,7 @@ function sourceShown(button) {
 function labelSourceButtons() {
   const language = isInteractive(diagramEngine) ? "HTML" : "PlantUML";
   for (const button of document.querySelectorAll('.diagram-tools [data-action="source"]')) {
-    button.textContent = `${sourceShown(button) ? "Hide" : "Show"} ${language} source`;
+    button.textContent = t(sourceShown(button) ? "demo.hide-source" : "demo.show-source", { language });
   }
 }
 
@@ -936,7 +944,7 @@ async function drawDiagram(box, diagram) {
   if (isInteractive(engine)) {
     // The page of rudof, with the scripts that send its drawing (Download SVG
     // and PNG)
-    const frame = el("iframe", { className: "diagram-page", title: `Diagram (${engineLabel(engine)})`, srcdoc: withExport(source) });
+    const frame = el("iframe", { className: "diagram-page", title: t("demo.diagram-of", { engine: engineLabel(engine) }), srcdoc: withExport(source) });
     frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
     image.replaceChildren(frame);
     fitOnResize(frame);
@@ -944,14 +952,14 @@ async function drawDiagram(box, diagram) {
     return;
   }
   const note = (text, className) => diagramNote(image, text, className);
-  note(plantuml ? "Drawing the diagram…" : "Loading PlantUML (about 2 MB, only the first time)…");
+  note(plantuml ? t("demo.drawing") : t("demo.loading-plantuml"));
   try {
     const svg = await plantumlSvg(source);
     if (diagrams.get(box) !== token) return;
     // As an image, so that nothing in the SVG runs in the page
-    image.replaceChildren(Object.assign(new Image(), { src: offer(svg), alt: "Diagram" }));
+    image.replaceChildren(Object.assign(new Image(), { src: offer(svg), alt: t("common.diagram") }));
   } catch (e) {
-    if (diagrams.get(box) === token) note(`Could not draw the diagram: ${e.message ?? e}`, "diagram-status error");
+    if (diagrams.get(box) === token) note(t("demo.cannot-draw", { error: e.message ?? e }), "diagram-status error");
   }
 }
 
@@ -1008,7 +1016,7 @@ async function downloadDiagram(box, format, button) {
   try {
     let blob;
     if (format === "html" || (format === "svg" && !isInteractive(engine))) {
-      if (!box.dataset.file) throw new Error("The diagram is still being drawn");
+      if (!box.dataset.file) throw new Error(t("demo.still-drawing"));
       blob = await (await fetch(box.dataset.file)).blob();
       const file = diagramFile(box.dataset.diagramName, engine);
       saveFile(new Blob([blob], { type: file.type }), file.name);
@@ -1016,18 +1024,18 @@ async function downloadDiagram(box, format, button) {
     }
     if (isInteractive(engine)) {
       const frame = box.querySelector(".diagram-image iframe.diagram-page");
-      if (!frame) throw new Error("The diagram is not shown");
+      if (!frame) throw new Error(t("diagram.not-shown"));
       const drawing = await requestExport(frame, format);
       if (drawing.png) blob = await dataUrlBlob(drawing.png);
       else blob = format === "png" ? await svgToPng(drawing.svg) : new Blob([drawing.svg], { type: "image/svg+xml" });
     } else {
       // The SVG image that PlantUML drew
-      if (!box.dataset.file) throw new Error("The diagram is still being drawn");
+      if (!box.dataset.file) throw new Error(t("demo.still-drawing"));
       blob = await svgToPng(await (await fetch(box.dataset.file)).text());
     }
     saveFile(blob, exportName(box.dataset.diagramName, engine, format));
   } catch (e) {
-    error.textContent = `Could not download the ${format.toUpperCase()} file: ${e.message ?? e}`;
+    error.textContent = t("demo.cannot-download", { format: format.toUpperCase(), error: e.message ?? e });
     error.hidden = false;
   } finally {
     button.disabled = false;
@@ -1039,11 +1047,11 @@ async function downloadDiagram(box, format, button) {
 // this line exist.)
 function setupDownloadMenu(box, menu) {
   box.dataset.diagramName = menu.dataset.name ?? "diagram";
-  menu.querySelector("summary").title = "Download the diagram";
+  menu.querySelector("summary").title = t("demo.download-title");
   const formats = [
-    ["html", "HTML", "The interactive page"],
-    ["svg", "SVG", "A vector image"],
-    ["png", "PNG", "A bitmap image"],
+    ["html", "HTML", t("demo.download-html")],
+    ["svg", "SVG", t("demo.download-svg")],
+    ["png", "PNG", t("demo.download-png")],
   ];
   const buttons = formats.map(([format, label, title]) => {
     const button = el("button", { type: "button", textContent: label, title, hidden: !exportFormats(diagramEngine).includes(format) });
@@ -1103,20 +1111,20 @@ function redrawDiagram(box) {
 function setupDiagramEngines() {
   for (const tools of document.querySelectorAll(".diagram-tools")) {
     const select = el("select", { className: "diagram-engine" }, ...ENGINES.map(([value, text]) => new Option(text, value)));
-    select.setAttribute("aria-label", "Draw with");
-    select.title = "PlantUML draws an image. D3, Cytoscape and JointJS draw an interactive diagram: drag the boxes, zoom and pan.";
+    select.setAttribute("aria-label", t("demo.draw-with"));
+    select.title = t("demo.draw-with-title");
     select.value = diagramEngine;
     select.addEventListener("change", () => setDiagramEngine(select.value));
     const options = el("button", {
       type: "button",
       className: "link diagram-options",
-      textContent: "Options",
-      title: "How the diagrams place the nodes and draw the edges: the layout, the edges, the direction, the space between nodes",
+      textContent: t("common.options"),
+      title: t("demo.diagram-options-title"),
     });
     const box = tools.closest(".input-visual, .result");
     // Only the settings that change this diagram
-    options.addEventListener("click", () => settingsDialog?.open(null, { only: optionSections(shownDiagrams.get(box)?.kind, diagramEngine), title: "Options of the diagram" }));
-    tools.prepend(el("label", { className: "diagram-engine-label" }, "Draw with ", select), options);
+    options.addEventListener("click", () => settingsDialog?.open(null, { only: optionSections(shownDiagrams.get(box)?.kind, diagramEngine), title: t("demo.diagram-options") }));
+    tools.prepend(el("label", { className: "diagram-engine-label" }, `${t("demo.draw-with")} `, select), options);
     setupDownloadMenu(box, tools.querySelector("details.diagram-download"));
     tools.append(el("span", { className: "diagram-export-error error", role: "alert", hidden: true }));
   }
@@ -1143,17 +1151,17 @@ function showError(prefix, e, hint = "") {
   // rudof again.
   if (e instanceof WebAssembly.RuntimeError || isStackOverflow(e)) {
     crashed = true;
-    const why = isStackOverflow(e) ? `rudof ran out of stack (${e.message}).` : `rudof crashed (${e.message}).`;
+    const why = isStackOverflow(e) ? t("demo.stack", { error: e.message }) : t("demo.crashed", { error: e.message });
     showResult(prefix, {
-      verdict: "Internal error",
+      verdict: t("demo.internal-error"),
       kind: "error",
-      output: `${why}\nPlease report the input at https://github.com/rudof-project/rudof/issues`,
+      output: `${why}\n${t("demo.report", { url: "https://github.com/rudof-project/rudof/issues" })}`,
     });
     restartRudof();
     return;
   }
   showResult(prefix, {
-    verdict: e.name && e.name !== "Error" ? e.name : "Error",
+    verdict: e.name && e.name !== "Error" ? e.name : t("demo.error"),
     kind: "error",
     output: (e.message ?? String(e)) + hint,
   });
@@ -1167,7 +1175,7 @@ function emptyInputsHint(panel) {
   );
   if (!empty.length) return "";
   const names = empty.map((textarea) => textarea.dataset.label ?? document.querySelector(`label[for="${textarea.id}"]`)?.textContent.trim() ?? textarea.id);
-  return `\n\nEmpty ${empty.length === 1 ? "input" : "inputs"}: ${names.join(", ")}. Press Tab in an empty input to write its example, or choose an example in its Load examples menu.`;
+  return `\n\n${t("demo.empty-inputs", { count: empty.length, inputs: names.join(", ") })}`;
 }
 
 // Tables are made for terminals: remove their colors (ANSI escape codes) and
@@ -1243,10 +1251,10 @@ function endpointName(endpoint) {
 // Why the validations cannot use endpoints
 function noEndpoints() {
   if (!HAS_JSPI) {
-    return "Validating the data of an endpoint needs a browser with JSPI (JavaScript Promise Integration), such as Chrome or Edge 137 or later.";
+    return t("demo.no-jspi");
   }
-  if (endpointsError) return `rudof with endpoints could not be loaded in this browser, so it can't validate the data of an endpoint: ${endpointsError}`;
-  return "The rudof of this page can't validate the data of an endpoint: it was built without endpoints.";
+  if (endpointsError) return t("demo.endpoints-error", { error: endpointsError });
+  return t("demo.no-endpoints");
 }
 
 // The data is not used when the tab runs on an endpoint.
@@ -1298,7 +1306,7 @@ async function showEndpointPrefixes(prefix) {
   if (endpointOf(prefix) !== endpoint) return; // changed meanwhile
   box.hidden = prefixes.length === 0;
   const name = knownEndpoints.find(([, url]) => url === endpoint)?.[0] ?? endpointName(endpoint);
-  box.querySelector("summary").textContent = `Prefixes of ${name} (${prefixes.length})`;
+  box.querySelector("summary").textContent = t("demo.prefixes-of", { name, count: prefixes.length });
   box.querySelector("pre").textContent = prefixes.map(([alias, iri]) => `PREFIX ${alias}: <${iri}>`).join("\n");
   // The URLs of the inputs of the tab, with the prefixes of the endpoint
   for (const id of urlInputsIn($(`panel-${prefix}`))) showResolved(document, id);
@@ -1321,9 +1329,9 @@ setPrefixSource((view) => {
 function fillEndpointChoices() {
   for (const prefix of ENDPOINT_TABS) {
     $(`${prefix}-endpoint-choice`).replaceChildren(
-      new Option("None: the RDF data below", ""),
+      new Option(t("demo.endpoint-none"), ""),
       ...knownEndpoints.map(([name, url]) => new Option(`${name} (${endpointName(url)})`, url)),
-      new Option("Other: write its URL", OTHER_ENDPOINT),
+      new Option(t("demo.endpoint-other"), OTHER_ENDPOINT),
     );
   }
   showEndpointChoices();
@@ -1373,7 +1381,7 @@ function setupEndpoints() {
       const input = $(`${prefix}-endpoint`);
       input.disabled = true;
       $(`${prefix}-endpoint-choice`).disabled = true;
-      input.placeholder = "Not available on this page (see at the right)";
+      input.placeholder = t("demo.endpoint-unavailable");
       input.closest(".endpoint-row").querySelector(".endpoint-hint").textContent = noEndpoints();
     }
     refreshKnownEndpoints();
@@ -1537,7 +1545,7 @@ function readTriplesOf(report) {
   };
 }
 
-const readTriplesNote = (triples) => (triples ? ` · ${count(triples.read, "triple")} read (${triples.distinct} distinct)` : "");
+const readTriplesNote = (triples) => (triples ? ` · ${t("demo.triples-read", { read: count(triples.read, "triple"), distinct: triples.distinct })}` : "");
 
 // The result of a validation: It uses `validate` on the data of the page, or
 // `validateAsync` on an endpoint. `result` makes the result from the report.
@@ -1554,14 +1562,14 @@ function validation({ rudof, endpoint }, validate, validateAsync, result) {
   return validateAsync().then(
     (report) => {
       const r = result(report);
-      return withTriples(report, { ...r, verdict: `${r.verdict} on ${endpointName(endpoint)}`, session: rudof });
+      return withTriples(report, { ...r, verdict: t("demo.on-endpoint", { verdict: r.verdict, endpoint: endpointName(endpoint) }), session: rudof });
     },
     (e) => Promise.reject(endpointError(endpoint, e)),
   );
 }
 
 // What the result says while rudof gets the schemas that a schema imports
-const READING_IMPORTS = "Reading the imported schemas…";
+const READING_IMPORTS = t("demo.reading-imports");
 
 // The base of the relative imports of a schema. When the schema comes from the
 // example of a manifest in the tab, the base is the URL of its file.
@@ -1615,8 +1623,8 @@ function shexResult(report, start) {
   const failed = report.entries.filter((e) => e.status !== "conformant").length;
   return {
     verdict: report.conforms
-      ? `Conforms: ${count(report.entries.length, "node")} validated`
-      : `Does not conform: ${failed} of ${count(report.entries.length, "node")} failed`,
+      ? t("demo.conforms-nodes", { nodes: count(report.entries.length, "node") })
+      : t("demo.fails-nodes", { failed, nodes: count(report.entries.length, "node") }),
     kind: report.conforms ? "ok" : "fail",
     millis,
   };
@@ -1691,8 +1699,11 @@ function dctapToShex(rudof, format = "shexj") {
 // The formats of the results of an engine of the DCTAP tab: [value, label].
 // A function, because the page can change the engine while it starts.
 function dctapResultFormatsOf(engine) {
-  if (engine === "shacl") return [["table", "Table"], ["compact", "Compact"], ["details", "Details"], ["minimal", "Minimal"], ["turtle", "Turtle"], ["ntriples", "N-Triples"], ["rdfxml", "RDF/XML"]];
-  return [["table", "Table"], ["compact", "Compact"], ["details", "Details"], ["json", "JSON"], ["csv", "CSV"]];
+  const table = ["table", t("common.table")];
+  const compact = ["compact", t("validate.compact")];
+  const details = ["details", t("validate.details")];
+  if (engine === "shacl") return [table, compact, details, ["minimal", t("validate.minimal")], ["turtle", "Turtle"], ["ntriples", "N-Triples"], ["rdfxml", "RDF/XML"]];
+  return [table, compact, details, ["json", "JSON"], ["csv", "CSV"]];
 }
 
 // The menu of the result formats has the formats of the engine
@@ -1729,7 +1740,7 @@ function validateDctap() {
     try {
       shapes = profileToShacl(data.rudof, $("dctap-schema").value, $("dctap-shapemap").value);
     } catch (e) {
-      throw new Error(`The profile can't be converted to SHACL: ${e.message ?? e}`, { cause: e });
+      throw new Error(t("demo.profile-to-shacl", { error: e.message ?? e }), { cause: e });
     }
     data.rudof.readShacl(shapes, "turtle");
     return validation(data, () => data.rudof.validateShacl(), () => data.rudof.validateShaclAsync(), (report) => ({ ...dctapShaclResult(report, start), engine }));
@@ -1739,12 +1750,17 @@ function validateDctap() {
   return validation(data, () => data.rudof.validateShex(), () => data.rudof.validateShexAsync(), (report) => ({ ...shexResult(report, start), engine }));
 }
 
+// The violations and the other results of SHACL: "2 violations, 1 other result"
+function shaclCounts(violations, others) {
+  return others ? t("demo.and-others", { violations: count(violations, "violation"), others: count(others, "other-result") }) : count(violations, "violation");
+}
+
 // The verdict of a SHACL validation of the DCTAP tab
 function dctapShaclResult(report, start) {
   const violations = report.entries.filter((e) => e.severity === "Violation").length;
   const others = report.entries.length - violations;
   return {
-    verdict: report.conforms ? "Conforms (SHACL)" : `Does not conform (SHACL): ${count(violations, "violation")}${others ? `, ${count(others, "other result")}` : ""}`,
+    verdict: report.conforms ? t("demo.conforms-shacl") : t("demo.fails-shacl", { results: shaclCounts(violations, others) }),
     kind: report.conforms ? "ok" : "fail",
     millis: performance.now() - start,
   };
@@ -1815,8 +1831,8 @@ function showShaclOptions() {
   const readTriples = $("shacl-read-triples");
   readTriples.disabled = $("shacl-mode").value !== "native";
   readTriples.parentElement.title = readTriples.disabled
-    ? "Only the native engine can count the triples that it reads"
-    : "Count the triples that the validation reads, and show the subgraph they make";
+    ? t("demo.read-triples-native")
+    : t("validate.count-the-triples-that-the-validation");
 }
 $("shacl-evidences").addEventListener("change", showShaclOptions);
 $("shacl-recursion").addEventListener("change", showShaclOptions);
@@ -1844,7 +1860,7 @@ function hasTargets() {
 }
 function showTargetsUsed() {
   $("shacl-targets-used").hidden = !hasTargets();
-  $("shacl-targets-used").textContent = shapesOfData() ? "Merged with the shapes of the RDF data" : "Merged with the shapes graph";
+  $("shacl-targets-used").textContent = shapesOfData() ? t("demo.merged-with-data-shapes") : t("validate.merged-with-the-shapes-graph");
 }
 $("shacl-targets").addEventListener("input", showTargetsUsed);
 $("shacl-shapes").addEventListener("input", showTargetsUsed);
@@ -1863,15 +1879,17 @@ function readShaclShapes(rudof) {
   try {
     graph.readData(...dataInput("shacl-targets"), undefined, undefined, true);
   } catch (e) {
-    throw new Error(`The target declarations can't be read: ${e.message ?? e}`, { cause: e });
+    throw new Error(t("demo.targets-unreadable", { error: e.message ?? e }), { cause: e });
   }
   rudof.readShacl(graph.serializeData("turtle"), "turtle");
 }
 
 // What the shapes are, in the verdict, when they are not only the shapes graph
 function shapesNote() {
-  const parts = [shapesOfData() && "the shapes of the RDF data", hasTargets() && "the target declarations"].filter(Boolean);
-  return parts.length ? ` (with ${parts.join(" and ")})` : "";
+  if (shapesOfData() && hasTargets()) return ` ${t("demo.with-data-shapes-and-targets")}`;
+  if (shapesOfData()) return ` ${t("demo.with-data-shapes")}`;
+  if (hasTargets()) return ` ${t("demo.with-targets")}`;
+  return "";
 }
 for (const id of ["shacl-recursion", "shacl-errors", "shacl-evidences", "shacl-evidences-shapes"]) $(id).addEventListener("change", updatePermalink);
 for (const id of ["shex-read-triples", "shex-read-triples-format", "shacl-read-triples", "shacl-read-triples-format"]) $(id).addEventListener("change", updatePermalink);
@@ -1895,9 +1913,8 @@ function shaclResult(report, start) {
   const violations = report.entries.filter((e) => e.severity === "Violation").length;
   const others = report.entries.length - violations;
   // Without the errors, rudof does not say them
-  const errors = $("shacl-errors").checked ? `: ${count(violations, "violation")}${others ? `, ${count(others, "other result")}` : ""}` : "";
   return {
-    verdict: report.conforms ? "Conforms" : `Does not conform${errors}`,
+    verdict: report.conforms ? t("demo.conforms") : $("shacl-errors").checked ? t("demo.fails-with", { results: shaclCounts(violations, others) }) : t("demo.fails"),
     kind: report.conforms ? "ok" : "fail",
     millis,
   };
@@ -1923,13 +1940,13 @@ function showShaclInferred() {
     const rudof = session("shacl");
     const triples = countTriples(inferredTriples(rudof, "shacl", "ntriples"));
     verdict.textContent = triples
-      ? `${count(triples, "triple")} inferred by the SHACL 1.2 rules of the shapes graph`
-      : "No triples inferred: the shapes graph has no SHACL 1.2 rules, or they infer nothing new";
+      ? t("demo.inferred", { triples: count(triples, "triple") })
+      : t("demo.none-inferred");
     output.textContent = triples ? inferredTriples(rudof, "shacl", $("shacl-inferred-format").value) : "";
     output.hidden = !triples;
     box.dataset.kind = "ok";
   } catch (e) {
-    verdict.textContent = "The inferred triples can't be shown";
+    verdict.textContent = t("demo.inferred-error");
     output.textContent = e.message ?? String(e);
     output.hidden = false;
     box.dataset.kind = "error";
@@ -1958,8 +1975,8 @@ function validatePgschema() {
   const failed = report.entries.filter((e) => !e.conforms).length;
   return {
     verdict: report.conforms
-      ? `Conforms: ${count(report.entries.length, "node or edge", "nodes or edges")} validated`
-      : `Does not conform: ${failed} of ${count(report.entries.length, "node or edge", "nodes or edges")} failed`,
+      ? t("demo.conforms-nodes", { nodes: count(report.entries.length, "node-or-edge") })
+      : t("demo.fails-nodes", { failed, nodes: count(report.entries.length, "node-or-edge") }),
     kind: report.conforms ? "ok" : "fail",
     millis,
     report,
@@ -1974,7 +1991,7 @@ function pgschemaTable(report) {
       { className: e.conforms ? "ok" : "fail" },
       el("td", {}, el("code", {}, e.nodeId)),
       el("td", {}, el("code", {}, e.typeName)),
-      el("td", { className: "verdict-cell" }, e.conforms ? "✓ conforms" : "✗ fails"),
+      el("td", { className: "verdict-cell" }, e.conforms ? t("generate.conforms") : t("generate.fails")),
       el("td", {}, el("div", { className: "details" }, e.details)),
     ),
   );
@@ -1982,7 +1999,7 @@ function pgschemaTable(report) {
     el(
       "table",
       { className: "report" },
-      el("thead", {}, el("tr", {}, ...["Id", "Type", "Result", "Details"].map((h) => el("th", {}, h)))),
+      el("thead", {}, el("tr", {}, ...[t("generate.id"), t("demo.type"), t("generate.result"), t("generate.details")].map((h) => el("th", {}, h)))),
       el("tbody", {}, ...rows),
     ),
   );
@@ -2006,7 +2023,7 @@ function dataFormatLabel(id) {
 function rdfVerdict(triples) {
   const to = label("rdf-result-format");
   const more = extraData("rdf").length;
-  const from = more ? `${dataFormatLabel("rdf-data")} and ${count(more, "more RDF data", "more RDF data")}` : dataFormatLabel("rdf-data");
+  const from = more ? t("demo.and-more-data", { format: dataFormatLabel("rdf-data"), more: count(more, "more-rdf-data") }) : dataFormatLabel("rdf-data");
   return `${count(triples, "triple")}, ${from} → ${to}`;
 }
 
@@ -2044,7 +2061,7 @@ function convertPg() {
   let size = "";
   try {
     const graph = JSON.parse(rudof.serializeData("json"));
-    size = `${count(graph.nodes.length, "node")} and ${count(graph.edges.length, "edge")}, `;
+    size = `${t("demo.nodes-and-edges", { nodes: count(graph.nodes.length, "node"), edges: count(graph.edges.length, "edge") })}, `;
   } catch {
     // rudof versions before 0.3.23 do not write property graphs as JSON.
   }
@@ -2100,7 +2117,7 @@ function runSparql() {
   const endpoint = endpointOf("sparql");
   if (endpoint && !rudofEndpoints) {
     if (withData("sparql")) {
-      throw new Error(`Querying an endpoint with the RDF data of the page needs rudof with endpoints. ${noEndpoints()} The page can query the endpoint alone, without the RDF data.`);
+      throw new Error(t("demo.query-with-data", { why: noEndpoints() }));
     }
     return runSparqlOnEndpoint(endpoint);
   }
@@ -2112,7 +2129,7 @@ function runSparql() {
     const millis = performance.now() - start;
     setSparqlFormats(results.kind);
     if (!endpoint) return { verdict: sparqlVerdict(results), kind: "ok", millis, results, prefixes: dataPrefixes(data.rudof) };
-    const verdict = `${sparqlVerdict(results)} from ${endpointName(endpoint)}`;
+    const verdict = t("demo.from-endpoint", { verdict: sparqlVerdict(results), endpoint: endpointName(endpoint) });
     return { verdict, kind: "ok", millis, results, prefixes: queryPrefixes(query), session: data.rudof };
   };
   if (!endpoint) return result(data.rudof.runQuery());
@@ -2134,7 +2151,7 @@ async function runSparqlOnEndpoint(endpoint) {
     results.graph = rudof.serializeData("ntriples");
   }
   setSparqlFormats(results.kind);
-  const verdict = `${sparqlVerdict(results)} from ${new URL(endpoint).host}`;
+  const verdict = t("demo.from-endpoint", { verdict: sparqlVerdict(results), endpoint: new URL(endpoint).host });
   return { verdict, kind: "ok", millis, results, prefixes: queryPrefixes(query) };
 }
 
@@ -2262,7 +2279,6 @@ const THROUGH_COSHAMO = {
   coshamo: { to: "coshamo", format: "yaml" },
   "dctap-csv": { to: "dctap", format: "dctap-csv" },
   shapemap: { to: "shapemap", format: "shapemap" },
-  "coshamo-uml": { to: "coshamo-uml", format: "plantuml" },
 };
 
 // The schema of a tab converted through CoShaMo. ShEx: the schema of the tab
@@ -2289,15 +2305,11 @@ function serializeSchema(language) {
     }
     return rudof.serializeCurrentShex(format);
   }
-  // SHACL. rudof draws it (rudof 0.3.48 or later), or the UML of its ShEx
+  // SHACL. rudof draws it (rudof 0.3.48 or later), or its UML diagram (from
+  // CoShaMo, rudof 0.3.53)
   if (format === "shacl-diagram") return shaclDiagram(rudof);
   if (format === "shexc") return shaclToShex("shexc");
-  if (format === "plantuml") {
-    const shex = session("shacl-shex");
-    shex.resetAll();
-    shex.readShex(shaclToShex("shexj"), "shexj");
-    return shexDiagram(shex);
-  }
+  if (format === "plantuml") return schemaThroughCoshamo(language, rudof, { to: "uml", format: "plantuml" });
   return rudof.serializeShacl(format);
 }
 
@@ -2344,7 +2356,9 @@ function setupCompare() {
   }
 }
 
-const ORDINALS = { 1: "first", 2: "second" };
+const DATA_UNREADABLE = { 1: "demo.first-data-unreadable", 2: "demo.second-data-unreadable" };
+const SCHEMA_UNREADABLE = { 1: "demo.first-schema-unreadable", 2: "demo.second-schema-unreadable" };
+const NO_SHAPES = { 1: "demo.first-schema-no-shapes", 2: "demo.second-schema-no-shapes" };
 
 // Two RDF graphs: how they are related, and their differences
 function compareRdfData() {
@@ -2354,7 +2368,7 @@ function compareRdfData() {
     try {
       return dataInput(`compare-data-${n}`);
     } catch (e) {
-      throw new Error(`The ${ORDINALS[n]} RDF data can't be read: ${e.message ?? e}`, { cause: e });
+      throw new Error(t(DATA_UNREADABLE[n], { error: e.message ?? e }), { cause: e });
     }
   };
   const [[data1, format1], [data2, format2]] = [input(1), input(2)];
@@ -2368,7 +2382,7 @@ function compareRdfData() {
         rudof.resetData();
         rudof.readData(...input(n));
       } catch {
-        throw new Error(`The ${ORDINALS[n]} RDF data can't be read: ${e.message ?? e}`, { cause: e });
+        throw new Error(t(DATA_UNREADABLE[n], { error: e.message ?? e }), { cause: e });
       } finally {
         rudof.resetData();
       }
@@ -2424,11 +2438,11 @@ function comparedShape(rudof, n) {
   try {
     schema = readComparedSchema(rudof, language, text, $(`compare-schemas-${n}-format`).value);
   } catch (e) {
-    throw new Error(`The ${ORDINALS[n]} schema can't be read: ${e.message ?? e}`, { cause: e });
+    throw new Error(t(SCHEMA_UNREADABLE[n], { error: e.message ?? e }), { cause: e });
   }
   const prefixes = declaredPrefixes(text);
   const iri = shapeIri($(`compare-schemas-${n}-label`).value, prefixes) ?? schema.first;
-  if (!iri) throw new Error(`The ${ORDINALS[n]} schema has no shapes that rudof can find: write the shape`);
+  if (!iri) throw new Error(t(NO_SHAPES[n]));
   return { ...schema, language, iri, prefixes };
 }
 
@@ -2443,10 +2457,10 @@ function compareSchemasOf() {
   const label = (language) => SCHEMA_LANGUAGES.find(([value]) => value === language)[1];
   const [l1, l2] = first.language === second.language ? ["", ""] : [` (${label(first.language)})`, ` (${label(second.language)})`];
   return {
-    verdict: `The shape ${name(first)} of the first schema${l1} compared with the shape ${name(second)} of the second one${l2}`,
+    verdict: t("demo.shapes-compared", { first: name(first), second: name(second), l1, l2 }),
     kind: "ok",
     millis: performance.now() - start,
-    report: report.includes("\n") ? report : `${report}\n(rudof found no differences between the properties of the two shapes)`,
+    report: report.includes("\n") ? report : `${report}\n${t("demo.no-shape-differences")}`,
   };
 }
 
@@ -2570,7 +2584,7 @@ async function loadGenerateEntry() {
     generateLoaded = { entry, language, schema: text };
     setInputText("gen-config", config);
   } catch (e) {
-    showResult("gen", { verdict: "Could not load the example", kind: "error", output: e.message ?? String(e) });
+    showResult("gen", { verdict: t("demo.cannot-load-example"), kind: "error", output: e.message ?? String(e) });
   }
 }
 
@@ -2597,7 +2611,7 @@ async function setupGenerateExamples() {
       break;
     }
   } catch (e) {
-    showResult("gen", { verdict: "Could not load the examples", kind: "error", output: e.message ?? String(e) });
+    showResult("gen", { verdict: t("demo.cannot-load-examples"), kind: "error", output: e.message ?? String(e) });
   }
 }
 
@@ -2619,7 +2633,7 @@ function setupGenerate() {
       $("gen-result-format").value = "validation";
       reformat("gen");
     } catch (e) {
-      showResult("gen", { verdict: "Error", kind: "error", output: e.message ?? String(e) });
+      showResult("gen", { verdict: t("demo.error"), kind: "error", output: e.message ?? String(e) });
     }
   };
   // The generated data, with the schema of its example, in the tabs of the
@@ -2700,7 +2714,7 @@ function applyRules() {
   try {
     readRules(rudof, engine, $("inference-rules").value, $("inference-rules-format").value);
   } catch (e) {
-    throw new Error(`The rules can't be read: ${e.message ?? e}`, { cause: e });
+    throw new Error(t("demo.rules-unreadable", { error: e.message ?? e }), { cause: e });
   }
   const triples = countTriples(inferredTriples(rudof, engine, "ntriples"));
   return { kind: "ok", millis: performance.now() - start, engine, triples, verdict: inferVerdict(triples, engine, label("inference-result-format")) };
@@ -2753,11 +2767,11 @@ for (const prefix of CONVERTERS) {
     const button = e.currentTarget;
     try {
       await navigator.clipboard.writeText(output());
-      button.textContent = "Copied";
+      button.textContent = t("demo.copied");
     } catch {
-      button.textContent = "Copy failed";
+      button.textContent = t("demo.copy-failed");
     }
-    setTimeout(() => (button.textContent = "Copy"), 1500);
+    setTimeout(() => (button.textContent = t("common.copy")), 1500);
   });
   $(`${prefix}-use-as-input`).addEventListener("click", () => {
     // The result has the RDF data added to the tab already
@@ -2798,8 +2812,8 @@ function queriesViewOf(prefix) {
   const box = $(`${prefix}-result`);
   let view = box.querySelector(".queries-view");
   if (view) return view;
-  const stop = el("button", { type: "button", className: "link queries-stop", title: "Stop waiting for the endpoint: the queries that wait are aborted" }, "Stop");
-  const options = el("button", { type: "button", className: "link queries-options", title: "The limits of the requests to endpoints, in the settings" }, "Options");
+  const stop = el("button", { type: "button", className: "link queries-stop", title: t("demo.stop-title") }, t("demo.stop"));
+  const options = el("button", { type: "button", className: "link queries-options", title: t("demo.limits-title") }, t("common.options"));
   options.addEventListener("click", () => settingsDialog?.open("endpoints"));
   view = el(
     "div",
@@ -2815,11 +2829,11 @@ function queriesViewOf(prefix) {
     b.dataset.view = name;
     return b;
   };
-  const toResult = button("result", "Result");
-  const toQueries = button("queries", "Queries");
+  const toResult = button("result", t("generate.result"));
+  const toQueries = button("queries", t("demo.queries"));
   const viewSwitch = el("div", { className: "view-switch queries-switch", hidden: true }, toResult, toQueries);
   viewSwitch.setAttribute("role", "group");
-  viewSwitch.setAttribute("aria-label", "Result or queries to the endpoint");
+  viewSwitch.setAttribute("aria-label", t("demo.result-or-queries"));
   viewSwitch.addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (b) showView(prefix, b.dataset.view);
@@ -2852,17 +2866,17 @@ function showEndpointLog(prefix, endpoint, onStop) {
     const running = log.end === undefined;
     let summary = logSummary(log);
     if (log.rudofCount !== undefined && log.rudofCount !== log.entries.length) {
-      summary += ` (rudof counted ${log.rudofCount}: the list can have queries of other tabs)`;
+      summary += ` ${t("demo.rudof-counted", { count: log.rudofCount })}`;
     }
     view.querySelector(".queries-summary").textContent = summary;
     view.querySelector(".queries-stop").hidden = !running;
     // The limits of rudof (the page sends the query of the SPARQL tab itself
     // when rudof cannot)
     const limits = endpointLimitsOf(endpoint);
-    const strategy = (strategyOf(prefix) === "dereference" ? " · the RDF of the IRIs of the nodes (dereference)" : "") + shaclFetchText(prefix);
+    const strategy = (strategyOf(prefix) === "dereference" ? ` · ${t("demo.dereference")}` : "") + shaclFetchText(prefix);
     view.querySelector(".queries-limits span").textContent = rudofEndpoints
-      ? `Limits: ${limitsText(limits, { parts: limitsOfTab(prefix), owner: knownEndpoints.find(([, url]) => url === endpointUrlOf(endpoint))?.[0] ?? endpointName(endpoint) })}${strategy}`
-      : "The page sends the query to the endpoint itself.";
+      ? t("demo.limits", { limits: limitsText(limits, { parts: limitsOfTab(prefix), owner: knownEndpoints.find(([, url]) => url === endpointUrlOf(endpoint))?.[0] ?? endpointName(endpoint) }) }) + strategy
+      : t("demo.page-sends-query");
     view.querySelector(".queries-options").hidden = !rudofEndpoints;
     // The request that has the focus keeps it
     const focused = view.contains(document.activeElement) ? document.activeElement.dataset?.n : undefined;
@@ -2916,8 +2930,8 @@ function limitsOfTab(prefix) {
 function shaclFetchText(prefix) {
   if (prefix !== "shacl") return "";
   const shacl = settingsConfig(settings).shacl ?? {};
-  if (shacl.fetch_strategy !== "by-shape") return " · SHACL: node by node";
-  return ` · SHACL: shape by shape, ${shacl.prefetch_batch_size ?? 50} nodes per query, ${shacl.prefetch_max_rounds ?? 16} shape references deep`;
+  if (shacl.fetch_strategy !== "by-shape") return ` · ${t("demo.shacl-node-by-node")}`;
+  return ` · ${t("demo.shacl-by-shape", { nodes: shacl.prefetch_batch_size ?? 50, depth: shacl.prefetch_max_rounds ?? 16 })}`;
 }
 
 function hideEndpointLog(prefix) {
@@ -2936,7 +2950,7 @@ async function run(prefix) {
   // requests and those of the new run cannot be told apart
   const previous = currentLogs[prefix];
   if (previous && isStopping(previous)) {
-    showResult(prefix, { verdict: "Stopping the previous run…", kind: "running", output: "" });
+    showResult(prefix, { verdict: t("demo.stopping-previous"), kind: "running", output: "" });
     await Promise.race([previous.finished, new Promise((resolve) => setTimeout(resolve, STOPPING_WAIT))]);
     if (running[prefix] !== token) return;
   }
@@ -2949,9 +2963,9 @@ async function run(prefix) {
         running[prefix] = {};
         delete last[prefix];
         showResult(prefix, {
-          verdict: "Stopped",
+          verdict: t("endpoint.stopped"),
           kind: "error",
-          output: `The run on ${endpointName(endpoint)} was stopped${waiting ? `, with ${waiting} ${waiting === 1 ? "query" : "queries"} waiting for an answer` : ""}. Queries has the queries that were sent.`,
+          output: waiting ? t("demo.run-stopped-waiting", { endpoint: endpointName(endpoint), count: waiting }) : t("demo.run-stopped", { endpoint: endpointName(endpoint) }),
         });
         updateConvertButtons();
       })
@@ -2960,13 +2974,13 @@ async function run(prefix) {
     // The inputs of the tab given by URLs (with the prefixes of its endpoint)
     const panel = $(`${prefix}-result`).closest('[role="tabpanel"]');
     if (urlInputsIn(panel).length) {
-      showResult(prefix, { verdict: "Reading the inputs from their URLs…", kind: "running", output: "" });
+      showResult(prefix, { verdict: t("demo.reading-urls"), kind: "running", output: "" });
       const tab = prefix.split("-")[0];
       if (ENDPOINT_TABS.includes(tab) && endpointOf(tab)) await readEndpointPrefixes(endpointUrlOf(endpointOf(tab)));
       await readUrlInputs(document, panel);
       if (running[prefix] !== token) return;
     }
-    if (endpoint) showResult(prefix, { verdict: `Waiting for ${endpointName(endpoint)}…`, kind: "running", output: "" });
+    if (endpoint) showResult(prefix, { verdict: t("demo.waiting-for", { endpoint: endpointName(endpoint) }), kind: "running", output: "" });
     // The limits of an endpoint that rudof knows are in its TOML file, read
     // with its prefixes
     if (endpoint && rudofEndpoints) {
@@ -2975,7 +2989,7 @@ async function run(prefix) {
     }
     let result = validate();
     if (result instanceof Promise) {
-      if (!endpoint) showResult(prefix, { verdict: result.waiting ?? "Waiting for the endpoint…", kind: "running", output: "" });
+      if (!endpoint) showResult(prefix, { verdict: result.waiting ?? t("demo.waiting-endpoint"), kind: "running", output: "" });
       result = await result;
       if (running[prefix] !== token) return;
     }
@@ -3051,11 +3065,15 @@ function manifestNote(parts, kind = "") {
 
 const STATUS_MARKS = { conformant: "✓ ", nonconformant: "✗ " };
 
+// The text of an example of a manifest, and its title
+const manifestExampleText = (example) => `${STATUS_MARKS[example.status] ?? ""}${example.label}${example.unsupported ? ` ${t("demo.not-supported")}` : ""}`;
+const exampleTitle = (example) =>
+  example.unsupported ? `${t("manifest.this-example", { reason: example.unsupported })} ${example.hint ?? ""}`.trim() : (example.dataLabel ?? "");
+
 function exampleOption(example) {
-  const text = `${STATUS_MARKS[example.status] ?? ""}${example.label}${example.unsupported ? " (not supported)" : ""}`;
-  const option = new Option(text, String(example.index));
+  const option = new Option(manifestExampleText(example), String(example.index));
   option.disabled = Boolean(example.unsupported);
-  option.title = example.unsupported ? `This example ${example.unsupported}. ${example.hint ?? ""}`.trim() : (example.dataLabel ?? "");
+  option.title = exampleTitle(example);
   return option;
 }
 
@@ -3068,22 +3086,22 @@ function showProblems(examples) {
   box.hidden = problems.length === 0;
   if (!problems.length) return;
   box.querySelector("summary").textContent =
-    problems.length === 1 ? "Why 1 example can't be run" : `Why ${problems.length} examples can't be run`;
+    t("demo.why-not-run", { count: problems.length });
   box.querySelector("ul").replaceChildren(
     ...problems.map((example) =>
       el(
         "li",
         { id: `manifest-problem-${example.index + 1}` },
-        el("p", { className: "problem-title" }, el("strong", {}, example.label), ` (entry ${example.index + 1}${example.sections?.length ? `, in ${example.sections.join(" › ")}` : ""}${example.group ? `, ${example.group}` : ""})`),
-        el("p", { className: "problem-reason" }, `This example ${example.unsupported}.`),
+        el("p", { className: "problem-title" }, el("strong", {}, example.label), ` (${[t("demo.entry", { n: example.index + 1 }), example.sections?.length && t("demo.in-sections", { sections: example.sections.join(" › ") }), example.group].filter(Boolean).join(", ")})`),
+        el("p", { className: "problem-reason" }, t("manifest.this-example", { reason: example.unsupported })),
         el(
           "p",
           { className: "problem-hint" },
           example.hint ?? "",
           example.help ? " " : "",
-          ...(example.help ? [el("a", { href: `help.html#${example.help}`, target: "_blank", rel: "noopener" }, "Help")] : []),
+          ...(example.help ? [el("a", { href: `help.html#${example.help}`, target: "_blank", rel: "noopener" }, t("header.help"))] : []),
         ),
-        el("details", { className: "problem-source" }, el("summary", {}, "The entry in the manifest"), el("pre", {}, example.source)),
+        el("details", { className: "problem-source" }, el("summary", {}, t("demo.entry-in-manifest")), el("pre", {}, example.source)),
       ),
     ),
   );
@@ -3097,7 +3115,7 @@ async function loadManifest(manifestURL) {
   // to the URL), to start again from the list of examples
   const home = $("manifest-home");
   home.href = `${location.pathname}?${queryString([["manifestURL", manifestURL]])}`;
-  home.title = `Open ${home.href.replace(location.origin, "")} again, without the inputs of an example`;
+  home.title = t("demo.home-title", { url: home.href.replace(location.origin, "") });
   const select = $("manifest-examples");
   let manifest;
   let examples;
@@ -3112,8 +3130,8 @@ async function loadManifest(manifestURL) {
     tree = manifest.parseSections(text, url, { endpoints: rudofEndpoints });
     examples = tree.examples;
   } catch (e) {
-    select.options[0].text = "No examples";
-    manifestNote([`Could not load the manifest: ${e.message ?? e}`], "error");
+    select.options[0].text = t("demo.no-examples");
+    manifestNote([t("demo.cannot-load-manifest", { error: e.message ?? e })], "error");
     return;
   }
   showProblems(examples);
@@ -3131,7 +3149,7 @@ async function loadManifest(manifestURL) {
       group.append(...options);
       return [group];
     });
-    select.replaceChildren(new Option(`Choose one of ${count(examples.length, "example")}…`, ""), ...items);
+    select.replaceChildren(new Option(t("demo.choose-example", { examples: count(examples.length, "example") }), ""), ...items);
     select.disabled = false;
     select.addEventListener("change", () => {
       if (select.value) chooseExample(manifest, examples[Number(select.value)]);
@@ -3153,10 +3171,10 @@ function showSections(manifest, tree, chosen) {
       const button = el(
         "button",
         { type: "button", className: "manifest-example", disabled: Boolean(example.unsupported) },
-        `${STATUS_MARKS[example.status] ?? ""}${example.label}${example.unsupported ? " (not supported)" : ""}`,
+        manifestExampleText(example),
       );
       button.dataset.index = String(example.index);
-      button.title = example.unsupported ? `This example ${example.unsupported}. ${example.hint ?? ""}`.trim() : (example.dataLabel ?? "");
+      button.title = exampleTitle(example);
       button.addEventListener("click", () => {
         markChosen(example);
         chooseExample(manifest, example);
@@ -3212,12 +3230,12 @@ async function chooseGenerateExample(example) {
 // Puts the inputs of an example in the editors, and shows its tab.
 async function chooseExample(manifest, example) {
   const token = (choosing = {});
-  manifestNote([`Loading “${example.label}”…`]);
+  manifestNote([t("demo.loading-example", { example: example.label })]);
   let inputs;
   try {
     inputs = example.action === "generate" ? (await chooseGenerateExample(example), []) : await manifest.loadExample(example);
   } catch (e) {
-    if (choosing === token) manifestNote([`Could not load “${example.label}”: ${e.message ?? e}`], "error");
+    if (choosing === token) manifestNote([t("demo.cannot-load-named", { example: example.label, error: e.message ?? e })], "error");
     return;
   }
   if (choosing !== token) return; // another example was chosen meanwhile
@@ -3243,7 +3261,7 @@ async function chooseExample(manifest, example) {
   delete last[validator];
   const box = $(`${validator}-result`);
   if (box.classList.contains("converted")) {
-    showResult(validator, { verdict: `Press ${$(`${validator}-validate`).textContent}`, output: "" });
+    showResult(validator, { verdict: t("demo.press", { button: $(`${validator}-validate`).textContent }), output: "" });
     delete box.dataset.kind;
     updateConvertButtons();
   } else {
@@ -3278,7 +3296,7 @@ function expectation(prefix, kind) {
   if (!status || loadedExample.validator !== prefix) return "";
   if (loadedExample.texts.some(([id, text]) => $(id).value !== text)) return "";
   const result = kind === "ok" ? "conformant" : "nonconformant";
-  return result === status ? " (as the manifest expects)" : ` (the manifest expects ${status})`;
+  return ` ${result === status ? t("demo.as-expected") : t("demo.expects", { status })}`;
 }
 
 if (params.has("manifestURL")) loadManifest(params.get("manifestURL"));
@@ -3322,13 +3340,16 @@ async function loadRudof(url) {
 let rudofUrl;
 let restarts = 0;
 
+// The status of rudof when it is ready
+const readyText = (version) => (rudofEndpoints ? t("demo.ready-with-endpoints", { version }) : t("demo.ready", { version }));
+
 // Loads a new instance of rudof after a crash. The same URL with a different
 // fragment is a different module, with its own WebAssembly memory. Its files
 // come from the cache. The sessions and the results of the old one are
 // dropped.
 async function restartRudof() {
   for (const b of document.querySelectorAll('button[id$="-validate"]')) b.disabled = true;
-  setStatus("loading", "rudof stopped working: loading it again…");
+  setStatus("loading", t("demo.reloading"));
   try {
     restarts += 1;
     const module = await loadRudof(`${rudofUrl}#restart-${restarts}`);
@@ -3337,11 +3358,11 @@ async function restartRudof() {
     for (const name of Object.keys(sessions)) delete sessions[name];
     for (const prefix of Object.keys(last)) delete last[prefix];
     crashed = false;
-    setStatus("ready", `rudof ${new rudofModule.Rudof().getVersion()} ready${rudofEndpoints ? ", with endpoints" : ""} (loaded again after an error)`);
+    setStatus("ready", `${readyText(new rudofModule.Rudof().getVersion())} ${t("demo.loaded-again")}`);
     for (const b of document.querySelectorAll('button[id$="-validate"]')) b.disabled = false;
   } catch (e) {
     console.error(e);
-    setStatus("error", "rudof stopped working: reload the page to continue");
+    setStatus("error", t("demo.reload-page"));
   }
   updateConvertButtons();
 }
@@ -3366,16 +3387,16 @@ try {
   rudofModule.setFetch?.(pageFetch);
   // The version reported by the loaded module, not the one requested
   const version = new rudofModule.Rudof().getVersion();
-  setStatus("ready", `rudof ${version} ready${rudofEndpoints ? ", with endpoints" : ""}`);
+  setStatus("ready", readyText(version));
   // About says the version of rudof that the page uses
-  $("about-rudof-version").textContent = `${version}${rudofEndpoints ? ", with endpoints" : ""}`;
-  $("status").title = `@rudof/rudof from ${url}` + (endpointsError ? `\n(rudof with endpoints could not be loaded: ${endpointsError})` : "");
+  $("about-rudof-version").textContent = rudofEndpoints ? t("demo.version-with-endpoints", { version }) : version;
+  $("status").title = t("demo.loaded-from", { url }) + (endpointsError ? `\n${t("demo.endpoints-not-loaded", { error: endpointsError })}` : "");
   for (const b of document.querySelectorAll('button[id$="-validate"]')) b.disabled = false;
   setupEndpoints();
   setupSettings();
 } catch (e) {
   console.error(e);
-  setStatus("error", `Could not load rudof: ${e.message ?? e}`);
+  setStatus("error", t("demo.cannot-load-rudof", { error: e.message ?? e }));
 } finally {
   markRudofLoaded();
 }
