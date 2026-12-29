@@ -106,6 +106,14 @@ it is an example in the menus of the inputs of that kind:
 | `shacl-rules/`, `srl-rules/` | the rules of Infer (SHACL 1.2 rules, SPARQL 1.2 RL) |
 | `coshamo/`, `rdf-config/` | CoShaMo and rdf-config schemas (Schema tab) |
 
+The examples with the label **RDF 1.2** (`rdf/reifiers.ttl`,
+`shex/reifiers.shex`, `shapemap/reifiers.sm`) validate reifiers with ShEx.
+The reifiers of the data say the source of each birth date. The reifier
+block (`{| |}`) of the schema says that each source is an IRI. Alice
+conforms. Bob does not conform, because his source is a string. Carol does
+not conform, because the triple of her birth date is reified, but not
+asserted.
+
 To add an example, add a file to the folder of its kind:
 
 - The extension of the file gives its format (`.ttl`, `.rdf`, `.shex`,
@@ -397,6 +405,11 @@ The inputs of the demo are [CodeMirror 6](https://codemirror.net/) editors.
   TriG, N-Triples, N-Quads and N3), ShExC and shape maps have their own
   parsers in [`languages/`](languages/). RDF/XML, JSON-LD, ShExJ, SPARQL and
   HTML use the CodeMirror packages.
+- These parsers also highlight the syntax of RDF 1.2: triple terms
+  (`<<( :s :p :o )>>`), reified triples (`<< :s :p :o ~ :r >>`), annotations
+  and reifier blocks (`{| |}`), and base directions (`"x"@ar--rtl`). In ShExC,
+  `TRIPLE`, `ASSERTED`, `NONASSERTED` and `ALL` are keywords (ShEx for RDF
+  1.2, rudof 0.3.54 or later).
 - Property graphs, their schemas and type maps have
   [Lezer](https://lezer.codemirror.net/) grammars, each language in its own
   folder:

@@ -17,7 +17,10 @@ export const PNAME_NS = new RegExp(`^${PREFIX}`);
 export const PN_LOCAL = new RegExp(`^${LOCAL}`);
 export const PREFIXED_NAME = `(?:${PREFIX}(?:${LOCAL})?)`;
 export const BLANK_NODE = new RegExp(`^_:[${NAME}](?:[${NAME}.-]*[${NAME}-])?`);
-export const LANGTAG = /^@[a-zA-Z]+(?:-[a-zA-Z0-9]+)*/;
+// A language tag, with a base direction in RDF 1.2 (@ar--rtl)
+export const LANGTAG = /^@[a-zA-Z]+(?:-[a-zA-Z0-9]+)*(?:--(?:ltr|rtl)\b)?/;
+// RDF 1.2: triple terms <<( … )>>, reified triples << … >> and annotations {| … |}
+const RDF12_BRACKET = /^(?:<<\(|\)>>|<<|>>|\{\||\|\})/;
 export const NUMBER = /^[+-]?(?:\d+\.\d*[eE][+-]?\d+|\.?\d+[eE][+-]?\d+|\d*\.\d+|\d+)/;
 export const SHAPE_REF = new RegExp(`^@(?:${IRI}|${PREFIXED_NAME})`);
 
@@ -75,6 +78,7 @@ export function rdfParser({ name, keywords = [], exactKeywords = [], special = (
         return "comment";
       }
       if (blockComments && stream.match("/*")) return blockComment(stream, state);
+      if (stream.match(RDF12_BRACKET)) return "bracket";
       if (stream.match(IRIREF)) return "url";
       const quote = stream.match(/^("""|'''|"|')/);
       if (quote) {

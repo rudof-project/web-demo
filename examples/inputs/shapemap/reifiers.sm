@@ -1,0 +1,2 @@
+# RDF 1.2: the persons with the sources of their birth dates
+:alice@:Person, :bob@:Person, :carol@:Person

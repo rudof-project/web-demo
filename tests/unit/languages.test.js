@@ -183,6 +183,42 @@ start = @:Person
     expect(styleOf(shexc, text, token)).toBe(style);
   });
 
+  it("Turtle 1.2: triple terms, reifiers, annotations and base directions", () => {
+    const ttl = ':a :p :b ~ :r {| :source :s |} . << :a :p :b >> :q <<( :a :p :b )>> . :c :name "x"@ar--rtl .';
+    for (const token of ["<<", ">>", "<<(", ")>>", "{|", "|}"]) expect(styleOf(turtle, ttl, token)).toBe("bracket");
+    expect(styleOf(turtle, ttl, "~")).toBe("operator");
+    expect(styleOf(turtle, ttl, "@ar--rtl")).toBe("meta");
+  });
+
+  // ShEx for RDF 1.2 (rudof 0.3.54): triple terms, reifiers, base directions
+  const rdf12 = `:S { :p @:T {| :source IRI |} ; NONASSERTED :q . ; ASSERTED? :r . }
+:T CLOSED ALL { :name LITERAL @ar--rtl } AND TRIPLE
+:U << :a :p :b ~ :r >> AND <<( :a :p :b )>> EXTRA NONASSERTED :p { }`;
+
+  it.each([
+    ["{|", "bracket"],
+    ["|}", "bracket"],
+    ["NONASSERTED", "keyword"],
+    ["ASSERTED", "keyword"],
+    ["ALL", "keyword"],
+    ["TRIPLE", "keyword"],
+    ["<<(", "bracket"],
+    [")>>", "bracket"],
+    ["<<", "bracket"],
+    [">>", "bracket"],
+    ["~", "operator"],
+    ["@ar--rtl", "meta"],
+  ])("RDF 1.2: %s is a %s", (token, style) => {
+    expect(styleOf(shexc, rdf12, token)).toBe(style);
+  });
+
+  it("shape maps select triple terms", () => {
+    const map = "<<( :a :p :b )>>@:S";
+    expect(styleOf(shapemap, map, "<<(")).toBe("bracket");
+    expect(styleOf(shapemap, map, ")>>")).toBe("bracket");
+    expect(styleOf(shapemap, map, "@:S")).toBe("typeName");
+  });
+
   it("shape maps have FOCUS, START and shape references", () => {
     const map = ":alice@:Person, {FOCUS :name _}@START";
     expect(styleOf(shapemap, map, "FOCUS")).toBe("keyword");

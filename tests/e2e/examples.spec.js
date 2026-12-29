@@ -42,6 +42,17 @@ test("Tab writes the suggested example, and the tab runs with it", async ({ page
   await expect(verdict(page, "shex")).toHaveText(/Does not conform: 1 of 3 nodes failed/);
 });
 
+// ShEx for RDF 1.2 (rudof 0.3.54): reifiers, and a reifier block in the schema
+test("the RDF 1.2 examples validate with ShEx: the reifiers say the sources", async ({ page }) => {
+  await open(page, "#validate/shex");
+  await loadExample(page, "shex-data", "RDF 1.2: the sources of the birth dates (Turtle)");
+  await loadExample(page, "shex-schema", "RDF 1.2: each birth date has a source (ShExC)");
+  await loadExample(page, "shex-shapemap", "RDF 1.2: the persons with the sources of their birth dates");
+  await run(page, "shex");
+  await expect(verdict(page, "shex")).toHaveText(/Does not conform: 2 of 3 nodes failed/);
+  await expect(page.locator("#shex-result")).toContainText("reifier block");
+});
+
 test("other text replaces the suggestion, and Tab then indents", async ({ page }) => {
   await open(page, "#validate/shex");
   await content(page, "shex-shapemap").click();

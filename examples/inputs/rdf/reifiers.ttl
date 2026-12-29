@@ -1,0 +1,15 @@
+# RDF 1.2: the sources of the birth dates
+prefix : <http://example.org/>
+prefix xsd: <http://www.w3.org/2001/XMLSchema#>
+
+# The reifier :claim1 says the source of the birth date of Alice
+:alice :name "Alice" ;
+       :birthDate "1995-03-12"^^xsd:date ~ :claim1 {| :source :registry ; :date "2024-01-10"^^xsd:date |} .
+
+# The source of the birth date of Bob is a string
+:bob :name "Bob" ;
+     :birthDate "1990-07-01"^^xsd:date {| :source "a friend" |} .
+
+# The triple of the birth date of Carol is reified, but it is not asserted
+:carol :name "Carol" .
+<< :carol :birthDate "2001-11-05"^^xsd:date >> :source :registry .

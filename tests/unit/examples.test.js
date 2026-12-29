@@ -116,6 +116,29 @@ describe("the labels of the menu", () => {
   });
 });
 
+// ShEx for RDF 1.2 (rudof 0.3.54): the reifiers say the source of each birth
+// date. A reifier block of the schema checks them.
+describe("the RDF 1.2 examples", () => {
+  it("validate: Alice conforms, Bob has a source that is not an IRI, and Carol has no birth date", () => {
+    const rudof = new Rudof();
+    rudof.readData(exampleText("rdf/reifiers.ttl"), "turtle");
+    rudof.readShex(exampleText("shex/reifiers.shex"), "shexc");
+    rudof.readShapemap(exampleText("shapemap/reifiers.sm"));
+    rudof.validateShex();
+    const results = rudof.serializeShexValidationResults("details");
+    const status = (node) => results.match(new RegExp(`${node}\\s*│ :Person\\s*│ (\\w+)`))?.[1];
+    expect([status(":alice"), status(":bob"), status(":carol")]).toEqual(["OK", "FAIL", "FAIL"]);
+    expect(results).toMatch(/:bob does not conform[^\n]*reifier block/);
+    expect(results).toMatch(/:carol does not conform[^\n]*:birthDate/);
+  });
+
+  it("have labels that say RDF 1.2", () => {
+    for (const path of ["rdf/reifiers.ttl", "shex/reifiers.shex", "shapemap/reifiers.sm"]) {
+      expect(exampleOf(path).label).toMatch(/RDF 1\.2/);
+    }
+  });
+});
+
 // The page has no input for SPARQL Update: its example is a fixture of the
 // tests, and not an example of an input
 describe("the SPARQL Update example", () => {
