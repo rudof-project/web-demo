@@ -109,8 +109,9 @@ it is an example in the menus of the inputs of that kind:
 The examples with the label **RDF 1.2** (`rdf/reifiers.ttl`,
 `shex/reifiers.shex`, `shapemap/reifiers.sm`) validate reifiers with ShEx.
 The reifiers of the data say the source of each birth date. The reifier
-block (`{| |}`) of the schema says that each source is an IRI. Alice
-conforms. Bob does not conform, because his source is a string. Carol does
+block (`{| |}`) of the schema says that each source is an IRI (the shape
+`:Source`). In the UML diagram of the schema, the reifier block is a node
+`{| |}`. Alice conforms. Bob does not conform, because his source is a string. Carol does
 not conform, because the triple of her birth date is reified, but not
 asserted.
 
@@ -324,8 +325,15 @@ keys of `[shex2uml]`:
 | Most operands of a short expression | a number (when empty: 4) | `max_collapsed_operands` |
 | Color of keywords | blue (`#1F5F9F`, the color of rudof) or a named color | `keyword_color` |
 | Shape and color of AND, OR, NOT, EACH OF and ONE OF | hexagon, barrel, ellipse, rounded rectangle or rectangle; the color of rudof or a named color | `and`, `or`, `not`, `group`: `shape`, `background_color` |
+| Shape and color of the reifiers (`{\| \|}`) | the same values (default: a purple ellipse, `#6A3D9A`) | `reifiers`: `shape`, `background_color` |
 
-rudof reads the tables `and`, `or`, `not` and `group` key by key. The other
+Since rudof 0.3.56, the UML diagrams draw the RDF 1.2 features of ShEx. A
+reifier block that refers to a shape is a node `{| |}` in the arrow of the
+property, with a dashed line to the reifier. A small reifier block stays text
+in the box. The arrows of the non-asserted triples are dashed. rudof also
+reads these diagrams, thus **Use as input** gives the schema again.
+
+rudof reads the tables `and`, `or`, `not`, `group` and `reifiers` key by key. The other
 keys (`line_color`, `text_color`, and colors as numbers such as `#E97132`) can
 be written in the TOML of the settings.
 

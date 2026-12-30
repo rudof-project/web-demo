@@ -5,5 +5,8 @@ prefix xsd: <http://www.w3.org/2001/XMLSchema#>
 # The reifier block {| … |} is the shape of the reifiers of the triple
 :Person {
   :name xsd:string ;
-  :birthDate xsd:date {| :source IRI ; :date xsd:date ? |}
+  :birthDate xsd:date {| :source @:Source ; :date xsd:date ? |}
 }
+
+# A source is an IRI
+:Source IRI

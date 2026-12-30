@@ -472,9 +472,11 @@
       "dark_blue": "dark blue",
       "orange": "orange",
       "dark_red": "dark red",
-      "dark_gray": "dark gray"
+      "dark_gray": "dark gray",
+      "purple": "purple"
     },
     "each-of-and-one-of": "EACH OF and ONE OF",
+    "reifier-blocks": "the reifiers ({| |})",
     "rudof-color": "{color} (rudof)",
     "shape-of": "Shape of {operator}",
     "color-of": "Color of {operator}",

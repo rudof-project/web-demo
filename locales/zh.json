@@ -471,9 +471,11 @@
       "dark_blue": "深蓝色",
       "orange": "橙色",
       "dark_red": "深红色",
-      "dark_gray": "深灰色"
+      "dark_gray": "深灰色",
+      "purple": "紫色"
     },
     "each-of-and-one-of": "EACH OF 和 ONE OF",
+    "reifier-blocks": "具体化器 ({| |})",
     "rudof-color": "{color} (rudof)",
     "shape-of": "{operator} 的形状",
     "color-of": "{operator} 的颜色",

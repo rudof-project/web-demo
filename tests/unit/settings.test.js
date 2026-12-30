@@ -23,6 +23,7 @@ import {
   GROUPS,
 } from "../../settings.js";
 import { BASE_CONFIG, dctapConfig } from "../../dctap.js";
+import { exampleText } from "../../examples.js";
 
 const setting = (key) => ALL_SETTINGS.find((s) => s.key === key);
 
@@ -405,7 +406,8 @@ describe("the settings that the browser keeps", () => {
 // and the groups of properties (EACH OF, ONE OF), and keywords in color.
 // [shex2uml] has collapse_expressions, max_collapsed_operands and
 // keyword_color, and the tables and, or, not and group, which rudof reads
-// key by key (the other keys keep their defaults).
+// key by key (the other keys keep their defaults). Since rudof 0.3.56, the
+// table reifiers is the node {| |} of a triple with reifiers (RDF 1.2).
 describe("the settings of the operators of UML diagrams", () => {
   const SCHEMA = `prefix : <http://example.org/>
 prefix xsd: <http://www.w3.org/2001/XMLSchema#>
@@ -418,7 +420,7 @@ prefix xsd: <http://www.w3.org/2001/XMLSchema#>
     rudof.readShex(SCHEMA, "shexc");
     return rudof.serializeCurrentShex("plantuml");
   };
-  const OPERATORS = ["and", "or", "not", "group"];
+  const OPERATORS = ["and", "or", "not", "group", "reifiers"];
 
   it("are in the section of UML diagrams, with the defaults of rudof", () => {
     const keys = SETTINGS.find((s) => s.id === "uml-diagrams").settings.map((s) => s.key);
@@ -431,8 +433,8 @@ prefix xsd: <http://www.w3.org/2001/XMLSchema#>
     expect(setting("shex2uml.collapse_expressions").default).toBe(true);
     expect(setting("shex2uml.max_collapsed_operands").placeholder).toBe("4");
     expect(setting("shex2uml.keyword_color").default).toBe("#1F5F9F");
-    expect(OPERATORS.map((op) => setting(`shex2uml.${op}.shape`).default)).toEqual(["hexagon", "barrel", "rounded_rectangle", "ellipse"]);
-    expect(OPERATORS.map((op) => setting(`shex2uml.${op}.background_color`).default)).toEqual(["#156082", "#E97132", "#C00000", "#595959"]);
+    expect(OPERATORS.map((op) => setting(`shex2uml.${op}.shape`).default)).toEqual(["hexagon", "barrel", "rounded_rectangle", "ellipse", "ellipse"]);
+    expect(OPERATORS.map((op) => setting(`shex2uml.${op}.background_color`).default)).toEqual(["#156082", "#E97132", "#C00000", "#595959", "#6A3D9A"]);
   });
 
   it("have the colors of rudof and its own colors in their menus", () => {
@@ -463,5 +465,17 @@ prefix xsd: <http://www.w3.org/2001/XMLSchema#>
     const operators = uml({ "shex2uml.and.shape": "ellipse", "shex2uml.or.background_color": "light_green" });
     expect(operators).toContain('usecase "AND"');
     expect(operators).toMatch(/\.or \{\nBackGroundColor LightGreen\nLineColor #7F350F/);
+  });
+
+  it("change the node {| |} of the reifiers in the RDF 1.2 example", () => {
+    const reifiers = (values) => {
+      const rudof = new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values })));
+      rudof.readShex(exampleText("shex/reifiers.shex"), "shexc");
+      return rudof.serializeCurrentShex("plantuml");
+    };
+    expect(reifiers({})).toContain('usecase "{| |}" <<reifiers>>');
+    const changed = reifiers({ "shex2uml.reifiers.shape": "rectangle", "shex2uml.reifiers.background_color": "light_coral" });
+    expect(changed).toContain('rectangle "{| |}" <<reifiers>>');
+    expect(changed).toMatch(/\.reifiers \{\nBackGroundColor LightCoral/);
   });
 });

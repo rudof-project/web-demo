@@ -143,6 +143,24 @@ test("the examples of UML diagrams keep the logical operators", async ({ page })
   await expect(viewer(page).locator(".cm-content")).toContainText(":NotEmployee NOT @:Employee");
 });
 
+// Since rudof 0.3.56, the UML diagrams draw the reifier blocks of RDF 1.2 as a
+// node {| |}, and rudof reads them again
+test("the UML diagram of the RDF 1.2 example has the node of its reifiers, and is the schema again", async ({ page }) => {
+  await open(page, "#schema/convert");
+  await page.locator('details.examples-menu[data-for="convert-schema"] > summary').click();
+  await page.locator('details.examples-menu[data-for="convert-schema"] button', { hasText: "RDF 1.2: each birth date has a source" }).click();
+  await page.locator("#convert-to").selectOption("uml");
+  await page.locator("#convert-validate").click();
+  await expect(page.locator("#convert-result .diagram")).toBeVisible();
+  await page.locator("#convert-use-as-input").click();
+  await expect.poll(() => page.locator("#convert-schema").inputValue()).toContain('usecase "{| |}" <<reifiers>>');
+  await page.locator("#convert-to").selectOption("shex");
+  await page.locator("#convert-result-format").selectOption("shexc");
+  await page.locator("#convert-validate").click();
+  await expect(viewer(page).locator(".cm-content")).toContainText("{|");
+  await expect(viewer(page).locator(".cm-content")).toContainText(":source @:Source");
+});
+
 test("says why a schema can't be read", async ({ page }) => {
   await open(page, "#schema/convert");
   await setInput(page, "convert-schema", "not ShEx {");

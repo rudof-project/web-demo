@@ -132,6 +132,12 @@ describe("the RDF 1.2 examples", () => {
     expect(results).toMatch(/:carol does not conform[^\n]*:birthDate/);
   });
 
+  it("draw the reifier block of the schema as a node {| |} in the UML diagram (rudof 0.3.56)", () => {
+    const rudof = new Rudof();
+    rudof.readShex(exampleText("shex/reifiers.shex"), "shexc");
+    expect(rudof.serializeCurrentShex("plantuml")).toMatch(/"\{\| \|\}" <<reifiers>>[^]*line\.dashed/);
+  });
+
   it("have labels that say RDF 1.2", () => {
     for (const path of ["rdf/reifiers.ttl", "shex/reifiers.shex", "shapemap/reifiers.sm"]) {
       expect(exampleOf(path).label).toMatch(/RDF 1\.2/);

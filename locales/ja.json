@@ -471,9 +471,11 @@
       "dark_blue": "紺",
       "orange": "オレンジ",
       "dark_red": "暗赤",
-      "dark_gray": "濃灰色"
+      "dark_gray": "濃灰色",
+      "purple": "紫"
     },
     "each-of-and-one-of": "EACH OF と ONE OF",
+    "reifier-blocks": "具象化子 ({| |})",
     "rudof-color": "{color} (rudof)",
     "shape-of": "{operator} の形",
     "color-of": "{operator} の色",

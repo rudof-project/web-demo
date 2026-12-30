@@ -50,7 +50,8 @@ const LINE_STYLES = [["normal", t("settings.option.normal")], ["bold", t("settin
 const groupLine = (group, label) => ({ key: `${group}.line_style`, label, type: "select", default: GROUPS[group].line_style, options: LINE_STYLES, group });
 
 // The operators of the UML diagrams of ShEx (rudof 0.3.53): AND, OR, NOT,
-// and the groups of properties (EACH OF, ONE OF). rudof reads their tables
+// and the groups of properties (EACH OF, ONE OF). Since rudof 0.3.56, also the
+// node {| |} of a triple with reifiers (RDF 1.2). rudof reads their tables
 // key by key, and their colors are numbers (#rrggbb) by default. Their menus
 // have the color of rudof first, then the named colors.
 const OPERATOR_SHAPES = [["hexagon", t("settings.option.hexagon")], ["barrel", t("settings.option.barrel")], ["ellipse", t("settings.option.ellipse")], ["rounded_rectangle", t("settings.option.rounded-rectangle")], ["rectangle", t("settings.option.rectangle")]];
@@ -59,6 +60,7 @@ const UML_OPERATORS = [
   ["or", "OR", "barrel", "#E97132", t("settings.color.orange")],
   ["not", "NOT", "rounded_rectangle", "#C00000", t("settings.color.dark_red")],
   ["group", t("settings.each-of-and-one-of"), "ellipse", "#595959", t("settings.color.dark_gray")],
+  ["reifiers", t("settings.reifier-blocks"), "ellipse", "#6A3D9A", t("settings.color.purple")],
 ];
 const rudofColor = (key, label, color, name) => ({
   key,
