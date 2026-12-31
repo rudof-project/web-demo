@@ -747,6 +747,7 @@
     "download-png": "Una imagen de mapa de bits",
     "draw-with": "Dibujar con",
     "draw-with-title": "PlantUML dibuja una imagen. D3, Cytoscape y JointJS dibujan un diagrama interactivo: arrastra las cajas, haz zoom y desplázate.",
+    "layout-title": "Cómo colocar los nodos de los diagramas interactivos",
     "diagram-options-title": "Cómo colocan los diagramas los nodos y dibujan las aristas",
     "diagram-options": "Opciones del diagrama",
     "stack": "rudof se quedó sin pila ({error}).",

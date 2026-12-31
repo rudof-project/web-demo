@@ -270,7 +270,10 @@ that draws the diagram (`serializeData("html", engine)` and
 `serializeCurrentShex("html", shape, engine)`). The page loads its library
 from jsDelivr. You can drag the boxes, zoom and pan, and double-click a box to
 open its IRI. The page shows in a frame with the `sandbox` attribute: its
-scripts run, and it can open links, but it has no access to the demo.
+scripts run, and it can open links, but it has no access to the demo. The
+frame does not show the help line of the page ("Drag the boxes to move
+them…", `withoutHelp` in `diagram-export.js`). The tooltip of **Draw with**
+says it in short. The file of **Download** › **HTML** keeps the line.
 **Show HTML source** shows the page, and **Download** › **HTML** saves it.
 
 The engine is the same for all the diagrams. When you choose another one, the
@@ -348,7 +351,11 @@ table: the background, border and line of the boxes of shapes
 (`GROUPS` in `settings.js`).
 
 The options of the layout are the section **Layout of the diagrams** of the
-[settings](#settings). rudof (0.3.45 or later) reads them in
+[settings](#settings). The tools of each diagram also have a small menu
+**Layout**, beside **Draw with**. It changes the same setting (`viz.layout`),
+and all the diagrams shown are drawn again. The browser keeps the choice, and
+all the menus and the dialog show it. PlantUML does not read this setting,
+thus the menu is hidden for PlantUML. rudof (0.3.45 or later) reads them in
 the `[viz]` table of its configuration, and writes them in the page of the
 diagram (`<script id="rudof-diagram-options">`, see `diagramOptions`):
 
@@ -391,7 +398,8 @@ of `{| |}`) start or end at the triple term, and the reifier node and its
 `rdf:reifies` arrow are not drawn. It works with or without boxes. rudof keeps
 the reifier node when the reifier reifies more than one triple term, when the
 triple term has more than one reifier, or when the reifier is in a triple
-term. This setting is off by default, as in rudof.
+term. The page has this setting on by default, although rudof has it off,
+as **Triple terms as boxes**: the page writes `merge_reifiers = true`.
 
 When you save the settings, the page draws again the diagrams that it shows:
 rudof writes them again with the new options. The browser keeps the options

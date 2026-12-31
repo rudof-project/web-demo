@@ -18,6 +18,8 @@ import {
   saveSettings,
   changedCount,
   emptySettings,
+  withSetting,
+  settingOptions,
   SETTINGS_KEY,
   PAGE_DEFAULTS,
   GROUPS,
@@ -83,8 +85,9 @@ describe("settingValue", () => {
 
 describe("settingsConfig", () => {
   it("has only the settings that are not the defaults, and the defaults of the page that are not those of rudof", () => {
-    // The page draws triple terms as boxes, rudof does not
-    expect(PAGE_DEFAULTS).toEqual({ rdf: { visualization: { embed_triple_terms: true } } });
+    // The page draws triple terms as boxes, and reifiers as their triple
+    // terms. rudof does not.
+    expect(PAGE_DEFAULTS).toEqual({ rdf: { visualization: { embed_triple_terms: true, merge_reifiers: true } } });
     expect(settingsConfig(emptySettings())).toEqual(PAGE_DEFAULTS);
     expect(settingsConfig({ values: { "rdf.pretty_json": true, "shex_validator.max_steps": "" }, toml: "" })).toEqual(PAGE_DEFAULTS);
     expect(settingsConfig({ values: { "shex_validator.max_steps": 5 }, toml: "" })).toEqual({ ...PAGE_DEFAULTS, shex_validator: { max_steps: 5 } });
@@ -238,6 +241,7 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     }
     // On in the page, off in rudof
     expect(setting("rdf.visualization.embed_triple_terms").default).toBe(true);
+    expect(setting("rdf.visualization.merge_reifiers").default).toBe(true);
     expect(setting("rdf.visualization.unasserted_triple_shape").default).toBe("cloud");
     expect(setting("rdf.visualization.asserted_triple_shape").default).toBe("rectangle");
     // The color of rudof 0.3.46
@@ -252,23 +256,25 @@ describe("the settings of the triple terms of RDF diagrams", () => {
   it("draw the triple terms as boxes by default, and as nodes when it is off", () => {
     expect(boxes(page({})).map((b) => b.label)).toEqual(["<< :alice :knows :bob >>", '<< :bob :age "23"^^xsd:integer >>']);
     // Off is the default of rudof: nothing is written
-    expect(settingsConfig({ values: { "rdf.visualization.embed_triple_terms": false } })).toEqual({});
+    const off = { "rdf.visualization.embed_triple_terms": false, "rdf.visualization.merge_reifiers": false };
+    expect(settingsConfig({ values: off })).toEqual({});
     expect(boxes(page({ "rdf.visualization.embed_triple_terms": false }))).toEqual([]);
   });
 
-  // rudof 0.3.47
-  it("draw a reifier as the triple term that it reifies, when Merge reifiers is on", () => {
-    expect(setting("rdf.visualization.merge_reifiers").default).toBe(false);
+  // rudof 0.3.47. On by default in the page.
+  it("draw a reifier as the triple term that it reifies, when Merge reifiers is on (the default)", () => {
+    expect(setting("rdf.visualization.merge_reifiers").default).toBe(true);
     const labels = (values) => page(values).nodes.map((n) => n.label);
     for (const embed of [true, false]) {
-      expect(labels({ "rdf.visualization.embed_triple_terms": embed }), `embedded: ${embed}`).toContain(":r");
-      const merged = page({ "rdf.visualization.embed_triple_terms": embed, "rdf.visualization.merge_reifiers": true });
+      expect(labels({ "rdf.visualization.embed_triple_terms": embed, "rdf.visualization.merge_reifiers": false }), `embedded: ${embed}`).toContain(":r");
+      const merged = page({ "rdf.visualization.embed_triple_terms": embed });
       expect(merged.nodes.map((n) => n.label), `embedded: ${embed}`).not.toContain(":r");
       // :since starts at the triple term
       const since = merged.edges.find((e) => e.label === ":since");
       expect(merged.nodes.find((n) => n.id === since.source).label).toMatch(/:alice :knows :bob|^\s*$/);
     }
-    expect(settingsConfig({ values: { "rdf.visualization.merge_reifiers": true } }).rdf.visualization.merge_reifiers).toBe(true);
+    expect(settingsConfig({ values: {} }).rdf.visualization.merge_reifiers).toBe(true);
+    expect(settingsConfig({ values: { "rdf.visualization.merge_reifiers": false } }).rdf.visualization.merge_reifiers).toBeUndefined();
   });
 
   it("draw the triple terms as boxes, with their style", () => {
@@ -477,5 +483,23 @@ prefix xsd: <http://www.w3.org/2001/XMLSchema#>
     const changed = reifiers({ "shex2uml.reifiers.shape": "rectangle", "shex2uml.reifiers.background_color": "light_coral" });
     expect(changed).toContain('rectangle "{| |}" <<reifiers>>');
     expect(changed).toMatch(/\.reifiers \{\nBackGroundColor LightCoral/);
+  });
+});
+
+// The menu Layout of the tools of a diagram changes the setting viz.layout,
+// as the dialog of the settings does
+describe("a setting changed out of the dialog", () => {
+  it("gives new settings with the value, and keeps the others", () => {
+    const before = { values: { "viz.spacing": 60 }, toml: "x = 1" };
+    const after = withSetting(before, "viz.layout", "circular");
+    expect(after).toEqual({ values: { "viz.spacing": 60, "viz.layout": "circular" }, toml: "x = 1" });
+    expect(before.values).toEqual({ "viz.spacing": 60 });
+    expect(settingsConfig(after).viz).toEqual({ spacing: 60, layout: "circular" });
+    // The default is not kept
+    expect(withSetting(after, "viz.layout", "force").values).toEqual({ "viz.spacing": 60 });
+  });
+
+  it("has the options of the menu Layout", () => {
+    expect(settingOptions("viz.layout").map(([value]) => value)).toEqual(["force", "layered", "circular", "radial"]);
   });
 });

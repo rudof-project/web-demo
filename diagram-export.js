@@ -160,6 +160,12 @@ function before(page, end, text) {
 
 // The page of rudof, with the scripts: the hook at the end of its head (after
 // the libraries), and the answers at the end of its body
+// The page without its help line at the bottom ("Drag the boxes to move
+// them…"). The scripts of the page look for it, and do nothing without it.
+export function withoutHelp(page) {
+  return page.replace(/<div id="help">[^<]*<\/div>\n?/, "");
+}
+
 export function withExport(page) {
   if (page.includes(`<script id="${SCRIPT_ID}">`)) return page;
   const hook = `<script id="${SCRIPT_ID}-hook">(${hookScript})(${json(INSTANCE)});</script>`;

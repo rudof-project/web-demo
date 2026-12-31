@@ -747,6 +747,7 @@
     "download-png": "A bitmap image",
     "draw-with": "Draw with",
     "draw-with-title": "PlantUML draws an image. D3, Cytoscape and JointJS draw an interactive diagram: drag the boxes, zoom and pan.",
+    "layout-title": "How to place the nodes of the interactive diagrams",
     "diagram-options-title": "How the diagrams place the nodes and draw the edges",
     "diagram-options": "Options of the diagram",
     "stack": "rudof ran out of stack ({error}).",

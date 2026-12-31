@@ -162,5 +162,5 @@ export function setupSettingsDialog({ dialog, opener, badge, getSettings, onSave
     showBadge();
   });
   showBadge();
-  return { open };
+  return { open, showBadge };
 }

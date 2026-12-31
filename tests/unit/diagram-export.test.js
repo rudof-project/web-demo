@@ -4,7 +4,8 @@
 // demo when the demo asks for it.
 
 import { describe, it, expect } from "vitest";
-import { exportFormats, exportName, withExport, EXPORT_REQUEST, EXPORT_ANSWER } from "../../diagram-export.js";
+import { Rudof } from "@rudof/rudof";
+import { exportFormats, exportName, withExport, withoutHelp, EXPORT_REQUEST, EXPORT_ANSWER } from "../../diagram-export.js";
 
 describe("the files of a diagram", () => {
   it("are SVG and PNG for PlantUML, and also HTML for the interactive engines", () => {
@@ -46,5 +47,26 @@ describe("the page of an interactive diagram in the frame", () => {
   it("has the script once, also when the page has no body end", () => {
     expect(withExport(withExport(page)).split(EXPORT_REQUEST).length).toBe(withExport(page).split(EXPORT_REQUEST).length);
     expect(withExport("<p>x</p>")).toContain(EXPORT_REQUEST);
+  });
+});
+
+// The pages of rudof have a help line at the bottom ("Drag the boxes to move
+// them…"). The frame of the demo does not show it.
+describe("the help line of an interactive page", () => {
+  const rudof = new Rudof();
+  rudof.readData("prefix : <http://example.org/>\n:a :p :b .", "turtle");
+
+  it.each(["d3", "cytoscape", "jointjs"])("is not in the page of %s in the frame, and the rest is the same", (engine) => {
+    const page = rudof.serializeData("html", engine);
+    expect(page).toContain('<div id="help">Drag the boxes');
+    const shown = withoutHelp(page);
+    expect(shown).not.toContain("Drag the boxes");
+    expect(shown).toBe(page.replace(/<div id="help">[^<]*<\/div>\n?/, ""));
+    // Its scripts look for the line, and do nothing without it
+    expect(shown).toContain('if (help)');
+  });
+
+  it("does not change a page without it", () => {
+    expect(withoutHelp("<p>x</p>")).toBe("<p>x</p>");
   });
 });

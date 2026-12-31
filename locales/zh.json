@@ -725,6 +725,7 @@
     "download-png": "位图图像",
     "draw-with": "绘制方式",
     "draw-with-title": "PlantUML 绘制图像。D3、Cytoscape 和 JointJS 绘制交互式图：可以拖动框、缩放和平移。",
+    "layout-title": "交互式图中节点的布局方式",
     "diagram-options-title": "图如何放置节点和绘制边",
     "diagram-options": "图的选项",
     "stack": "rudof 栈空间不足 ({error})。",

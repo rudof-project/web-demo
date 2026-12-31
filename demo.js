@@ -15,7 +15,7 @@ import { makeTableTools } from "./table-tools.js";
 import { COMMON_PREFIXES, endpointFileURL, endpointToml, declaredPrefixes } from "./prefixes.js";
 import { iriLink, iriCode } from "./iri-links.js";
 import { setPrefixSource } from "./prefix-completion.js";
-import { loadSettings, saveSettings, configWithSettings, settingsEndpoints, settingsConfig, pageSetting, limitsOf } from "./settings.js";
+import { loadSettings, saveSettings, configWithSettings, settingsEndpoints, settingsConfig, pageSetting, limitsOf, withSetting, settingOptions } from "./settings.js";
 import { setupSettingsDialog } from "./settings-dialog.js";
 import { DATA_TABS, setupExtraData, addData, extraData, clearExtraData } from "./extra-data.js";
 import { parseBoxTable, parseShexDetails } from "./box-table.js";
@@ -31,7 +31,7 @@ import { setupExamplesMenus, formatFor } from "./examples-menu.js";
 import { setSuggestionHandler, refreshSuggestion } from "./codemirror-setup.js";
 import { rdfInput, isHtml, extractionLabel } from "./html-data.js";
 import { ENGINES, readEngine, storeEngine, engineLabel, isInteractive, dataDiagram, shexDiagram, pgDiagram, pgschemaDiagram, shaclDiagram, isDiagram, diagramSource, diagramFile, optionSections } from "./diagram-engine.js";
-import { exportFormats, exportName, withExport, requestExport, svgToPng, dataUrlBlob } from "./diagram-export.js";
+import { exportFormats, exportName, withExport, withoutHelp, requestExport, svgToPng, dataUrlBlob } from "./diagram-export.js";
 import { devDependencies } from "./package.json";
 import { onLocaleReload, t } from "./i18n.js";
 
@@ -944,7 +944,9 @@ async function drawDiagram(box, diagram) {
   if (isInteractive(engine)) {
     // The page of rudof, with the scripts that send its drawing (Download SVG
     // and PNG)
-    const frame = el("iframe", { className: "diagram-page", title: t("demo.diagram-of", { engine: engineLabel(engine) }), srcdoc: withExport(source) });
+    // Without the help line of the page ("Drag the boxes…"): the file of
+    // Download HTML keeps it
+    const frame = el("iframe", { className: "diagram-page", title: t("demo.diagram-of", { engine: engineLabel(engine) }), srcdoc: withExport(withoutHelp(source)) });
     frame.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
     image.replaceChildren(frame);
     fitOnResize(frame);
@@ -1084,8 +1086,30 @@ function setDiagramEngine(engine) {
   diagramEngine = engine;
   storeEngine(storageOrNone(), engine);
   for (const select of document.querySelectorAll("select.diagram-engine")) select.value = engine;
+  showLayoutMenus();
   for (const [box, diagram] of shownDiagrams) drawDiagram(box, diagram);
   labelSourceButtons();
+}
+
+// The menus Layout of the diagrams: the setting viz.layout. Only D3,
+// Cytoscape and JointJS read it, thus PlantUML has no menu.
+function showLayoutMenus() {
+  const layout = pageSetting(settings, "viz.layout");
+  for (const select of document.querySelectorAll("select.diagram-layout")) {
+    select.value = layout;
+    select.closest(".diagram-layout-label").hidden = !isInteractive(diagramEngine);
+  }
+}
+
+// A layout of the menu: the settings keep it, as the dialog does, and the
+// diagrams shown are drawn again
+function setDiagramLayout(layout) {
+  settings = withSetting(settings, "viz.layout", layout);
+  settingsStamp += 1;
+  saveSettings(storageOrNone(), settings);
+  settingsDialog?.showBadge();
+  showLayoutMenus();
+  for (const box of [...shownDiagrams.keys()]) redrawDiagram(box);
 }
 
 // Two diagrams are the same when they have the same sources, for all the
@@ -1124,10 +1148,18 @@ function setupDiagramEngines() {
     const box = tools.closest(".input-visual, .result");
     // Only the settings that change this diagram
     options.addEventListener("click", () => settingsDialog?.open(null, { only: optionSections(shownDiagrams.get(box)?.kind, diagramEngine), title: t("demo.diagram-options") }));
-    tools.prepend(el("label", { className: "diagram-engine-label" }, `${t("demo.draw-with")} `, select), options);
+    const layout = el("select", { className: "diagram-layout" }, ...settingOptions("viz.layout").map(([value, text]) => new Option(text, value)));
+    layout.title = t("demo.layout-title");
+    layout.addEventListener("change", () => setDiagramLayout(layout.value));
+    tools.prepend(
+      el("label", { className: "diagram-engine-label" }, `${t("demo.draw-with")} `, select),
+      el("label", { className: "diagram-layout-label" }, `${t("settings.layout")} `, layout),
+      options,
+    );
     setupDownloadMenu(box, tools.querySelector("details.diagram-download"));
     tools.append(el("span", { className: "diagram-export-error error", role: "alert", hidden: true }));
   }
+  showLayoutMenus();
   labelSourceButtons();
 }
 
@@ -3321,6 +3353,7 @@ function setupSettings() {
       saveSettings(storageOrNone(), s);
       refreshKnownEndpoints();
       // The options of the diagrams can have changed
+      showLayoutMenus();
       for (const box of [...shownDiagrams.keys()]) redrawDiagram(box);
     },
   });

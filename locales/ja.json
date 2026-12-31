@@ -725,6 +725,7 @@
     "download-png": "ビットマップ画像",
     "draw-with": "描画エンジン",
     "draw-with-title": "PlantUML は画像を描きます。D3、Cytoscape、JointJS は対話型の図を描きます。ボックスのドラッグ、ズーム、移動ができます。",
+    "layout-title": "対話型の図のノードの配置",
     "diagram-options-title": "図のノードの配置とエッジの描き方",
     "diagram-options": "図のオプション",
     "stack": "rudof のスタックが不足しました ({error})。",

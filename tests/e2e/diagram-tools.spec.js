@@ -246,19 +246,86 @@ test("the triple terms are boxes by default, and Options can draw them as nodes"
   await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":carol" }).first()).toBeVisible();
 });
 
-// rudof 0.3.47 can draw a reifier as the triple term that it reifies
-test("Options of RDF data merges the reifiers with their triple terms", async ({ page }) => {
+// rudof 0.3.47 can draw a reifier as the triple term that it reifies. The
+// page does it by default.
+test("Options of RDF data merges the reifiers with their triple terms, by default", async ({ page }) => {
   await open(page, "#data/rdf");
   await setInput(page, "rdf-data", "prefix : <http://example.org/>\n:alice :knows :bob ~ :r {| :since 2020 |} .");
   await page.locator("#rdf-data-visualize").click();
   await drawWith(page, "#rdf-data-visual", "d3");
   const srcdoc = () => page.locator("#rdf-data-visual iframe").getAttribute("srcdoc");
-  await expect.poll(srcdoc).toContain('"label":":r"');
-  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
-  await expect(page.locator("#setting-rdf-visualization-merge_reifiers")).not.toBeChecked();
-  await page.locator("#setting-rdf-visualization-merge_reifiers").check();
-  await dialog(page).getByRole("button", { name: "Save" }).click();
-  await expect.poll(srcdoc).not.toContain('"label":":r"');
-  expect(await srcdoc()).toContain('"label":":since"');
+  await expect.poll(srcdoc).toContain('"label":":since"');
+  expect(await srcdoc()).not.toContain('"label":":r"');
   await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":since" }).first()).toBeVisible();
+  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+  await expect(page.locator("#setting-rdf-visualization-merge_reifiers")).toBeChecked();
+  await page.locator("#setting-rdf-visualization-merge_reifiers").uncheck();
+  await dialog(page).getByRole("button", { name: "Save" }).click();
+  await expect.poll(srcdoc).toContain('"label":":r"');
+});
+
+// The pages of rudof have a help line ("Drag the boxes to move them…"). The
+// frame does not show it. The file of Download HTML keeps it.
+test("an interactive diagram has no help line", async ({ page }) => {
+  await open(page, "#data/rdf");
+  await page.locator("#rdf-data-visualize").click();
+  for (const engine of ["d3", "cytoscape", "jointjs"]) {
+    await drawWith(page, "#rdf-data-visual", engine);
+    const srcdoc = () => page.locator("#rdf-data-visual iframe").getAttribute("srcdoc");
+    await expect.poll(srcdoc, engine).toContain(":carol");
+    expect(await srcdoc(), engine).not.toContain("Drag the boxes");
+    await expect(frame(page, "#rdf-data-visual").locator("#help")).toHaveCount(0);
+  }
+  const { body } = await download(page, page.locator("#rdf-data-visual"), "HTML");
+  expect(body.toString()).toContain("Drag the boxes");
+});
+
+// A small menu Layout in the tools of each diagram: the setting viz.layout,
+// for D3, Cytoscape and JointJS (PlantUML does not read it)
+test.describe("the menu Layout of a diagram", () => {
+  const layout = (page, box) => page.locator(`${box} select.diagram-layout`);
+  const srcdoc = (page, box) => () => page.locator(`${box} iframe`).getAttribute("srcdoc");
+
+  test("draws the diagrams again with the layout, which the dialog and the browser keep", async ({ page }) => {
+    await open(page, "#data/rdf");
+    await page.locator("#rdf-data-visualize").click();
+    await drawWith(page, "#rdf-data-visual", "d3");
+    const menu = layout(page, "#rdf-data-visual");
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveAccessibleName("Layout");
+    await expect(menu).toHaveValue("force");
+    await expect(menu.locator("option")).toHaveText(["Force", "Layered", "Circular", "Radial"]);
+    await expect.poll(srcdoc(page, "#rdf-data-visual")).toContain('"layout":"force"');
+    await menu.selectOption("circular");
+    await expect.poll(srcdoc(page, "#rdf-data-visual")).toContain('"layout":"circular"');
+    // The same setting as in Options
+    await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+    await expect(page.locator("#setting-viz-layout")).toHaveValue("circular");
+    await dialog(page).getByRole("button", { name: "Cancel" }).click();
+    // All the menus show it, and the browser keeps it
+    await page.reload();
+    await page.locator("#rdf-data-visualize").click();
+    await expect(layout(page, "#rdf-data-visual")).toHaveValue("circular");
+    await expect.poll(srcdoc(page, "#rdf-data-visual")).toContain('"layout":"circular"');
+    await expect(layout(page, "#shex-schema-visual")).toHaveValue("circular");
+  });
+
+  test("follows the layout of Options", async ({ page }) => {
+    await open(page, "#data/rdf");
+    await page.locator("#rdf-data-visualize").click();
+    await drawWith(page, "#rdf-data-visual", "cytoscape");
+    await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+    await page.locator("#setting-viz-layout").selectOption("layered");
+    await dialog(page).getByRole("button", { name: "Save" }).click();
+    await expect(layout(page, "#rdf-data-visual")).toHaveValue("layered");
+  });
+
+  test("is hidden for PlantUML", async ({ page }) => {
+    await open(page, "#data/rdf");
+    await page.locator("#rdf-data-visualize").click();
+    await drawWith(page, "#rdf-data-visual", "plantuml");
+    await expect(layout(page, "#rdf-data-visual")).toBeHidden();
+    await drawWith(page, "#rdf-data-visual", "jointjs");
+    await expect(layout(page, "#rdf-data-visual")).toBeVisible();
+  });
 });

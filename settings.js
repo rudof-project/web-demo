@@ -227,7 +227,9 @@ export const SETTINGS = [
         key: "rdf.visualization.merge_reifiers",
         label: t("settings.reifiers-as-their-triple-terms"),
         type: "boolean",
-        default: false,
+        // On in the page, off in rudof
+        default: true,
+        rudofDefault: false,
         help: t("settings.help.rudof-draws-a-reifier-as-its"),
       },
       {
@@ -499,6 +501,15 @@ export function settingsEndpoints(settings) {
       limitsOf(e),
     ]);
 }
+
+// The settings with one value changed (out of the dialog: the menu Layout of
+// a diagram). A default is not kept.
+export function withSetting(settings, key, value) {
+  return { ...settings, values: changedValues({ ...settings.values, [key]: value }) };
+}
+
+// The options of a setting of type select: [[value, label]]
+export const settingOptions = (key) => byKey.get(key).options;
 
 // The settings kept in the browser
 export const SETTINGS_KEY = "rudof-demo-settings";
