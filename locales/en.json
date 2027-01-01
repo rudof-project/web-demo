@@ -611,6 +611,14 @@
     "use-example": "Use example",
     "use-example-title": "Write the suggested example in this input"
   },
+  "box-tools": {
+    "upload": "Load a file from your computer ({keys})",
+    "download": "Download the text as a file ({keys})",
+    "copy": "Copy all the text",
+    "clear": "Delete all the text. {keys} gives it back.",
+    "copied": "Copied",
+    "copy-failed": "The browser did not copy the text"
+  },
   "endpoint": {
     "stopped-error": "The validation was stopped",
     "stopped": "Stopped",

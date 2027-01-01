@@ -19,7 +19,8 @@ import { loadSettings, saveSettings, configWithSettings, settingsEndpoints, sett
 import { setupSettingsDialog } from "./settings-dialog.js";
 import { DATA_TABS, setupExtraData, addData, extraData, clearExtraData } from "./extra-data.js";
 import { parseBoxTable, parseShexDetails } from "./box-table.js";
-import { setupInputSources, setSource, setText, isUrlSource, urlOf, resolvedUrlOf, urlInputsIn, readUrlInput, readUrlInputs, showResolved } from "./input-source.js";
+import { setupInputSources, setSource, setText, isUrlSource, urlOf, resolvedUrlOf, urlInputsIn, readUrlInput, readUrlInputs, showResolved, formatOfFileName } from "./input-source.js";
+import { setBoxToolsHandlers } from "./box-tools.js";
 import { startLog, loggingFetch, logSummary, logTime, limitsText, renderQueries, isStopping } from "./endpoint-log.js";
 import { BASE, LANGUAGES, TARGETS, DEFAULT_TARGET, canConvert, readSchema as readAnySchema, readShexSchema, hasShexImports, hasRelativeImports, convertSchema, sourceLabel, targetLabel, asSource } from "./schema-convert.js";
 import { DATA_MODES, DATA_KINDS, SCHEMA_LANGUAGES, SCHEMA_FORMATS, readComparedSchema, compareShapes, dataVerdict, differencesView, compactTerm, shapeIri } from "./compare.js";
@@ -108,15 +109,31 @@ function setInputText(id, text) {
 // the keyboard over the example.
 function loadExample(id, path, { focus = !matchMedia("(pointer: coarse)").matches } = {}) {
   const textarea = $(id);
-  const select = textarea.dataset.formatSelect ? $(textarea.dataset.formatSelect) : null;
-  const format = formatFor(select, path);
-  if (format && select.value !== format) {
-    select.value = format;
-    select.dispatchEvent(new Event("change"));
-  }
+  chooseFormat(textarea, formatFor(formatSelectOf(textarea), path));
   setInputText(id, exampleText(path));
   if (focus) textarea.focus();
 }
+
+const formatSelectOf = (textarea) => (textarea.dataset.formatSelect ? $(textarea.dataset.formatSelect) : null);
+
+// Chooses a format in the menu of formats of an input, when the menu has it
+function chooseFormat(textarea, format) {
+  const select = formatSelectOf(textarea);
+  if (!format || !select || select.value === format) return;
+  if (![...select.options].some((o) => o.value === format && !o.disabled)) return;
+  select.value = format;
+  select.dispatchEvent(new Event("change"));
+}
+
+// The icon Upload of an input (box-tools.js) writes the text of a file, in
+// the format that the extension of the file says
+setBoxToolsHandlers({
+  write(textarea, text, name) {
+    chooseFormat(textarea, formatOfFileName(name));
+    if (textarea.id) setInputText(textarea.id, text);
+    else textarea.value = text;
+  },
+});
 
 // Writes in each empty input its suggested example (the preference "start
 // with the examples" was turned on)

@@ -596,6 +596,14 @@
     "use-example": "例を使う",
     "use-example-title": "提案された例をこの入力に書く"
   },
+  "box-tools": {
+    "upload": "コンピューターのファイルを読み込む ({keys})",
+    "download": "テキストをファイルとしてダウンロード ({keys})",
+    "copy": "テキストをすべてコピー",
+    "clear": "テキストをすべて削除します。{keys} で元に戻せます。",
+    "copied": "コピーしました",
+    "copy-failed": "ブラウザーはテキストをコピーしませんでした"
+  },
   "endpoint": {
     "stopped-error": "検証は停止されました",
     "stopped": "停止",

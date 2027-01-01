@@ -596,6 +596,14 @@
     "use-example": "使用示例",
     "use-example-title": "在此输入中写入建议的示例"
   },
+  "box-tools": {
+    "upload": "从您的计算机加载文件 ({keys})",
+    "download": "将文本下载为文件 ({keys})",
+    "copy": "复制全部文本",
+    "clear": "删除全部文本。按 {keys} 可以恢复。",
+    "copied": "已复制",
+    "copy-failed": "浏览器没有复制文本"
+  },
   "endpoint": {
     "stopped-error": "验证已停止",
     "stopped": "已停止",

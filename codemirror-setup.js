@@ -28,6 +28,7 @@ import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { tags as t } from "@lezer/highlight";
 import { loadLanguage } from "./languages/index.js";
 import { prefixCompletion } from "./prefix-completion.js";
+import { boxTools } from "./box-tools.js";
 import { exampleText } from "./examples.js";
 import { t as tr } from "./i18n.js";
 
@@ -308,6 +309,8 @@ export function createEditor(textarea, { format, extensions = [] } = {}) {
         // The height of the textarea (classes short and medium). CodeMirror
         // writes the classes of its element, so they are given to it.
         textarea.classList.length ? EditorView.editorAttributes.of({ class: [...textarea.classList].join(" ") }) : [],
+        // Upload, Download, Copy and Clear, in its corner (box-tools.js)
+        boxTools({ source: textarea, editable: true, format: (view) => languages.get(view)?.format }),
         extensions,
       ],
     }),
@@ -364,6 +367,8 @@ export function createViewer(pre) {
         language.of([]),
         EditorView.contentAttributes.of({ "aria-label": label }),
         EditorView.editorAttributes.of({ class: "cm-viewer" }),
+        // Download and Copy, in its corner (box-tools.js)
+        boxTools({ source: pre, editable: false, format: (view) => languages.get(view)?.format }),
       ],
     }),
   });

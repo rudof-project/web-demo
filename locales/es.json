@@ -611,6 +611,14 @@
     "use-example": "Usar ejemplo",
     "use-example-title": "Escribir el ejemplo sugerido en esta entrada"
   },
+  "box-tools": {
+    "upload": "Cargar un archivo de su ordenador ({keys})",
+    "download": "Descargar el texto como archivo ({keys})",
+    "copy": "Copiar todo el texto",
+    "clear": "Borrar todo el texto. {keys} lo recupera.",
+    "copied": "Copiado",
+    "copy-failed": "El navegador no copió el texto"
+  },
   "endpoint": {
     "stopped-error": "La validación se detuvo",
     "stopped": "Detenido",

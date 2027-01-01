@@ -493,6 +493,30 @@ that text.
   writes the result in its hidden `<pre>`, and the viewer follows it
   (`pre[data-viewer]`).
 
+### The icons of the editors and the results
+
+Each editor and each result has icons in its top right corner
+([`box-tools.js`](box-tools.js)). The title of each icon says what it does,
+and its shortcut. The shortcuts work when the editor or the result has the
+focus. On a Mac, they use the command key (⌘) in place of Ctrl.
+
+| Icon | What it does | Shortcut | Where |
+| --- | --- | --- | --- |
+| Upload | Loads a text file of your computer in the editor. If the extension of the file is a format of the menu of the input (`.ttl`, `.nt`, `.shex`…), the menu chooses it. An input from a URL becomes text. | Ctrl+O | Editors |
+| Download | Downloads the text as a file. The name of the file is the id of the box, with the extension of its format (`rdf-data.ttl`, `shex-output.txt`). | Ctrl+S | Editors and results |
+| Copy | Copies all the text to the clipboard. | | Editors and results |
+| Clear | Deletes all the text. Undo (Ctrl+Z) gives it back, thus the page does not ask first. | | Editors |
+
+The usual keys of the editors also work: Ctrl+A selects all the text, Ctrl+C
+copies it, Ctrl+V pastes and Ctrl+Z undoes. An empty editor shows only
+Upload, and an empty result shows no icons. The icons are clearer when the
+pointer is over the box. On touch screens, they are always clear, and larger.
+
+`box-tools.js` is a CodeMirror extension, thus each editor and each viewer of
+`codemirror-setup.js` has the icons, also the editors that the page adds
+later (**Add RDF data**). demo.js gives the function that writes a file in an
+input (`setBoxToolsHandlers`).
+
 ## Schema
 
 The **Schema** section (between Data and Validate) converts a schema in ShEx,

@@ -42,6 +42,11 @@ export function resolveUrl(text, prefixes = []) {
   return value;
 }
 
+// The format of a file, if the extension of its name says it
+export function formatOfFileName(name) {
+  return name.includes(".") ? EXTENSIONS[name.split(".").pop().toLowerCase()] : undefined;
+}
+
 // The format of the file of a URL, if its extension says it
 export function formatOfUrl(url) {
   try {
