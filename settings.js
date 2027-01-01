@@ -218,19 +218,34 @@ export const SETTINGS = [
         key: "rdf.visualization.embed_triple_terms",
         label: t("settings.triple-terms-as-boxes"),
         type: "boolean",
-        // On in the page, off in rudof
+        // On in the page and in rudof (since 0.3.58)
         default: true,
-        rudofDefault: false,
         help: t("settings.help.each-rdf-1-2-triple-term"),
       },
       {
         key: "rdf.visualization.merge_reifiers",
         label: t("settings.reifiers-as-their-triple-terms"),
         type: "boolean",
-        // On in the page, off in rudof
-        default: true,
-        rudofDefault: false,
+        // Off, as in rudof
+        default: false,
         help: t("settings.help.rudof-draws-a-reifier-as-its"),
+      },
+      {
+        // rudof 0.3.58. On, as in rudof. The page writes it only when it is
+        // off: unset, rudof has it on unless merge_reifiers is on.
+        key: "rdf.visualization.attach_reifiers",
+        label: t("settings.reifiers-on-the-border"),
+        type: "boolean",
+        default: true,
+        help: t("settings.help.each-reifier-is-a-small-hexagon"),
+      },
+      {
+        // rudof 0.3.58: on by default, as in rudof
+        key: "rdf.visualization.short_literals",
+        label: t("settings.short-literals"),
+        type: "boolean",
+        default: true,
+        help: t("settings.help.numbers-and-booleans-without-datatype"),
       },
       {
         key: "rdf.visualization.asserted_triple_term_outline",

@@ -85,9 +85,8 @@ describe("settingValue", () => {
 
 describe("settingsConfig", () => {
   it("has only the settings that are not the defaults, and the defaults of the page that are not those of rudof", () => {
-    // The page draws triple terms as boxes, and reifiers as their triple
-    // terms. rudof does not.
-    expect(PAGE_DEFAULTS).toEqual({ rdf: { visualization: { embed_triple_terms: true, merge_reifiers: true } } });
+    // Since rudof 0.3.58, the defaults of the page are those of rudof
+    expect(PAGE_DEFAULTS).toEqual({});
     expect(settingsConfig(emptySettings())).toEqual(PAGE_DEFAULTS);
     expect(settingsConfig({ values: { "rdf.pretty_json": true, "shex_validator.max_steps": "" }, toml: "" })).toEqual(PAGE_DEFAULTS);
     expect(settingsConfig({ values: { "shex_validator.max_steps": 5 }, toml: "" })).toEqual({ ...PAGE_DEFAULTS, shex_validator: { max_steps: 5 } });
@@ -111,7 +110,7 @@ describe("settingsConfig", () => {
 
   it("writes the styles of RDF diagrams whole, with the defaults of rudof", () => {
     const config = settingsConfig({ values: { "rdf.visualization.literal_style.background_color": "light_green" }, toml: "" });
-    expect(config.rdf.visualization).toEqual({ ...PAGE_DEFAULTS.rdf.visualization, literal_style: { line_color: "black", line_thickness: 1, background_color: "light_green", round_corner: 0 } });
+    expect(config.rdf.visualization).toEqual({ ...PAGE_DEFAULTS.rdf?.visualization, literal_style: { line_color: "black", line_thickness: 1, background_color: "light_green", round_corner: 0 } });
     const rudof = new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values: { "rdf.visualization.literal_style.background_color": "light_green" }, toml: "" })));
     rudof.readData('<http://example.org/a> <http://example.org/b> "c" .', "turtle");
     expect(rudof.serializeData("plantuml")).toMatch(/\.literal \{\n\s*BackGroundColor LightGreen\n\s*LineThickness 1\n/);
@@ -226,6 +225,8 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     for (const key of [
       "rdf.visualization.embed_triple_terms",
       "rdf.visualization.merge_reifiers",
+      "rdf.visualization.attach_reifiers",
+      "rdf.visualization.short_literals",
       "rdf.visualization.asserted_triple_term_outline",
       "rdf.visualization.non_asserted_triple_term_outline",
       "rdf.visualization.asserted_triple_term_style.background_color",
@@ -239,9 +240,12 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     ]) {
       expect(keys, key).toContain(key);
     }
-    // On in the page, off in rudof
+    // On in the page and in rudof (since 0.3.58)
     expect(setting("rdf.visualization.embed_triple_terms").default).toBe(true);
-    expect(setting("rdf.visualization.merge_reifiers").default).toBe(true);
+    expect(setting("rdf.visualization.short_literals").default).toBe(true);
+    // The reifiers are on the border of their triple terms, as in rudof
+    expect(setting("rdf.visualization.attach_reifiers").default).toBe(true);
+    expect(setting("rdf.visualization.merge_reifiers").default).toBe(false);
     expect(setting("rdf.visualization.unasserted_triple_shape").default).toBe("cloud");
     expect(setting("rdf.visualization.asserted_triple_shape").default).toBe("rectangle");
     // The color of rudof 0.3.46
@@ -254,27 +258,52 @@ describe("the settings of the triple terms of RDF diagrams", () => {
   });
 
   it("draw the triple terms as boxes by default, and as nodes when it is off", () => {
-    expect(boxes(page({})).map((b) => b.label)).toEqual(["<< :alice :knows :bob >>", '<< :bob :age "23"^^xsd:integer >>']);
-    // Off is the default of rudof: nothing is written
+    expect(boxes(page({})).map((b) => b.label)).toEqual(["<< :alice :knows :bob >>", "<< :bob :age 23 >>"]);
+    // On is the default of rudof 0.3.58: off is written
+    expect(settingsConfig({ values: {} }).rdf?.visualization?.embed_triple_terms).toBeUndefined();
     const off = { "rdf.visualization.embed_triple_terms": false, "rdf.visualization.merge_reifiers": false };
-    expect(settingsConfig({ values: off })).toEqual({});
+    expect(settingsConfig({ values: off })).toEqual({ rdf: { visualization: { embed_triple_terms: false } } });
     expect(boxes(page({ "rdf.visualization.embed_triple_terms": false }))).toEqual([]);
   });
 
-  // rudof 0.3.47. On by default in the page.
-  it("draw a reifier as the triple term that it reifies, when Merge reifiers is on (the default)", () => {
-    expect(setting("rdf.visualization.merge_reifiers").default).toBe(true);
+  // rudof 0.3.47. Off by default, as in rudof.
+  it("draw a reifier as the triple term that it reifies, when Merge reifiers is on", () => {
+    expect(setting("rdf.visualization.merge_reifiers").default).toBe(false);
     const labels = (values) => page(values).nodes.map((n) => n.label);
     for (const embed of [true, false]) {
-      expect(labels({ "rdf.visualization.embed_triple_terms": embed, "rdf.visualization.merge_reifiers": false }), `embedded: ${embed}`).toContain(":r");
-      const merged = page({ "rdf.visualization.embed_triple_terms": embed });
+      expect(labels({ "rdf.visualization.embed_triple_terms": embed }), `embedded: ${embed}`).toContain(":r");
+      // Attach reifiers, on by default, is not written: rudof then merges
+      const merged = page({ "rdf.visualization.embed_triple_terms": embed, "rdf.visualization.merge_reifiers": true });
       expect(merged.nodes.map((n) => n.label), `embedded: ${embed}`).not.toContain(":r");
       // :since starts at the triple term
       const since = merged.edges.find((e) => e.label === ":since");
       expect(merged.nodes.find((n) => n.id === since.source).label).toMatch(/:alice :knows :bob|^\s*$/);
     }
-    expect(settingsConfig({ values: {} }).rdf.visualization.merge_reifiers).toBe(true);
-    expect(settingsConfig({ values: { "rdf.visualization.merge_reifiers": false } }).rdf.visualization.merge_reifiers).toBeUndefined();
+    expect(settingsConfig({ values: {} }).rdf).toBeUndefined();
+    expect(settingsConfig({ values: { "rdf.visualization.merge_reifiers": true } }).rdf.visualization).toEqual({ merge_reifiers: true });
+  });
+
+  // rudof 0.3.58: a reifier is a small hexagon on the border of the box of
+  // its triple term. On by default, as in rudof.
+  it("draw a reifier on the border of its triple term by default", () => {
+    const reifier = (values) => page(values).nodes.find((n) => n.label === ":r");
+    expect(reifier({}).shape).toBe("hexagon");
+    expect(reifier({}).attachedTo).toBeTruthy();
+    // Off: a node with an arrow reifies
+    const off = { "rdf.visualization.attach_reifiers": false };
+    expect(reifier(off).shape).not.toBe("hexagon");
+    expect(reifier(off).attachedTo).toBeFalsy();
+    expect(settingsConfig({ values: off }).rdf.visualization).toEqual({ attach_reifiers: false });
+  });
+
+  // rudof 0.3.58: 23, and not "23"^^xsd:integer
+  it("draw numbers and booleans in their short form, unless Short literals is off", () => {
+    const labels = (values) => page(values).nodes.map((n) => n.label);
+    expect(labels({})).toContain("2020");
+    expect(settingsConfig({ values: {} }).rdf?.visualization?.short_literals).toBeUndefined();
+    const long = { "rdf.visualization.short_literals": false };
+    expect(labels(long)).toContain('"2020"^^xsd:integer');
+    expect(settingsConfig({ values: long }).rdf.visualization.short_literals).toBe(false);
   });
 
   it("draw the triple terms as boxes, with their style", () => {

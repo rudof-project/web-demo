@@ -246,22 +246,43 @@ test("the triple terms are boxes by default, and Options can draw them as nodes"
   await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":carol" }).first()).toBeVisible();
 });
 
-// rudof 0.3.47 can draw a reifier as the triple term that it reifies. The
-// page does it by default.
-test("Options of RDF data merges the reifiers with their triple terms, by default", async ({ page }) => {
+// rudof 0.3.47 can draw a reifier as the triple term that it reifies
+test("Options of RDF data merges the reifiers with their triple terms", async ({ page }) => {
   await open(page, "#data/rdf");
   await setInput(page, "rdf-data", "prefix : <http://example.org/>\n:alice :knows :bob ~ :r {| :since 2020 |} .");
   await page.locator("#rdf-data-visualize").click();
   await drawWith(page, "#rdf-data-visual", "d3");
   const srcdoc = () => page.locator("#rdf-data-visual iframe").getAttribute("srcdoc");
-  await expect.poll(srcdoc).toContain('"label":":since"');
-  expect(await srcdoc()).not.toContain('"label":":r"');
-  await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":since" }).first()).toBeVisible();
-  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
-  await expect(page.locator("#setting-rdf-visualization-merge_reifiers")).toBeChecked();
-  await page.locator("#setting-rdf-visualization-merge_reifiers").uncheck();
-  await dialog(page).getByRole("button", { name: "Save" }).click();
   await expect.poll(srcdoc).toContain('"label":":r"');
+  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+  await expect(page.locator("#setting-rdf-visualization-merge_reifiers")).not.toBeChecked();
+  await page.locator("#setting-rdf-visualization-merge_reifiers").check();
+  await dialog(page).getByRole("button", { name: "Save" }).click();
+  await expect.poll(srcdoc).not.toContain('"label":":r"');
+  expect(await srcdoc()).toContain('"label":":since"');
+  await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":since" }).first()).toBeVisible();
+});
+
+// rudof 0.3.58: by default, a reifier is on the border of the box of its
+// triple term, and numbers are short (2020, not "2020"^^xsd:integer)
+test("the reifiers are on the border of their triple terms and the numbers are short, unless Options turns them off", async ({ page }) => {
+  await open(page, "#data/rdf");
+  await setInput(page, "rdf-data", "prefix : <http://example.org/>\n:alice :knows :bob ~ :r {| :since 2020 |} .");
+  await page.locator("#rdf-data-visualize").click();
+  await drawWith(page, "#rdf-data-visual", "d3");
+  const srcdoc = () => page.locator("#rdf-data-visual iframe").getAttribute("srcdoc");
+  await expect.poll(srcdoc).toContain('"label":"2020"');
+  expect(await srcdoc()).toContain('"shape":"hexagon"');
+  await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":r" }).first()).toBeVisible();
+  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+  await expect(page.locator("#setting-rdf-visualization-attach_reifiers")).toBeChecked();
+  await expect(page.locator("#setting-rdf-visualization-short_literals")).toBeChecked();
+  await page.locator("#setting-rdf-visualization-attach_reifiers").uncheck();
+  await page.locator("#setting-rdf-visualization-short_literals").uncheck();
+  await dialog(page).getByRole("button", { name: "Save" }).click();
+  await expect.poll(srcdoc).not.toContain('"shape":"hexagon"');
+  expect(await srcdoc()).toContain('"label":"\\"2020\\"^^xsd:integer"');
+  expect(await srcdoc()).toContain('"label":":r"');
 });
 
 // The pages of rudof have a help line ("Drag the boxes to move them…"). The

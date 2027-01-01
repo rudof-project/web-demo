@@ -382,9 +382,9 @@ RDF 1.2 data can have triple terms (`<<( :s :p :o )>>`, and the reifiers of
 `~` and `{| |}`). With **Triple terms as boxes** (`[rdf.visualization]
 embed_triple_terms`, rudof 0.3.46 or later), each triple term is one box with
 its subject, an arrow with its predicate, and its object. Nested triple terms
-are nested boxes. The page has this setting on by default, although rudof
-has it off: the page writes `embed_triple_terms = true` in the configuration,
-unless you turn it off (`rudofDefault` in `settings.js`, see `PAGE_DEFAULTS`).
+are nested boxes. This setting is on by default, in the page and in rudof
+(since 0.3.58). When you turn it off, the page writes
+`embed_triple_terms = false` in the configuration.
 When it is off, a triple term is a small node with arrows to its subject,
 predicate and object. Its shape is a rectangle when the triple is asserted,
 and a cloud when it is not. The section **RDF diagrams** of the settings has the
@@ -398,8 +398,25 @@ of `{| |}`) start or end at the triple term, and the reifier node and its
 `rdf:reifies` arrow are not drawn. It works with or without boxes. rudof keeps
 the reifier node when the reifier reifies more than one triple term, when the
 triple term has more than one reifier, or when the reifier is in a triple
-term. The page has this setting on by default, although rudof has it off,
-as **Triple terms as boxes**: the page writes `merge_reifiers = true`.
+term. This setting is off by default, as in rudof.
+
+With **Reifiers on the border of their triple term** (`attach_reifiers`,
+rudof 0.3.58 or later), each reifier is a small hexagon on the border of the
+box of its triple term, with its name, and its arrows start and end there. A
+triple term can have several reifiers. It needs **Triple terms as boxes**.
+PlantUML draws squares. This setting is on by default, as in rudof. The page
+writes it only when it is off: when it is unset, rudof has it on unless
+**Reifiers as their triple terms** is on. Thus **Reifiers as their triple
+terms** replaces it.
+
+Since rudof 0.3.58, the defaults of the page for the diagrams are those of
+rudof, and `PAGE_DEFAULTS` is empty. The setting `rudofDefault` of
+`settings.js` stays for a default of the page that is not that of rudof.
+
+With **Short numbers and booleans** (`short_literals`, rudof 0.3.58 or
+later, on by default), the diagrams show numbers and booleans as Turtle
+writes them: `1984`, and not `"1984"^^xsd:integer`. Turn it off to see the
+datatypes.
 
 When you save the settings, the page draws again the diagrams that it shows:
 rudof writes them again with the new options. The browser keeps the options
