@@ -85,8 +85,9 @@ describe("settingValue", () => {
 
 describe("settingsConfig", () => {
   it("has only the settings that are not the defaults, and the defaults of the page that are not those of rudof", () => {
-    // Since rudof 0.3.58, the defaults of the page are those of rudof
-    expect(PAGE_DEFAULTS).toEqual({});
+    // The page always writes attach_reifiers: unset, rudof has the opposite
+    // of merge_reifiers, and not what the dialog shows
+    expect(PAGE_DEFAULTS).toEqual({ rdf: { visualization: { attach_reifiers: true } } });
     expect(settingsConfig(emptySettings())).toEqual(PAGE_DEFAULTS);
     expect(settingsConfig({ values: { "rdf.pretty_json": true, "shex_validator.max_steps": "" }, toml: "" })).toEqual(PAGE_DEFAULTS);
     expect(settingsConfig({ values: { "shex_validator.max_steps": 5 }, toml: "" })).toEqual({ ...PAGE_DEFAULTS, shex_validator: { max_steps: 5 } });
@@ -263,7 +264,7 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     // On is the default of rudof 0.3.58: off is written
     expect(settingsConfig({ values: {} }).rdf?.visualization?.embed_triple_terms).toBeUndefined();
     const off = { "rdf.visualization.embed_triple_terms": false, "rdf.visualization.merge_reifiers": false };
-    expect(settingsConfig({ values: off })).toEqual({ rdf: { visualization: { embed_triple_terms: false } } });
+    expect(settingsConfig({ values: off })).toEqual({ rdf: { visualization: { embed_triple_terms: false, attach_reifiers: true } } });
     expect(boxes(page({ "rdf.visualization.embed_triple_terms": false }))).toEqual([]);
   });
 
@@ -273,15 +274,15 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     const labels = (values) => page(values).nodes.map((n) => n.label);
     for (const embed of [true, false]) {
       expect(labels({ "rdf.visualization.embed_triple_terms": embed }), `embedded: ${embed}`).toContain(":r");
-      // Attach reifiers, on by default, is not written: rudof then merges
-      const merged = page({ "rdf.visualization.embed_triple_terms": embed, "rdf.visualization.merge_reifiers": true });
+      // Reifiers on the border goes before it, thus it is off
+      const merged = page({ "rdf.visualization.embed_triple_terms": embed, "rdf.visualization.merge_reifiers": true, "rdf.visualization.attach_reifiers": false });
       expect(merged.nodes.map((n) => n.label), `embedded: ${embed}`).not.toContain(":r");
       // :since starts at the triple term
       const since = merged.edges.find((e) => e.label === ":since");
       expect(merged.nodes.find((n) => n.id === since.source).label).toMatch(/:alice :knows :bob|^\s*$/);
     }
-    expect(settingsConfig({ values: {} }).rdf).toBeUndefined();
-    expect(settingsConfig({ values: { "rdf.visualization.merge_reifiers": true } }).rdf.visualization).toEqual({ merge_reifiers: true });
+    expect(settingsConfig({ values: {} }).rdf.visualization.merge_reifiers).toBeUndefined();
+    expect(settingsConfig({ values: { "rdf.visualization.merge_reifiers": true } }).rdf.visualization).toEqual({ merge_reifiers: true, attach_reifiers: true });
   });
 
   // rudof 0.3.58: a reifier is a small hexagon on the border of the box of
@@ -295,6 +296,20 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     expect(reifier(off).shape).not.toBe("hexagon");
     expect(reifier(off).attachedTo).toBeFalsy();
     expect(settingsConfig({ values: off }).rdf.visualization).toEqual({ attach_reifiers: false });
+    expect(settingsConfig({ values: {} }).rdf.visualization).toEqual({ attach_reifiers: true });
+  });
+
+  // The diagram follows the dialog: with Reifiers as their triple terms on
+  // too, the reifiers stay on the border. rudof has attach_reifiers = false
+  // when the configuration has only merge_reifiers = true.
+  it("draw the reifiers on the border when Reifiers as their triple terms is on too", () => {
+    const TWO = 'prefix : <http://example.org/>\n:timbl :employer :CERN {| :start 1984 ; :end 1994 |} {| :start 1980 ; :end 1980 |} .';
+    const rudof = new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values: { "rdf.visualization.merge_reifiers": true } })));
+    rudof.readData(TWO, "turtle");
+    const diagram = JSON.parse(rudof.serializeData("html", "d3").match(/<script id="rudof-diagram-data" type="application\/json">([^<]*)<\/script>/)[1]);
+    const reifiers = diagram.nodes.filter((n) => n.shape === "hexagon" && n.attachedTo);
+    expect(reifiers).toHaveLength(2);
+    expect(diagram.edges.filter((e) => e.label === "reifies")).toEqual([]);
   });
 
   // rudof 0.3.59: a predicate can be a node, between the subject and the
@@ -309,11 +324,11 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     const predicates = (values) => diagram(values).nodes.filter((n) => n.shape === "text").map((n) => n.label);
     expect(setting("rdf.visualization.predicate_nodes").default).toBe("none");
     expect(setting("rdf.visualization.predicate_nodes").options.map(([v]) => v)).toEqual(["none", "described", "all"]);
-    expect(settingsConfig({ values: {} }).rdf).toBeUndefined();
+    expect(settingsConfig({ values: {} }).rdf.visualization.predicate_nodes).toBeUndefined();
     expect(predicates({})).toEqual([]);
     expect(predicates({ "rdf.visualization.predicate_nodes": "described" })).toEqual([":knows"]);
     expect(predicates({ "rdf.visualization.predicate_nodes": "all" })).toContain("rdfs:label");
-    expect(settingsConfig({ values: { "rdf.visualization.predicate_nodes": "described" } }).rdf.visualization).toEqual({ predicate_nodes: "described" });
+    expect(settingsConfig({ values: { "rdf.visualization.predicate_nodes": "described" } }).rdf.visualization).toEqual({ attach_reifiers: true, predicate_nodes: "described" });
   });
 
   // rudof 0.3.58: 23, and not "23"^^xsd:integer

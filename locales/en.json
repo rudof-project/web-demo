@@ -345,7 +345,7 @@
       "an-expression-with-more-operands-is": "An expression with more operands is a node. Empty: 4.",
       "each-rdf-1-2-triple-term": "Each RDF 1.2 triple term is a box with its subject, an arrow with its predicate, and its object.",
       "rudof-draws-a-reifier-as-its": "rudof draws a reifier ({| … |}) as its triple term, without the reifier node. It keeps the node when a reifier has several triple terms.",
-      "each-reifier-is-a-small-hexagon": "Each reifier is a small hexagon on the border of the box of its triple term. It needs triple terms as boxes. PlantUML draws squares. Reifiers as their triple terms replaces it.",
+      "each-reifier-is-a-small-hexagon": "Each reifier is a small hexagon on the border of the box of its triple term. It needs triple terms as boxes. PlantUML draws squares. When Reifiers as their triple terms is also on, the reifiers stay on the border.",
       "numbers-and-booleans-without-datatype": "The diagram shows 1984, and not \"1984\"^^xsd:integer.",
       "only-plantuml-draws-clouds-the-other": "Only PlantUML draws clouds. The other engines draw round corners.",
       "without-boxes-a-triple-term-is": "Without boxes, a triple term is a small node with arrows to its subject, predicate and object.",

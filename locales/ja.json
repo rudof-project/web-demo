@@ -344,7 +344,7 @@
       "an-expression-with-more-operands-is": "これより多くの被演算子を持つ式はノードになります。空: 4。",
       "each-rdf-1-2-triple-term": "RDF 1.2 の各トリプル項は、主語、述語の矢印、目的語を持つボックスになります。",
       "rudof-draws-a-reifier-as-its": "rudof は具象化子 ({| … |}) を具象化子ノードなしでそのトリプル項として描きます。具象化子に複数のトリプル項があるときはノードを残します。",
-      "each-reifier-is-a-small-hexagon": "各具象化子は、トリプル項のボックスの縁にある小さな六角形になります。トリプル項をボックスにする必要があります。PlantUML は正方形を描きます。「具象化子をトリプル項として描く」がこれに代わります。",
+      "each-reifier-is-a-small-hexagon": "各具象化子は、トリプル項のボックスの縁にある小さな六角形になります。トリプル項をボックスにする必要があります。PlantUML は正方形を描きます。「具象化子をトリプル項として描く」もオンの場合も、具象化子は縁に残ります。",
       "numbers-and-booleans-without-datatype": "図は \"1984\"^^xsd:integer ではなく 1984 を表示します。",
       "only-plantuml-draws-clouds-the-other": "雲を描くのは PlantUML だけです。他のエンジンは角を丸くします。",
       "without-boxes-a-triple-term-is": "ボックスなしの場合、トリプル項は主語、述語、目的語への矢印を持つ小さなノードです。",

@@ -258,6 +258,12 @@ test("Options of RDF data merges the reifiers with their triple terms", async ({
   await expect(page.locator("#setting-rdf-visualization-merge_reifiers")).not.toBeChecked();
   await page.locator("#setting-rdf-visualization-merge_reifiers").check();
   await dialog(page).getByRole("button", { name: "Save" }).click();
+  // Reifiers on the border goes before it: the reifier stays on the border
+  await expect.poll(srcdoc).toContain('"shape":"hexagon"');
+  expect(await srcdoc()).toContain('"label":":r"');
+  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+  await page.locator("#setting-rdf-visualization-attach_reifiers").uncheck();
+  await dialog(page).getByRole("button", { name: "Save" }).click();
   await expect.poll(srcdoc).not.toContain('"label":":r"');
   expect(await srcdoc()).toContain('"label":":since"');
   await expect(frame(page, "#rdf-data-visual").locator("svg text", { hasText: ":since" }).first()).toBeVisible();

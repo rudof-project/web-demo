@@ -344,7 +344,7 @@
       "an-expression-with-more-operands-is": "操作数更多的表达式是节点。空：4。",
       "each-rdf-1-2-triple-term": "每个 RDF 1.2 三元组项是一个框，含主语、带谓语的箭头和宾语。",
       "rudof-draws-a-reifier-as-its": "rudof 把具体化器 ({| … |}) 画成它的三元组项，不画具体化器节点。当一个具体化器有多个三元组项时保留该节点。",
-      "each-reifier-is-a-small-hexagon": "每个具体化器是其三元组项框边上的一个小六边形。需要三元组项显示为框。PlantUML 画成正方形。“具体化器显示为其三元组项”会代替它。",
+      "each-reifier-is-a-small-hexagon": "每个具体化器是其三元组项框边上的一个小六边形。需要三元组项显示为框。PlantUML 画成正方形。如果“具体化器显示为其三元组项”也打开，具体化器仍在边上。",
       "numbers-and-booleans-without-datatype": "图显示 1984，而不是 \"1984\"^^xsd:integer。",
       "only-plantuml-draws-clouds-the-other": "只有 PlantUML 能画云形。其他引擎画圆角。",
       "without-boxes-a-triple-term-is": "不使用框时，三元组项是一个小节点，带有指向主语、谓语和宾语的箭头。",

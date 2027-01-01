@@ -345,7 +345,7 @@
       "an-expression-with-more-operands-is": "Una expresión con más operandos es un nodo. Vacío: 4.",
       "each-rdf-1-2-triple-term": "Cada término tripleta de RDF 1.2 es una caja con su sujeto, una flecha con su predicado, y su objeto.",
       "rudof-draws-a-reifier-as-its": "rudof dibuja un reificador ({| … |}) como su término tripleta, sin el nodo reificador. Mantiene el nodo cuando un reificador tiene varios términos tripleta.",
-      "each-reifier-is-a-small-hexagon": "Cada reificador es un pequeño hexágono en el borde de la caja de su término tripleta. Necesita términos tripleta como cajas. PlantUML dibuja cuadrados. Reificadores como sus términos tripleta lo reemplaza.",
+      "each-reifier-is-a-small-hexagon": "Cada reificador es un pequeño hexágono en el borde de la caja de su término tripleta. Necesita términos tripleta como cajas. PlantUML dibuja cuadrados. Si Reificadores como sus términos tripleta también está activo, los reificadores siguen en el borde.",
       "numbers-and-booleans-without-datatype": "El diagrama muestra 1984, y no \"1984\"^^xsd:integer.",
       "only-plantuml-draws-clouds-the-other": "Solo PlantUML dibuja nubes. Los otros motores dibujan esquinas redondeadas.",
       "without-boxes-a-triple-term-is": "Sin cajas, un término tripleta es un nodo pequeño con flechas a su sujeto, predicado y objeto.",

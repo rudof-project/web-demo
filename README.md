@@ -404,14 +404,12 @@ With **Reifiers on the border of their triple term** (`attach_reifiers`,
 rudof 0.3.58 or later), each reifier is a small hexagon on the border of the
 box of its triple term, with its name, and its arrows start and end there. A
 triple term can have several reifiers. It needs **Triple terms as boxes**.
-PlantUML draws squares. This setting is on by default, as in rudof. The page
-writes it only when it is off: when it is unset, rudof has it on unless
-**Reifiers as their triple terms** is on. Thus **Reifiers as their triple
-terms** replaces it.
-
-Since rudof 0.3.58, the defaults of the page for the diagrams are those of
-rudof, and `PAGE_DEFAULTS` is empty. The setting `rudofDefault` of
-`settings.js` stays for a default of the page that is not that of rudof.
+PlantUML draws squares. This setting is on by default, as in rudof, and it
+goes before **Reifiers as their triple terms**: to merge the reifiers, turn it
+off. The page always writes it (`attach_reifiers = true` by default,
+`rudofDefault: null` in `settings.js`, see `PAGE_DEFAULTS`). When it is
+unset, rudof has the opposite of `merge_reifiers`, thus with only
+`merge_reifiers = true` the diagram would not be what the dialog shows.
 
 With **Short numbers and booleans** (`short_literals`, rudof 0.3.58 or
 later, on by default), the diagrams show numbers and booleans as Turtle

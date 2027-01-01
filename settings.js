@@ -231,12 +231,14 @@ export const SETTINGS = [
         help: t("settings.help.rudof-draws-a-reifier-as-its"),
       },
       {
-        // rudof 0.3.58. On, as in rudof. The page writes it only when it is
-        // off: unset, rudof has it on unless merge_reifiers is on.
+        // rudof 0.3.58. On, as in rudof. The page always writes it: unset,
+        // rudof has the opposite of merge_reifiers, and not what the dialog
+        // shows. It goes before merge_reifiers.
         key: "rdf.visualization.attach_reifiers",
         label: t("settings.reifiers-on-the-border"),
         type: "boolean",
         default: true,
+        rudofDefault: null,
         help: t("settings.help.each-reifier-is-a-small-hexagon"),
       },
       {
