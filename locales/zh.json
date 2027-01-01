@@ -355,7 +355,8 @@
       "in-pixels-empty-40-or-the": "单位为像素。空：40，或 PlantUML 的默认值。",
       "without-physics-the-nodes-of-d3": "不使用物理效果时，D3 的节点停留在布局放置的位置。",
       "a-space-by-default": "默认为空格。",
-      "the-base-of-the-datatypes-of": "valueDataType 中非前缀名称的数据类型的基础。"
+      "the-base-of-the-datatypes-of": "valueDataType 中非前缀名称的数据类型的基础。",
+      "a-predicate-node-joins": "谓语节点连接主语和宾语，也连接关于该谓语的三元组，例如它的标签。图中看不出哪个主语对应哪个宾语。"
     },
     "indent-json-and-json-ld-results": "缩进 JSON 和 JSON-LD 结果",
     "endpoints": "端点",
@@ -382,6 +383,7 @@
     "reifiers-as-their-triple-terms": "具体化器显示为其三元组项",
     "reifiers-on-the-border": "具体化器画在其三元组项的边上",
     "short-literals": "数字和布尔值用短形式",
+    "predicates-as-nodes": "谓语显示为节点",
     "outline-of-the-boxes-of-asserted": "已断言三元组项框的轮廓",
     "outline-of-the-boxes-of-non": "未断言三元组项框的轮廓",
     "shape-of-asserted-triple-terms-not": "已断言三元组项的形状 (不用框时)",
@@ -431,7 +433,10 @@
       "radial": "放射",
       "straight": "直线",
       "curved": "曲线",
-      "spline": "样条"
+      "spline": "样条",
+      "predicates-as-labels": "否：箭头的标签",
+      "described-predicates": "只有带自身三元组的谓语",
+      "all": "全部"
     },
     "background-of-shapes": "形状的背景",
     "border-of-shapes": "形状的边框",

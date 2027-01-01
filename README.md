@@ -418,6 +418,18 @@ later, on by default), the diagrams show numbers and booleans as Turtle
 writes them: `1984`, and not `"1984"^^xsd:integer`. Turn it off to see the
 datatypes.
 
+**Predicates as nodes** (`predicate_nodes`, rudof 0.3.59 or later) draws the
+predicates as nodes without a border: a line goes from the subject to the
+predicate, and an arrow from the predicate to the object. **Only the
+predicates with their own triples** (`described`) makes a node only of a
+predicate that is also a subject or an object, such as a property with an
+`rdfs:label`. The graph about the predicate then joins the rest of the
+diagram. **All** (`all`) makes a node of each predicate. The default, as in
+rudof, is **No** (`none`): the predicates are the labels of the arrows. With
+predicate nodes, the diagram does not show which subject goes with which
+object. The page writes the key in the configuration, and does not use the
+argument `predicateNodes` of `serializeData`.
+
 When you save the settings, the page draws again the diagrams that it shows:
 rudof writes them again with the new options. The browser keeps the options
 with the other settings.

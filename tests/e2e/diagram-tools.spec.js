@@ -285,6 +285,24 @@ test("the reifiers are on the border of their triple terms and the numbers are s
   expect(await srcdoc()).toContain('"label":":r"');
 });
 
+// rudof 0.3.59: the predicates with their own triples can be nodes
+test("Options of RDF data draws the described predicates as nodes", async ({ page }) => {
+  await open(page, "#data/rdf");
+  await setInput(page, "rdf-data", 'prefix : <http://example.org/>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n:alice :knows :bob .\n:knows rdfs:label "knows" .');
+  await page.locator("#rdf-data-visualize").click();
+  await drawWith(page, "#rdf-data-visual", "d3");
+  const srcdoc = () => page.locator("#rdf-data-visual iframe").getAttribute("srcdoc");
+  await expect.poll(srcdoc).toContain('"label":":knows"');
+  expect(await srcdoc()).not.toContain('"shape":"text"');
+  await page.locator("#rdf-data-visual").getByRole("button", { name: "Options" }).click();
+  const menu = page.locator("#setting-rdf-visualization-predicate_nodes");
+  await expect(menu).toHaveValue("none");
+  await expect(menu.locator("option")).toHaveText(["No: labels of the arrows", "Only the predicates with their own triples", "All"]);
+  await menu.selectOption("described");
+  await dialog(page).getByRole("button", { name: "Save" }).click();
+  await expect.poll(srcdoc).toContain('"label":":knows","shape":"text"');
+});
+
 // The pages of rudof have a help line ("Drag the boxes to move them…"). The
 // frame does not show it. The file of Download HTML keeps it.
 test("an interactive diagram has no help line", async ({ page }) => {

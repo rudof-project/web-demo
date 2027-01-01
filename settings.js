@@ -248,6 +248,19 @@ export const SETTINGS = [
         help: t("settings.help.numbers-and-booleans-without-datatype"),
       },
       {
+        // rudof 0.3.59: none (as in rudof), described or all
+        key: "rdf.visualization.predicate_nodes",
+        label: t("settings.predicates-as-nodes"),
+        type: "select",
+        default: "none",
+        options: [
+          ["none", t("settings.option.predicates-as-labels")],
+          ["described", t("settings.option.described-predicates")],
+          ["all", t("settings.option.all")],
+        ],
+        help: t("settings.help.a-predicate-node-joins"),
+      },
+      {
         key: "rdf.visualization.asserted_triple_term_outline",
         label: t("settings.outline-of-the-boxes-of-asserted"),
         type: "select",

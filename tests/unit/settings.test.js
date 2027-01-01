@@ -227,6 +227,7 @@ describe("the settings of the triple terms of RDF diagrams", () => {
       "rdf.visualization.merge_reifiers",
       "rdf.visualization.attach_reifiers",
       "rdf.visualization.short_literals",
+      "rdf.visualization.predicate_nodes",
       "rdf.visualization.asserted_triple_term_outline",
       "rdf.visualization.non_asserted_triple_term_outline",
       "rdf.visualization.asserted_triple_term_style.background_color",
@@ -294,6 +295,25 @@ describe("the settings of the triple terms of RDF diagrams", () => {
     expect(reifier(off).shape).not.toBe("hexagon");
     expect(reifier(off).attachedTo).toBeFalsy();
     expect(settingsConfig({ values: off }).rdf.visualization).toEqual({ attach_reifiers: false });
+  });
+
+  // rudof 0.3.59: a predicate can be a node, between the subject and the
+  // object. "described": only the predicates with their own triples.
+  it("draw the predicates as nodes, with Predicates as nodes", () => {
+    const DESCRIBED = 'prefix : <http://example.org/>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n:alice :knows :bob .\n:knows rdfs:label "knows" .\n:alice a :Person .';
+    const diagram = (values) => {
+      const rudof = new Rudof(RudofConfig.fromToml(configWithSettings(BASE_CONFIG, { values })));
+      rudof.readData(DESCRIBED, "turtle");
+      return JSON.parse(rudof.serializeData("html", "d3").match(/<script id="rudof-diagram-data" type="application\/json">([^<]*)<\/script>/)[1]);
+    };
+    const predicates = (values) => diagram(values).nodes.filter((n) => n.shape === "text").map((n) => n.label);
+    expect(setting("rdf.visualization.predicate_nodes").default).toBe("none");
+    expect(setting("rdf.visualization.predicate_nodes").options.map(([v]) => v)).toEqual(["none", "described", "all"]);
+    expect(settingsConfig({ values: {} }).rdf).toBeUndefined();
+    expect(predicates({})).toEqual([]);
+    expect(predicates({ "rdf.visualization.predicate_nodes": "described" })).toEqual([":knows"]);
+    expect(predicates({ "rdf.visualization.predicate_nodes": "all" })).toContain("rdfs:label");
+    expect(settingsConfig({ values: { "rdf.visualization.predicate_nodes": "described" } }).rdf.visualization).toEqual({ predicate_nodes: "described" });
   });
 
   // rudof 0.3.58: 23, and not "23"^^xsd:integer

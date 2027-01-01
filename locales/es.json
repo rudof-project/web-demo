@@ -356,7 +356,8 @@
       "in-pixels-empty-40-or-the": "En píxeles. Vacío: 40, o el valor por defecto de PlantUML.",
       "without-physics-the-nodes-of-d3": "Sin física, los nodos de D3 se quedan donde los pone la disposición.",
       "a-space-by-default": "Un espacio por defecto.",
-      "the-base-of-the-datatypes-of": "La base de los tipos de datos de valueDataType que no son nombres con prefijo."
+      "the-base-of-the-datatypes-of": "La base de los tipos de datos de valueDataType que no son nombres con prefijo.",
+      "a-predicate-node-joins": "Un nodo de predicado une el sujeto y el objeto. También une las tripletas sobre el predicado, como su etiqueta. El diagrama no muestra qué sujeto va con qué objeto."
     },
     "indent-json-and-json-ld-results": "Sangrar los resultados JSON y JSON-LD",
     "endpoints": "Endpoints",
@@ -383,6 +384,7 @@
     "reifiers-as-their-triple-terms": "Reificadores como sus términos tripleta",
     "reifiers-on-the-border": "Reificadores en el borde de su término tripleta",
     "short-literals": "Números y booleanos cortos",
+    "predicates-as-nodes": "Predicados como nodos",
     "outline-of-the-boxes-of-asserted": "Borde de las cajas de términos tripleta afirmados",
     "outline-of-the-boxes-of-non": "Borde de las cajas de términos tripleta no afirmados",
     "shape-of-asserted-triple-terms-not": "Figura de los términos tripleta afirmados (sin cajas)",
@@ -432,7 +434,10 @@
       "radial": "Radial",
       "straight": "Recta",
       "curved": "Curva",
-      "spline": "Spline"
+      "spline": "Spline",
+      "predicates-as-labels": "No: etiquetas de las flechas",
+      "described-predicates": "Solo los predicados con sus propias tripletas",
+      "all": "Todos"
     },
     "background-of-shapes": "Fondo de las formas",
     "border-of-shapes": "Borde de las formas",

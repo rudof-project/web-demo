@@ -355,7 +355,8 @@
       "in-pixels-empty-40-or-the": "ピクセル単位。空: 40、または PlantUML の既定値。",
       "without-physics-the-nodes-of-d3": "物理演算なしの場合、D3 のノードはレイアウトが置いた位置に留まります。",
       "a-space-by-default": "既定は空白です。",
-      "the-base-of-the-datatypes-of": "接頭辞付きの名前ではない valueDataType のデータ型のベースです。"
+      "the-base-of-the-datatypes-of": "接頭辞付きの名前ではない valueDataType のデータ型のベースです。",
+      "a-predicate-node-joins": "述語のノードは主語と目的語をつなぎます。述語についてのトリプル (ラベルなど) もつなぎます。図では、どの主語がどの目的語と組になるかはわかりません。"
     },
     "indent-json-and-json-ld-results": "JSON と JSON-LD の結果をインデントする",
     "endpoints": "エンドポイント",
@@ -382,6 +383,7 @@
     "reifiers-as-their-triple-terms": "具象化子をトリプル項として描く",
     "reifiers-on-the-border": "具象化子をトリプル項の縁に描く",
     "short-literals": "数値と真偽値を短く書く",
+    "predicates-as-nodes": "述語をノードにする",
     "outline-of-the-boxes-of-asserted": "表明されたトリプル項のボックスの枠線",
     "outline-of-the-boxes-of-non": "表明されていないトリプル項のボックスの枠線",
     "shape-of-asserted-triple-terms-not": "表明されたトリプル項の形 (ボックスなし)",
@@ -431,7 +433,10 @@
       "radial": "放射",
       "straight": "直線",
       "curved": "曲線",
-      "spline": "スプライン"
+      "spline": "スプライン",
+      "predicates-as-labels": "いいえ: 矢印のラベル",
+      "described-predicates": "自身のトリプルを持つ述語だけ",
+      "all": "すべて"
     },
     "background-of-shapes": "シェイプの背景",
     "border-of-shapes": "シェイプの枠線",

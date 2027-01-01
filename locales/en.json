@@ -356,7 +356,8 @@
       "in-pixels-empty-40-or-the": "In pixels. Empty: 40, or the default of PlantUML.",
       "without-physics-the-nodes-of-d3": "Without physics, the nodes of D3 stay where the layout puts them.",
       "a-space-by-default": "A space by default.",
-      "the-base-of-the-datatypes-of": "The base of the datatypes of valueDataType that are not prefixed names."
+      "the-base-of-the-datatypes-of": "The base of the datatypes of valueDataType that are not prefixed names.",
+      "a-predicate-node-joins": "A predicate node joins the subject and the object. It also joins the triples about the predicate, such as its label. The diagram does not show which subject goes with which object."
     },
     "indent-json-and-json-ld-results": "Indent JSON and JSON-LD results",
     "endpoints": "Endpoints",
@@ -383,6 +384,7 @@
     "reifiers-as-their-triple-terms": "Reifiers as their triple terms",
     "reifiers-on-the-border": "Reifiers on the border of their triple term",
     "short-literals": "Short numbers and booleans",
+    "predicates-as-nodes": "Predicates as nodes",
     "outline-of-the-boxes-of-asserted": "Outline of the boxes of asserted triple terms",
     "outline-of-the-boxes-of-non": "Outline of the boxes of non-asserted triple terms",
     "shape-of-asserted-triple-terms-not": "Shape of asserted triple terms (not as boxes)",
@@ -432,7 +434,10 @@
       "radial": "Radial",
       "straight": "Straight",
       "curved": "Curved",
-      "spline": "Spline"
+      "spline": "Spline",
+      "predicates-as-labels": "No: labels of the arrows",
+      "described-predicates": "Only the predicates with their own triples",
+      "all": "All"
     },
     "background-of-shapes": "Background of shapes",
     "border-of-shapes": "Border of shapes",
